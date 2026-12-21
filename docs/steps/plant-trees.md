@@ -2,7 +2,7 @@
 
 `plantTrees(options?)` is a step that plants ground cover. Noise decides how thick it is, and every tile that still holds the base tile gets the planted tile with that chance. Planted tiles are marked prunable, so a later step can clear a verge round what it lays. It adds no extras. Run it first: it plants only on untouched base tiles, so a step that runs before it gets no verge. Every option is checked when the step is made, and a bad one throws a `RangeError` at once.
 
-It is general ground cover and not only trees: `tile` takes any `Tile` value, on any base. Rocks on dirt for a steppe are `emptyMap({ ..., tile: Tile.Floor })` with `plantTrees({ tile: Tile.Wall, density: { min: 0, max: 0.05 } })`. What a tile value looks like is up to your game, which maps the values to whatever it draws.
+It is general ground cover and not only trees: `tile` takes any `Tile` value or [one of your own](../concepts.md#tiles-of-your-own), on any base. Rocks on dirt for a steppe are `emptyMap({ ..., tile: Tile.Floor })` with `plantTrees({ tile: Tile.Wall, density: { min: 0, max: 0.05 } })`. What a tile value looks like is up to your game, which maps the values to whatever it draws.
 
 ```ts
 const { grid } = pipeline(
@@ -21,7 +21,7 @@ const { grid } = pipeline(
 | `lacunarity`       | 1                       | How much finer each layer is than the one before it. 1 puts every layer at the same zoom.                                                                                                                                                                           |
 | `noise`            | built-in simplex        | Your own [`NoiseFunction`](../noise.md) instead. The scales and the rotation apply to it, but the octave options do not, so wrap it in `createFractalNoise` for layers.                                                                                             |
 | `density`          | `{ min: 0, max: 0.25 }` | The chance of planting a tile, as fractions from 0 to 1 (unlike other ranges, which are whole numbers): `min` where the noise is lowest, rising to `max` where it is highest. The default leaves the lowest parts bare and makes the thickest woods a quarter full. |
-| `tile`             | `Tile.Tree`             | The tile to plant.                                                                                                                                                                                                                                                  |
+| `tile`             | `Tile.Tree`             | The tile to plant, a `Tile` value or one of your own.                                                                                                                                                                                                               |
 
 The step draws one random number for every base tile, and the built-in noise is seeded from the same `random`.
 

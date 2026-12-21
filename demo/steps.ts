@@ -413,6 +413,26 @@ const TOWN_WITH_TEMPLATES: CardSpec[] = [
   WALLED_TOWN[4] as CardSpec,
 ];
 
+/** Hills: heather (a tile of the game's own, 130), a few trees, a stream, a track one tile wide, ridges of rock, a stone circle and footbridges. */
+const HILLS: CardSpec[] = [
+  [
+    'plantTrees',
+    {
+      scaleX: '15',
+      scaleY: '15',
+      densityMin: '0',
+      densityMax: '0.3',
+      tile: '130',
+    },
+  ],
+  ['plantTrees', { densityMin: '0', densityMax: '0.02' }],
+  'layStreams',
+  ['layRoads', { widthMin: '1', widthMax: '1' }],
+  'layRidges',
+  ['placeTemplates', { kind: 'stones', clearing: false, margin: '0' }],
+  'layFootbridges',
+];
+
 /** A village: trees, a road with two branches, and free-standing buildings along them. */
 const VILLAGE: CardSpec[] = [
   'plantTrees',
@@ -1415,6 +1435,9 @@ document
   ?.addEventListener('click', () => {
     setGrassCards(TOWN_WITH_TEMPLATES);
   });
+document.querySelector('#load-hills')?.addEventListener('click', () => {
+  setGrassCards(HILLS);
+});
 document.querySelector('#load-village')?.addEventListener('click', () => {
   setGrassCards(VILLAGE);
 });

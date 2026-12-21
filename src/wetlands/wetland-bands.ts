@@ -1,4 +1,4 @@
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 
 /**
  * The bands a wetness is cut into, with every option resolved: the levels
@@ -22,15 +22,15 @@ export interface WetlandBands {
   /** The share of the standing trees that are dead, from 0 to 1. */
   deadTrees: number;
   /** The tile of the trees that flood. */
-  treeTile: Tile;
+  treeTile: TileValue;
   /** The tile of deep water. */
-  deepTile: Tile;
+  deepTile: TileValue;
   /** The tile of shallow water. */
-  shallowTile: Tile;
+  shallowTile: TileValue;
   /** The tile of reeds. */
-  reedTile: Tile;
+  reedTile: TileValue;
   /** The tile of mud. */
-  mudTile: Tile;
+  mudTile: TileValue;
   /** The tile of a dead tree. */
-  deadTreeTile: Tile;
+  deadTreeTile: TileValue;
 }

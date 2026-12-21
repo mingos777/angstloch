@@ -1,8 +1,8 @@
-import { Tile } from './tile';
-
-/** Throws a `RangeError` unless the value is one of the `Tile` values. */
+/** Throws a `RangeError` unless the value is a tile: a whole number from 0 to 255, one of the `Tile` values or one of the game's own. */
 export function assertTile(name: string, value: number): void {
-  if (!(Object.values(Tile) as number[]).includes(value)) {
-    throw new RangeError(`${name} must be a Tile value, got ${String(value)}`);
+  if (!Number.isInteger(value) || value < 0 || value > 255) {
+    throw new RangeError(
+      `${name} must be a tile, a whole number from 0 to 255, got ${String(value)}`,
+    );
   }
 }

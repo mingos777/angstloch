@@ -1,6 +1,7 @@
 import { assertDimensions } from '../core/assert-dimensions';
 import { assertTile } from '../core/assert-tile';
 import { Grid } from '../core/grid';
+import type { Tile } from '../core/tile';
 import type { EmptyMapOptions } from './empty-map-options';
 import type { MapBase } from './map-base';
 
@@ -15,7 +16,8 @@ export function emptyMap(options: EmptyMapOptions): MapBase {
   assertTile('tile', tile);
   return () => ({
     grid: new Grid(width, height, tile),
-    base: tile,
+    // reported as a Tile, as Grid#get is, though it may be one of the game's own
+    base: tile as Tile,
     prunable: new Uint8Array(width * height),
     reserved: new Uint8Array(width * height),
   });

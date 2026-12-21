@@ -12,13 +12,15 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `floodBanks` step: riparian forests, mud on the banks of streams, with optional pools.
 - `layRoads` option `streamMargin`: the least gap between a road and a stream.
 - `generateForest` key `banks`: riparian forests.
-- `Tile.Mud`, `Tile.Reeds` and `Tile.DeadTree`.
+- `Tile.Mud`, `Tile.Reeds`, `Tile.DeadTree` and `Tile.Stone`.
 - `RoomTemplate` field `buildOn`: tiles a template may stand on in `placeTemplates`.
 - `layStreets` step: the streets and blocks of a town.
 - `placeSquares` step: market squares, the `'square'` room kind.
 - `layTownWall` step: town walls with gates; `openExits` opens them with `at: 'gates'`.
 - `placeBuildings` step: buildings along roads, and special buildings from templates; `'buildingRoom'` room kind and `'building'` group.
 - `RoomTemplate` fields `placement` and `setback`, for towns.
+- Tile options take tiles of the game's own, 128 to 255; `TileValue` type.
+- `layRidges` step: broken ridges of rock, for hills, that never cut the ground apart.
 
 ### Fixed
 

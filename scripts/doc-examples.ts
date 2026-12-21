@@ -5,6 +5,10 @@ import type { DocExample } from './doc-example';
 
 const ruin = FOREST_TEMPLATES.ruin;
 const hut = FOREST_TEMPLATES.hut;
+const stones = FOREST_TEMPLATES.stones;
+if (!stones) {
+  throw new Error('The playground has no stone circle template.');
+}
 if (!hut) {
   throw new Error('The playground has no hut template.');
 }
@@ -173,6 +177,35 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     ],
   },
   'lay-streets': { ...GRASS, steps: [{ name: 'layStreets' }] },
+  'lay-ridges': { ...GRASS, steps: [{ name: 'layRidges' }] },
+  hills: {
+    ...GRASS,
+    steps: [
+      {
+        name: 'plantTrees',
+        options: {
+          tile: 130,
+          scaleX: 15,
+          scaleY: 15,
+          density: { min: 0, max: 0.3 },
+        },
+      },
+      { name: 'plantTrees', options: { density: { min: 0, max: 0.02 } } },
+      { name: 'layStreams' },
+      { name: 'layRoads', options: { width: { min: 1, max: 1 } } },
+      { name: 'layRidges' },
+      { name: 'placeTemplates', options: { templates: [stones] } },
+      { name: 'layFootbridges' },
+    ],
+  },
+  'lay-ridges-roads': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreams' },
+      { name: 'layRoads' },
+      { name: 'layRidges' },
+    ],
+  },
   'lay-roads': {
     ...GRASS,
     steps: [{ name: 'plantTrees' }, { name: 'layRoads' }],

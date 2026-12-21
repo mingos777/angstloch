@@ -1,5 +1,5 @@
 import type { Range } from '../core/range';
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 
 /**
  * Pools of standing water in the mud of `floodBanks`, apart from the streams.
@@ -22,13 +22,13 @@ export interface BankPools {
   /** The share of the standing trees that are dead, from 0 to 1. Defaults to 0.3. */
   deadTrees?: number;
   /** The tile of the trees that flood: a tile that holds it is a tree. Defaults to `Tile.Tree`. */
-  treeTile?: Tile;
+  treeTile?: TileValue;
   /** The tile of deep water. Defaults to `Tile.DeepWater`. */
-  deepTile?: Tile;
+  deepTile?: TileValue;
   /** The tile of shallow water. Defaults to `Tile.ShallowWater`. */
-  shallowTile?: Tile;
+  shallowTile?: TileValue;
   /** The tile of reeds. Defaults to `Tile.Reeds`. */
-  reedTile?: Tile;
+  reedTile?: TileValue;
   /** The tile of a dead tree. Defaults to `Tile.DeadTree`. */
-  deadTreeTile?: Tile;
+  deadTreeTile?: TileValue;
 }

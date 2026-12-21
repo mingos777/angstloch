@@ -224,7 +224,7 @@ describe('openExits', () => {
     ['a count with min above max', { count: { min: 3, max: 1 } }],
     ['an unknown symmetry', { symmetry: 'diagonal' as 'both' }],
     ['a chance above 1', { symmetryChance: 1.5 }],
-    ['a tile that is not one', { tile: 99 as Tile }],
+    ['a tile that is not one', { tile: 256 }],
     ['an unknown place', { at: 'corners' as 'border' }],
   ])('throws a RangeError at once for %s', (_, options) => {
     // given

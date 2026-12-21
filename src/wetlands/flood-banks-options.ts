@@ -1,6 +1,6 @@
 import type { DistanceMetric } from '../core/distance-metric';
 import type { Range } from '../core/range';
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import type { NoiseFunction } from '../noise/noise-function';
 import type { BankPools } from './bank-pools';
 
@@ -30,7 +30,7 @@ export interface FloodBanksOptions {
   /** The wetness, from -1 to 1, below which a tile within the reach is mud. At a `roughness` of 0 the mud ends where the slope reaches it: at about two thirds of the reach with the default. Defaults to 0.35. */
   mudLevel?: number;
   /** The tile of mud. Defaults to `Tile.Mud`. */
-  mudTile?: Tile;
+  mudTile?: TileValue;
   /** Pools of standing water in the mud, apart from the streams: never on a tile beside a stream's water, wholly inside the mud, and a tile apart from each other. Each has a deep core, shallow water with reeds on its fringe, and trees left standing in it. Defaults to no pools (a `count` of `{ min: 0, max: 0 }`); a field left out keeps its default. */
   pools?: BankPools;
 }

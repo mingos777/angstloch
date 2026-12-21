@@ -13,7 +13,17 @@ describe('assertTile', () => {
     expect(assert).not.toThrow();
   });
 
-  it.each([-1, 12, 1.5, Number.NaN])('rejects %s', (value) => {
+  it.each([13, 127, 128, 255])('accepts the unknown tile %i', (tile) => {
+    // given
+    const assert = () => {
+      assertTile('tile', tile);
+    };
+
+    // when / then
+    expect(assert).not.toThrow();
+  });
+
+  it.each([-1, 256, 1.5, Number.NaN])('rejects %s', (value) => {
     // given
     const assert = () => {
       assertTile('tile', value);

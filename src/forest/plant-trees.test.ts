@@ -21,6 +21,17 @@ function count(
 }
 
 describe('plantTrees', () => {
+  it("plants a tile of the game's own", () => {
+    // given
+    const step = plantTrees({ tile: 130, density: { min: 1, max: 1 } });
+
+    // when
+    const { grid } = pipeline(base, [step], { random: mulberry32(1) });
+
+    // then
+    expect(grid.get(0, 0)).toBe(130);
+  });
+
   it('plants trees on grass', () => {
     // given
     const step = plantTrees({ density: { min: 0.2, max: 0.2 } });
@@ -159,7 +170,7 @@ describe('plantTrees', () => {
     ['density.min', { density: { min: -0.1, max: 0.2 } }],
     ['density.max', { density: { min: 0, max: 1.5 } }],
     ['density.min', { density: { min: 0.5, max: 0.2 } }],
-    ['tile', { tile: 99 as Tile }],
+    ['tile', { tile: 256 }],
     ['scaleX', { scaleX: 0 }],
     ['octaves', { octaves: 0 }],
     ['persistence', { persistence: 2 }],

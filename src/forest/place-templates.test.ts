@@ -370,7 +370,7 @@ describe('placeTemplates', () => {
 
   it('throws a RangeError for a buildOn that is not a tile', () => {
     // given
-    const template = { ...RUIN, buildOn: [Tile.Mud, 99 as Tile] };
+    const template = { ...RUIN, buildOn: [Tile.Mud, 256] };
 
     // when
     const make = () => placeTemplates({ templates: [template] });

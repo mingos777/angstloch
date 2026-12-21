@@ -34,7 +34,7 @@ describe('assertWetlandBands', () => {
     ['a level out of range', { deepLevel: -1.5 }],
     ['levels out of order', { waterLevel: 0.2 }],
     ['a chance out of range', { reedDensity: 1.5 }],
-    ['a bad tile', { mudTile: 99 as Tile }],
+    ['a bad tile', { mudTile: 256 }],
   ])('throws a RangeError for %s', (_, bad) => {
     // given
     const check = () => {

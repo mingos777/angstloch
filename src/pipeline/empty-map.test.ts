@@ -53,9 +53,20 @@ describe('emptyMap', () => {
     expect(call).toThrow(RangeError);
   });
 
+  it("starts the map as a tile of the game's own", () => {
+    // given
+    const base = emptyMap({ width: 2, height: 1, tile: 200 });
+
+    // when
+    const state = base();
+
+    // then
+    expect(state.base).toBe(200);
+  });
+
   it('throws a RangeError for a value that is not a tile', () => {
     // given
-    const options = { width: 3, height: 3, tile: 99 as Tile };
+    const options = { width: 3, height: 3, tile: 256 };
 
     // when
     const call = () => emptyMap(options);

@@ -70,6 +70,34 @@ function build(
 }
 
 describe('layRoads', () => {
+  it("lays a road over a tile of the game's own planted as ground cover", () => {
+    // given
+    const steps = [
+      plantTrees({ tile: 130, density: { min: 1, max: 1 } }),
+      layRoads(UPRIGHT),
+    ];
+
+    // when
+    const { grid } = pipeline(base, steps, { random: mulberry32(1) });
+
+    // then
+    expect(count(grid, Tile.Road)).toBeGreaterThan(0);
+  });
+
+  it("thins a tile of the game's own on its verge", () => {
+    // given
+    const steps = [
+      plantTrees({ tile: 130, density: { min: 1, max: 1 } }),
+      layRoads({ ...UPRIGHT, clearance: 3 }),
+    ];
+
+    // when
+    const { grid } = pipeline(base, steps, { random: mulberry32(1) });
+
+    // then
+    expect(count(grid, Tile.Grass)).toBeGreaterThan(0);
+  });
+
   it('lays a road of the width asked for', () => {
     // given
     const roads = UPRIGHT;
@@ -485,8 +513,8 @@ describe('layRoads', () => {
     ['roads.windiness', { windiness: 2 }],
     ['roads.width', { width: { min: 0, max: 1 } }],
     ['bridgeAngle', { bridgeAngle: { min: 1, max: 180 } }],
-    ['roadTile', { roadTile: 99 as Tile }],
-    ['bridgeTile', { bridgeTile: 99 as Tile }],
+    ['roadTile', { roadTile: 256 }],
+    ['bridgeTile', { bridgeTile: 256 }],
     ['layRoads.clearance', { clearance: -1 }],
     ['layRoads.falloff', { falloff: 1.5 }],
     ['streamMargin', { streamMargin: -1 }],

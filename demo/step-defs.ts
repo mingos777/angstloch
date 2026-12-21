@@ -30,6 +30,7 @@ import {
   placeBuildings,
   placeSquares,
   layTownWall,
+  layRidges,
   Tile,
 } from '../src';
 import type {
@@ -398,6 +399,43 @@ export const STEP_DEFS: StepDef[] = [
       }),
   },
   {
+    name: 'layRidges',
+    summary: 'noise lays broken ridges of rock on free ground',
+    fields: [
+      number('scaleX', 'Scale x', 30, POSITIVE),
+      number('scaleY', 'Scale y', 30, POSITIVE),
+      number('rotation', 'Rotation', 0, { step: '5' }),
+      number('octaves', 'Octaves', 1, POSITIVE),
+      number('persistence', 'Persistence', 0.5, FRACTION),
+      number('lacunarity', 'Lacunarity', 2, { min: '0.1', step: '0.1' }),
+      number('thickness', 'Thickness', 0.12, {
+        min: '0',
+        max: '1',
+        step: '0.01',
+      }),
+      number('gaps', 'Gaps', 0.4, FRACTION),
+      number('gapScale', 'Gap scale', 10, POSITIVE),
+      number('minLength', 'Min length', 4, POSITIVE),
+      number('clearance', 'Clearance', 1, { min: '0' }),
+      select('tile', 'Rock tile', '12', TILES),
+    ],
+    make: (v) =>
+      withOptions(layRidges, {
+        scaleX: v.number('scaleX'),
+        scaleY: v.number('scaleY'),
+        rotation: v.number('rotation'),
+        octaves: v.number('octaves'),
+        persistence: v.number('persistence'),
+        lacunarity: v.number('lacunarity'),
+        thickness: v.number('thickness'),
+        gaps: v.number('gaps'),
+        gapScale: v.number('gapScale'),
+        minLength: v.number('minLength'),
+        clearance: v.number('clearance'),
+        tile: v.tile('tile'),
+      }),
+  },
+  {
     name: 'layTownWall',
     summary:
       'a town wall along the chosen sides, with gates that openExits opens, for layStreets to plan inside',
@@ -604,13 +642,14 @@ export const STEP_DEFS: StepDef[] = [
   },
   {
     name: 'placeTemplates',
-    summary: 'a ruin, a camp or an arena',
+    summary: 'a ruin, a camp, an arena, a hut or a stone circle',
     fields: [
       select('kind', 'Template', 'ruin', [
         ['ruin', 'ruin'],
         ['camp', 'camp'],
         ['arena', 'arena'],
         ['hut', 'hut'],
+        ['stones', 'stone circle'],
       ]),
       ...pair('count', 'Count', 1, 1, { min: '0' }),
       number('chance', 'Chance', 1, FRACTION),

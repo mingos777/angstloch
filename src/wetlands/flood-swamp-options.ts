@@ -1,4 +1,4 @@
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import type { NoiseFunction } from '../noise/noise-function';
 
 /** Patches of mud on the dry ground, from a noise of their own. */
@@ -43,15 +43,15 @@ export interface FloodSwampOptions {
   /** The share of the standing trees that are dead, from 0 to 1. Defaults to 0.3. */
   deadTrees?: number;
   /** The tile of the trees that flood: a tile that holds it is a tree. Defaults to `Tile.Tree`. */
-  treeTile?: Tile;
+  treeTile?: TileValue;
   /** The tile of deep water. Defaults to `Tile.DeepWater`. */
-  deepTile?: Tile;
+  deepTile?: TileValue;
   /** The tile of shallow water. Defaults to `Tile.ShallowWater`. */
-  shallowTile?: Tile;
+  shallowTile?: TileValue;
   /** The tile of reeds. Defaults to `Tile.Reeds`. */
-  reedTile?: Tile;
+  reedTile?: TileValue;
   /** The tile of mud. Defaults to `Tile.Mud`. */
-  mudTile?: Tile;
+  mudTile?: TileValue;
   /** The tile of a dead tree. Defaults to `Tile.DeadTree`. */
-  deadTreeTile?: Tile;
+  deadTreeTile?: TileValue;
 }

@@ -22,7 +22,7 @@ T..T.T.....::::::≈≈≈≈≈~~~~~~~~
    land    sand  shallow  deep
 ```
 
-- **New tile**: `Sand` 9, drawn as a BrightYellow `.`. Sand clears the trees; none grow on it.
+- **New tile**: `Sand` 13 (9 went to `Mud`, 12 to `Stone`), drawn as a BrightYellow `.`. Sand clears the trees; none grow on it.
 - **The coast**: a 1D noise along the coast places the waterline; the bands are measured as a distance from the waterline, so they keep their width round bays.
 
 ## Options of `layShore`

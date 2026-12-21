@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Grid } from '../core/grid';
 import { Tile } from '../core/tile';
 import type { NoiseFunction } from '../noise/noise-function';
+import { plantTrees } from '../forest/plant-trees';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
 import { Reserve } from '../pipeline/reserve';
@@ -106,6 +107,21 @@ describe('floodSwamp', () => {
     floodSwamp({ noise: flat(-0.9), standingTrees: 1 })(state, {
       random: mulberry32(1),
     });
+
+    // then
+    expect(count(state.grid, Tile.DeepWater)).toBe(40);
+  });
+
+  it("floods a tile of the game's own planted as ground cover", () => {
+    // given
+    const state = pipeline(
+      base,
+      [plantTrees({ tile: 130, density: { min: 1, max: 1 } })],
+      { random: mulberry32(1) },
+    );
+
+    // when
+    floodSwamp({ noise: flat(-0.9) })(state, { random: mulberry32(1) });
 
     // then
     expect(count(state.grid, Tile.DeepWater)).toBe(40);
@@ -399,7 +415,7 @@ describe('floodSwamp', () => {
     ['reedDensity', { reedDensity: 1.5 }],
     ['standingTrees', { standingTrees: -0.1 }],
     ['deadTrees', { deadTrees: 2 }],
-    ['mudTile', { mudTile: 99 as Tile }],
+    ['mudTile', { mudTile: 256 }],
     ['mudPatches.level', { mudPatches: { level: -2 } }],
     ['mudPatches.scaleX', { mudPatches: { scaleY: 0 } }],
     ['scaleX', { scaleX: 0 }],

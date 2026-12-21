@@ -51,6 +51,18 @@ export const FOREST_TEMPLATES: Record<string, RoomTemplate> = {
     ]),
     rotate: [0, 90],
   },
+  stones: {
+    name: 'stones',
+    cells: design([
+      '  #.#  ',
+      ' ..... ',
+      '#.....#',
+      '...#...',
+      '#.....#',
+      ' ..... ',
+      '  #.#  ',
+    ]),
+  },
   hut: {
     name: 'hut',
     cells: design(['#####', '#...#', '#...#', '##.##']),

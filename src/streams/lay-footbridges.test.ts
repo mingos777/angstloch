@@ -309,7 +309,7 @@ describe('layFootbridges', () => {
   it('throws a RangeError for a bad minimum or bridge tile', () => {
     // given
     const badMinimum = () => layFootbridges({ minimum: 1.5 });
-    const badTile = () => layFootbridges({ bridgeTile: 99 as Tile });
+    const badTile = () => layFootbridges({ bridgeTile: 256 });
 
     // then
     expect(badMinimum).toThrow(RangeError);

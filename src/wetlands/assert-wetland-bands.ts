@@ -6,7 +6,7 @@ import type { WetlandBands } from './wetland-bands';
 /**
  * Throws a `RangeError` unless every level of the bands is from -1 to 1 and
  * they rise from `deepLevel` through `reedLevel` and `waterLevel` to
- * `mudLevel`, the chances are from 0 to 1, and the tiles are `Tile` values.
+ * `mudLevel`, the chances are from 0 to 1, and the tiles are tiles (`TileValue`).
  */
 export function assertWetlandBands(bands: WetlandBands): void {
   const { deepLevel, reedLevel, waterLevel, mudLevel } = bands;

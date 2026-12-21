@@ -23,7 +23,7 @@ export const Color = {
   BrightWhite: '#ffffff',
 };
 
-const COLORS = {
+const COLORS: Readonly<Record<number, string>> = {
   [Tile.Wall]: '#26262c',
   [Tile.Floor]: '#d8d2c4',
   [Tile.Door]: '#c8783c',
@@ -36,11 +36,15 @@ const COLORS = {
   [Tile.Mud]: '#231c16',
   [Tile.Reeds]: '#3f7f3f',
   [Tile.DeadTree]: '#6b6258',
+  [Tile.Stone]: '#26262c',
 };
+
+/** The color of a tile of the game's own, which the playground does not know. */
+const UNKNOWN_COLOR = Color.Magenta;
 
 const SIMPLE_EXIT_COLOR = '#4a7fc8';
 
-const GLYPHS = {
+const GLYPHS: Readonly<Record<number, { glyph: string; color: string }>> = {
   [Tile.Wall]: { glyph: '#', color: Color.BrightBlack },
   [Tile.Floor]: { glyph: '.', color: Color.White },
   [Tile.Door]: { glyph: '+', color: Color.Yellow },
@@ -53,7 +57,11 @@ const GLYPHS = {
   [Tile.Mud]: { glyph: ',', color: Color.BrightBlack },
   [Tile.Reeds]: { glyph: '"', color: Color.Green },
   [Tile.DeadTree]: { glyph: 'T', color: Color.White },
+  [Tile.Stone]: { glyph: '^', color: Color.BrightBlack },
 };
+
+/** A tile of the game's own, which the playground does not know. */
+const UNKNOWN_GLYPH = { glyph: '?', color: Color.BrightMagenta };
 
 const EXIT_GLYPH = { glyph: '.', color: Color.BrightBlue };
 
@@ -88,7 +96,7 @@ export function drawGrid(
   if (mode === 'simple') {
     for (let y = 0; y < grid.height; ++y) {
       for (let x = 0; x < grid.width; ++x) {
-        context.fillStyle = COLORS[grid.get(x, y)];
+        context.fillStyle = COLORS[grid.get(x, y)] ?? UNKNOWN_COLOR;
         context.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
       }
     }
@@ -124,7 +132,7 @@ export function drawGrid(
       if (tile === Tile.Wall && isBuried(grid, x, y)) {
         continue;
       }
-      const { glyph, color } = GLYPHS[tile];
+      const { glyph, color } = GLYPHS[tile] ?? UNKNOWN_GLYPH;
       glyphAt(x, y, glyph, color);
     }
   }

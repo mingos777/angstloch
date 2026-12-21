@@ -11,7 +11,7 @@ grid.get(x, y); // the tile at the position; anything outside the grid is a Wall
 grid.set(x, y, Tile.Floor); // throws a RangeError outside the grid
 grid.inBounds(x, y);
 grid.clone();
-grid.toString(); // '#' wall, '.' floor, '+' door, '"' grass, 'T' tree, '=' road, '~' shallow water, '≈' deep water, '%' bridge, one line per row
+grid.toString(); // '#' wall, '.' floor, '+' door, '"' grass, 'T' tree, '=' road, '~' shallow water, '≈' deep water, '%' bridge, ',' mud, '|' reeds, 't' dead tree, '^' stone, '?' a tile of your own, one line per row
 ```
 
 Positions are plain `{ x, y }` objects (`Point`). `x` grows to the right and `y` grows downwards.
@@ -32,6 +32,30 @@ The numeric values of `Tile` are part of the public contract and never change; n
 | `Tile.Mud`          | 9     | Wet ground round the water of a swamp. Whether it slows a walker is yours.                                                                                |
 | `Tile.Reeds`        | 10    | Shallow water with reeds in it. Whether the reeds block sight is yours.                                                                                   |
 | `Tile.DeadTree`     | 11    | A dead trunk, standing in the water or on dry ground.                                                                                                     |
+| `Tile.Stone`        | 12    | Natural rock above ground, such as the crests of [ridges](steps/lay-ridges.md). Impassable like a wall, but told apart from the walls of buildings.       |
+
+### Tiles of your own
+
+Every option that takes a tile (the `tile` of `emptyMap` and `plantTrees`, the `roadTile` of `layRoads`, a template's `buildOn` and the rest) takes a tile of your own as well as a `Tile` value: any whole number from 0 to 255, typed `TileValue`. Angstloch keeps 0 to 127 for `Tile` and never uses 128 to 255, so put yours there, and a later `Tile` will never clash with them. Anything else throws a `RangeError`.
+
+A step treats a tile it does not know as plain ground. Planted by `plantTrees`, it is ground cover like trees: roads and streams lay their tiles over it and thin it out on their verges, and the water of a swamp floods it. So heather, gorse or bracken need no tile of Angstloch's:
+
+```ts
+const Heather = 130;
+
+const { grid } = pipeline(
+  emptyMap({ width: 80, height: 25, tile: Tile.Grass }),
+  [
+    plantTrees({ tile: Heather, density: { min: 0, max: 0.3 } }),
+    plantTrees({ density: { min: 0, max: 0.02 } }),
+    layStreams(),
+    layRoads(),
+  ],
+  { random: mulberry32(1) },
+);
+```
+
+A tile that a step must treat differently, such as one that blocks a road, has to be one of Angstloch's. `grid.get` and the `base` of a `MapState` are typed `Tile` all the same, and hold your value where you gave one; `grid.toString()` prints it as `?`.
 
 ## Options
 

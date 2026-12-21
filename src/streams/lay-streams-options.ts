@@ -1,4 +1,4 @@
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import type { Verge } from '../roads/verge';
 import type { StreamOptions } from './stream-options';
 
@@ -9,7 +9,7 @@ import type { StreamOptions } from './stream-options';
  */
 export interface LayStreamsOptions extends StreamOptions, Verge {
   /** The tile for the shallow water of a stream. Defaults to `Tile.ShallowWater`. */
-  shallowTile?: Tile;
+  shallowTile?: TileValue;
   /** The tile for the deep water of a stream. Defaults to `Tile.DeepWater`. */
-  deepTile?: Tile;
+  deepTile?: TileValue;
 }

@@ -153,6 +153,7 @@ export { TemplatePlacementError } from './rooms/templates/template-placement-err
 export type { TemplatePlacement } from './rooms/templates/template-placement';
 export type { TemplateExit } from './rooms/templates/template-exit';
 export { Tile } from './core/tile';
+export type { TileValue } from './core/tile-value';
 export { createFractalNoise } from './noise/create-fractal-noise';
 export { createSimplexNoise } from './noise/create-simplex-noise';
 export type { FractalNoiseOptions } from './noise/fractal-noise-options';
@@ -196,6 +197,8 @@ export type { StepSpec } from './pipeline/step';
 export type { StepContext } from './pipeline/step-context';
 export { plantTrees } from './forest/plant-trees';
 export type { PlantTreesOptions } from './forest/plant-trees-options';
+export { layRidges } from './ridges/lay-ridges';
+export type { LayRidgesOptions } from './ridges/lay-ridges-options';
 export { floodSwamp } from './wetlands/flood-swamp';
 export type {
   FloodSwampOptions,

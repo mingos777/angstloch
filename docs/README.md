@@ -42,6 +42,11 @@ Swamps:
 - [`floodSwamp`](steps/flood-swamp.md): floods the ground by noise into deep and shallow water, reeds and mud, with trees left standing in the water.
 - [`floodBanks`](steps/flood-banks.md): lays mud on the banks of the streams, a riparian forest, with a ragged edge and the trees left standing.
 
+Hills:
+
+- [`layRidges`](steps/lay-ridges.md): lays broken ridges of rock by noise on free ground, keeping off roads, water and templates.
+- [Hills](steps/lay-ridges.md#hills): a pipeline of scrub, a few trees, a stream, a track, ridges and a stone circle.
+
 Mines:
 
 - [`digFishbone`](steps/dig-fishbone.md): a main shaft with adits off it.

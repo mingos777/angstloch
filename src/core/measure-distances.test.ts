@@ -10,6 +10,7 @@ const SYMBOLS: Record<string, Tile> = {
   '+': Tile.Door,
   '=': Tile.Road,
   '≈': Tile.DeepWater,
+  '^': Tile.Stone,
 };
 
 /** Builds a grid from rows of text, with the symbols of `Grid#toString`. */
@@ -172,6 +173,17 @@ describe('measureDistances', () => {
     expect(distances[0]?.[1]).toBe(-1);
   });
 
+  it('does not enter stone by default', () => {
+    // given
+    const grid = gridOf('.^.');
+
+    // when
+    const distances = measureDistances(grid, [at(0, 0), at(2, 0)]);
+
+    // then
+    expect(distances[0]?.[1]).toBe(-1);
+  });
+
   it('enters deep water at the given factor', () => {
     // given
     const grid = gridOf('.≈.');
@@ -285,10 +297,24 @@ describe('measureDistances', () => {
     expect(measure).toThrow(RangeError);
   });
 
-  it('rejects a cost for an unknown tile', () => {
+  it("charges a tile of the game's own at its given factor", () => {
     // given
     const grid = gridOf('...');
-    const costs = { 42: 1 } as Partial<Record<Tile, number>>;
+    grid.set(1, 0, 130);
+
+    // when
+    const distances = measureDistances(grid, [at(0, 0), at(2, 0)], {
+      costs: { 130: 5 },
+    });
+
+    // then
+    expect(distances[0]?.[1]).toBe(6);
+  });
+
+  it('rejects a cost for a key that is not a tile', () => {
+    // given
+    const grid = gridOf('...');
+    const costs = { 300: 1 };
 
     // when
     const measure = () => measureDistances(grid, [at(0, 0)], { costs });

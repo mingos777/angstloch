@@ -46,6 +46,7 @@ const MOVES: Record<DistanceMetric, readonly Move[]> = {
 const DEFAULT_COSTS: Partial<Record<Tile, number>> = {
   [Tile.Wall]: Infinity,
   [Tile.DeepWater]: Infinity,
+  [Tile.Stone]: Infinity,
 };
 
 /**
@@ -83,17 +84,20 @@ export function measureDistances(
 /** The cost factor of entering each tile of the grid, row by row. */
 function tileFactors(
   grid: Grid,
-  costs: Partial<Record<Tile, number>>,
+  costs: Partial<Record<number, number>>,
 ): Float64Array {
-  for (const [key, factor] of Object.entries<number>(costs)) {
+  for (const [key, factor] of Object.entries<number | undefined>(costs)) {
     assertTile('a key of costs', Number(key));
-    if (!(factor > 0)) {
+    if (factor === undefined || !(factor > 0)) {
       throw new RangeError(
         `costs[${key}] must be a number > 0 or Infinity, got ${String(factor)}`,
       );
     }
   }
-  const byTile: Partial<Record<Tile, number>> = { ...DEFAULT_COSTS, ...costs };
+  const byTile: Partial<Record<number, number>> = {
+    ...DEFAULT_COSTS,
+    ...costs,
+  };
   const factors = new Float64Array(grid.width * grid.height);
   for (let y = 0; y < grid.height; ++y) {
     for (let x = 0; x < grid.width; ++x) {

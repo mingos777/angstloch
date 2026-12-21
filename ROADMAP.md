@@ -4,7 +4,7 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 ## Next up
 
-A design for the shore (see More generators, Shore and beach) is in progress in `designs/shore.md`.
+A design for the shore (see More generators, Shore and beach) is ready to build in `designs/shore.md`.
 
 ## Backlog
 
@@ -25,6 +25,7 @@ All of this is optional follow-up to the finished forest.
 - **Areas for the forest steps** (`plantTrees`, `layStreams`, `layRoads`, `placeClearings`, `placeTemplates`), as the underground feature steps have.
 - **Rivers in other generators.**
 - **Roads with a wide `streamMargin` on small maps.** A riparian forest wants roads to keep `reach.max` tiles (10 by default) off a stream, but the crossing planner was tuned at a margin of 1. Over 200 seeds of `npm run check:forest` (80 by 50) with no tributaries, margins up to 4 are as clean as 1, but 6 turns a road sharply on 12 seeds and 10 on 33; with 2 tributaries, a margin of 8 gives 25 sharp turns, 21 roads along water and 10 with tiles given back to water (crossings squeezed into the forks where tributaries join, road ends sliding far along the border, a road hugging the inside of a bend after its crossing). On 80 by 25 a margin of 8 or more can leave `planCrossings` no crossing at all, and the road is left as grown, down the floodplain; that is why the riparian example in the forest docs narrows the reach to 6. Its constants (`SLIDE`, `WINDOWS`, `LONGEST`, the bank check) would need a look. Needs a design talk.
+- **Roads and streams that route round rock** (see Hills in `docs/steps/lay-ridges.md`): `layRidges` keeps off roads and streams laid before it, but a road or stream laid after it stamps a pass or a gorge through the rock. Routing round the ridges instead would allow layouts that are not possible otherwise, such as a track forced along a valley. It is the same mechanism as the shore's roads that end at the sand. Needs a design talk.
 - **Templates and roads**: a "road connection" cell that joins a road to a template; routing roads and streams round a template (today a template is placed after them, on a spot clear of roads and water).
 - **Templates in other places**: in other generators' clearings, and in caves.
 - **Roads in other generators**: the `src/roads/` module (`buildRoads`) is meant to be reused by the village and the town. `RoadNetwork` is currently internal; export it when a generator needs it.
@@ -57,12 +58,14 @@ Wanted, not designed yet. Each needs a design talk. Prison and sewers, needed by
 - **Graveyard**: grave plots on a lattice, paths from `src/roads/`, a fence or wall, crypts and chapels from room templates, trees from the forest noise.
 - **Ruins**: a decayed dungeon, town or building. Whether it is a generator of its own or an option on the existing ones is open (see the open questions below).
 - **Farmland or countryside**: a patchwork of fields split by hedges and lanes, with farmhouses from templates. The natural surround of the village.
-- **Mountains, ravines and canyons**: noise ridges and cliffs with passes and trails. Needs a cliff or rock tile.
+- **Mountains, ravines and canyons**: noise ridges and cliffs with passes and trails. `layRidges` (rock as `Tile.Stone`, never cutting the ground apart) may be most of it, with denser, thicker ridges; a cliff tile is decided if it needs one.
 - **Shore and beach**: an area spanning the entire side of the map covered with water, with an optional beach strand. Could give rise to generators like piers or ports.
 
 Decisions:
 
 - **Strict template fields in 2.0.0.** Every step that takes templates should reject the fields meant for other steps (the dungeons' `positions` and `areas`, the forest's `clearing`, `chance` and `margin`, the town's `placement` and `setback`). The dungeon steps ignore them today; making them throw breaks code written against 1.x, so it waits for the next major version. Until then the existing behavior stays.
+
+- **Tiles reported as `Tile` until 2.0.0.** Tile options take tiles of the game's own (`TileValue`), but `Grid#get` and `MapState.base` still say `Tile`, though they may hold such a value. Widening them to `TileValue` breaks a game's exhaustive switches and lookups over `Tile`, so it waits for the next major version.
 
 - **New terrain tiles are decided when a generator needs them**, not in one batch up front. Add new values, never renumber.
 - **Analysis helpers** (distance maps, farthest tile, dead ends, connectivity checks), should they ever be written, stay private, inside `src/`, and are not exported from `src/index.ts`.

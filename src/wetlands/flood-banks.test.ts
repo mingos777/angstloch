@@ -304,7 +304,7 @@ describe('floodBanks', () => {
     ['roughness', { roughness: 1.5 }],
     ['distance', { distance: 'far' as DistanceMetric }],
     ['mudLevel', { mudLevel: 1.5 }],
-    ['mudTile', { mudTile: 99 as Tile }],
+    ['mudTile', { mudTile: 256 }],
     ['reachScale', { reachScale: 0 }],
     ['scaleX', { scaleX: 0 }],
   ])('throws a RangeError for a bad %s', (_, options) => {
@@ -411,7 +411,7 @@ describe('floodBanks', () => {
       ['pools.reedLevel', { reedLevel: 0.5 }],
       ['pools.deepLevel', { deepLevel: -0.1, reedLevel: -0.3 }],
       ['pools.deadTrees', { deadTrees: 2 }],
-      ['pools.deepTile', { deepTile: 99 as Tile }],
+      ['pools.deepTile', { deepTile: 256 }],
     ])('throws a RangeError for a bad %s', (name, pools) => {
       // given
       const make = () => floodBanks({ pools });

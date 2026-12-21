@@ -1,7 +1,8 @@
 import { assertDimensions } from './assert-dimensions';
 import { Tile } from './tile';
+import type { TileValue } from './tile-value';
 
-const SYMBOLS: Record<Tile, string> = {
+const SYMBOLS: Readonly<Record<number, string>> = {
   [Tile.Wall]: '#',
   [Tile.Floor]: '.',
   [Tile.Door]: '+',
@@ -14,6 +15,7 @@ const SYMBOLS: Record<Tile, string> = {
   [Tile.Mud]: ',',
   [Tile.Reeds]: '|',
   [Tile.DeadTree]: 't',
+  [Tile.Stone]: '^',
 };
 
 /** A rectangular grid of tiles, stored row by row in a flat typed array. */
@@ -22,7 +24,7 @@ export class Grid {
   readonly height: number;
   private readonly tiles: Uint8Array;
 
-  constructor(width: number, height: number, fill: Tile = Tile.Wall) {
+  constructor(width: number, height: number, fill: TileValue = Tile.Wall) {
     assertDimensions(width, height);
     this.width = width;
     this.height = height;
@@ -33,7 +35,11 @@ export class Grid {
     return x >= 0 && x < this.width && y >= 0 && y < this.height;
   }
 
-  /** Returns the tile at the position. Anything outside the grid counts as a wall. */
+  /**
+   * Returns the tile at the position. Anything outside the grid counts as a
+   * wall. It may be a tile of the game's own, given to a step as a
+   * `TileValue`, although the type says `Tile`.
+   */
   get(x: number, y: number): Tile {
     return this.inBounds(x, y)
       ? (this.tiles[y * this.width + x] as Tile)
@@ -41,7 +47,7 @@ export class Grid {
   }
 
   /** Sets the tile at the position. Throws a `RangeError` outside the grid. */
-  set(x: number, y: number, tile: Tile): void {
+  set(x: number, y: number, tile: TileValue): void {
     if (!this.inBounds(x, y)) {
       throw new RangeError(
         `position (${String(x)}, ${String(y)}) is outside the ${String(this.width)}x${String(this.height)} grid`,
@@ -56,13 +62,13 @@ export class Grid {
     return copy;
   }
 
-  /** Renders the grid as text: `#` wall, `.` floor, `+` door, `"` grass, `T` tree, `=` road. */
+  /** Renders the grid as text, one character per tile: `#` wall, `.` floor, `+` door, `"` grass, `T` tree, `=` road and so on, and `?` for a tile of the game's own. */
   toString(): string {
     const rows: string[] = [];
     for (let y = 0; y < this.height; ++y) {
       let row = '';
       for (let x = 0; x < this.width; ++x) {
-        row += SYMBOLS[this.get(x, y)];
+        row += SYMBOLS[this.get(x, y)] ?? '?';
       }
       rows.push(row);
     }

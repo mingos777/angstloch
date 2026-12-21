@@ -3,6 +3,7 @@ import { pickRandom } from '../core/pick-random';
 import type { Point } from '../core/point';
 import type { Random } from '../core/random';
 import { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import { Reserve } from '../pipeline/reserve';
 import type { Transform } from '../rooms/templates/create-transforms';
 
@@ -45,9 +46,9 @@ export interface CarveExitRules {
   /** A byte per tile, row by row, of `Reserve` values. No tunnel digs through, and no door goes on, a tile that is not `Reserve.None`. */
   reserved?: Uint8Array;
   /** The tile of a door. Defaults to `Tile.Door`. */
-  tile?: Tile;
+  tile?: TileValue;
   /** Sets a tile, `grid.set` by default. Use it to keep other masks in step with the grid. */
-  stamp?: (x: number, y: number, tile: Tile) => void;
+  stamp?: (x: number, y: number, tile: TileValue) => void;
 }
 
 function isReserved(

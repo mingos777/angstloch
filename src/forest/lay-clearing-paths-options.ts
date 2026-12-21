@@ -1,4 +1,4 @@
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import type { Verge } from '../roads/verge';
 
 /**
@@ -9,7 +9,7 @@ import type { Verge } from '../roads/verge';
  */
 export interface LayClearingPathsOptions extends Verge {
   /** The tile for a path. Use the `roadTile` of `layRoads`, so that paths and roads look alike. Defaults to `Tile.Road`. */
-  roadTile?: Tile;
+  roadTile?: TileValue;
   /** The tile for a bridge, where a path spans water. Use the `bridgeTile` of `layRoads`. Defaults to `Tile.Bridge`. */
-  bridgeTile?: Tile;
+  bridgeTile?: TileValue;
 }

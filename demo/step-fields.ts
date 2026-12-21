@@ -68,10 +68,12 @@ export function json(key: string, label: string, value = ''): Field {
 export const TILES = [
   ['4', 'tree'],
   ['0', 'wall'],
+  ['12', 'stone'],
   ['1', 'floor'],
   ['3', 'grass'],
   ['11', 'dead tree'],
   ['9', 'mud'],
+  ['130', "game's own (130)"],
 ] as const;
 
 /** The three fields of a `Verge`. */

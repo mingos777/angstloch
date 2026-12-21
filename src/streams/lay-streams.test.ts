@@ -23,6 +23,20 @@ function count(
 }
 
 describe('layStreams', () => {
+  it("lays its water over a tile of the game's own planted as ground cover", () => {
+    // given
+    const steps = [
+      plantTrees({ tile: 130, density: { min: 1, max: 1 } }),
+      layStreams({ angle: 0, windiness: 0 }),
+    ];
+
+    // when
+    const { grid } = pipeline(base, steps, { random: mulberry32(1) });
+
+    // then
+    expect(count(grid, Tile.ShallowWater)).toBeGreaterThan(0);
+  });
+
   it('paints shallow water along the stream', () => {
     // given
     const step = layStreams({
@@ -218,8 +232,8 @@ describe('layStreams', () => {
   it.each([
     ['windiness', { windiness: 2 }],
     ['streams.width', { width: { min: 0, max: 1 } }],
-    ['shallowTile', { shallowTile: 99 as Tile }],
-    ['deepTile', { deepTile: 99 as Tile }],
+    ['shallowTile', { shallowTile: 256 }],
+    ['deepTile', { deepTile: 256 }],
     ['layStreams.clearance', { clearance: -1 }],
     ['layStreams.falloff', { falloff: 0.5 }],
   ])('throws a RangeError at once for a bad %s', (_name, options) => {

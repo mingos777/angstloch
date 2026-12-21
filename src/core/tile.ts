@@ -11,7 +11,9 @@
  * its middle, where a swimmer is needed. A game may treat both as plain
  * water. `Bridge` is where a road crosses water. `Mud` is wet ground, round
  * the water of a swamp. `Reeds` is shallow water with reeds in it, and
- * `DeadTree` a dead trunk, standing in the water or on dry ground.
+ * `DeadTree` a dead trunk, standing in the water or on dry ground. `Stone` is
+ * natural rock above ground, such as the crests of ridges, impassable like
+ * `Wall` but told apart from the walls of buildings.
  */
 export const Tile = {
   Wall: 0,
@@ -26,6 +28,7 @@ export const Tile = {
   Mud: 9,
   Reeds: 10,
   DeadTree: 11,
+  Stone: 12,
 } as const;
 
 export type Tile = (typeof Tile)[keyof typeof Tile];

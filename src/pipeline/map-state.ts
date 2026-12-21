@@ -8,7 +8,7 @@ import type { Tile } from '../core/tile';
 export interface MapState {
   /** The tiles. */
   grid: Grid;
-  /** The tile the map started as. A tile that still holds it is untouched ground. */
+  /** The tile the map started as. A tile that still holds it is untouched ground. It may be a tile of the game's own, although the type says `Tile`. */
   base: Tile;
   /**
    * One byte per tile, row by row like the grid: 1 where the tile is ground

@@ -1,5 +1,5 @@
 import type { MapState } from './map-state';
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 
 /**
  * Sets a tile and clears its prunable byte, so that no later step takes it for
@@ -10,7 +10,7 @@ export function stampTile(
   state: Pick<MapState, 'grid' | 'prunable'>,
   x: number,
   y: number,
-  tile: Tile,
+  tile: TileValue,
 ): void {
   state.grid.set(x, y, tile);
   state.prunable[y * state.grid.width + x] = 0;

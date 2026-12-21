@@ -399,7 +399,7 @@ describe('generateForest', () => {
   it('throws a RangeError for a bad option of a step', () => {
     // given
     const badDensity = () => forest({ trees: { density: { min: 0, max: 2 } } });
-    const badRoads = () => forest({ roads: { roadTile: 99 as Tile } });
+    const badRoads = () => forest({ roads: { roadTile: 256 } });
     const badTemplate = () =>
       forest({
         templates: { templates: [{ cells: [[W, TemplateCell.Exit]] }] },

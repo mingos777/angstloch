@@ -1,5 +1,5 @@
 import type { Range } from '../core/range';
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import type { NoiseFunction } from '../noise/noise-function';
 
 export interface PlantTreesOptions {
@@ -19,6 +19,6 @@ export interface PlantTreesOptions {
   noise?: NoiseFunction;
   /** The chance of planting a tile, as fractions from 0 to 1 and not whole numbers like other ranges: `min` where the noise is at its lowest, rising to `max` where it is at its highest. Defaults to `{ min: 0, max: 0.25 }`, which leaves the lowest parts bare and makes the thickest woods a quarter full. A `max` of 1 packs the thickest parts solid. */
   density?: Range;
-  /** The tile to plant. It need not be a tree: any `Tile` value goes. Defaults to `Tile.Tree`. */
-  tile?: Tile;
+  /** The tile to plant. It need not be a tree: any `Tile` value goes, or a tile of the game's own (a `TileValue`). Defaults to `Tile.Tree`. */
+  tile?: TileValue;
 }

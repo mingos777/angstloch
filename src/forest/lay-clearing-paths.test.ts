@@ -379,7 +379,7 @@ describe('layClearingPaths', () => {
 
   it('throws a RangeError for an unknown tile or a bad verge', () => {
     // given
-    const badTile = () => layClearingPaths({ roadTile: 99 as Tile });
+    const badTile = () => layClearingPaths({ roadTile: 256 });
     const badVerge = () => layClearingPaths({ falloff: -1 });
 
     // then

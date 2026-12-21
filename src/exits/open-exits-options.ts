@@ -1,6 +1,6 @@
 import type { LayoutSymmetry } from '../core/layout-symmetry';
 import type { Range } from '../core/range';
-import type { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 
 /** Options of `openExits`. */
 export interface OpenExitsOptions {
@@ -15,5 +15,5 @@ export interface OpenExitsOptions {
   /** The chance that an exit has twins, from 0 to 1. Only at the border. Defaults to 1. */
   symmetryChance?: number;
   /** The tile of a door on the border or at an outfall, or of every tile of a gate. Defaults to `Tile.Door`, and to `Tile.Road` at the gates. */
-  tile?: Tile;
+  tile?: TileValue;
 }
