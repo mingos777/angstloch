@@ -1,6 +1,6 @@
 {
   "name": "angstloch",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A suite of map generators for roguelike games.",
   "license": "BSD-3-Clause",
   "author": "Dominik Marczuk",

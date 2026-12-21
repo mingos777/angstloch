@@ -6,6 +6,7 @@ import {
   generateMine,
   generateNoiseCave,
   generateRoomDungeon,
+  generateTown,
 } from '../src';
 
 /** The presets by name, for the examples of the docs. */
@@ -17,4 +18,5 @@ export const DOC_GENERATORS = {
   generateMine,
   generateNoiseCave,
   generateRoomDungeon,
+  generateTown,
 } as const;

@@ -12,6 +12,7 @@ Currently available:
 - [`generateMine`](docs/generators/mine.md): mines, as a main shaft with side tunnels branching off it, a web of winding veins, halls with pillars left standing, or concentric rings, dug until the map is as full as you want.
 - [`generateRoomDungeon`](docs/generators/dungeon.md): room-first dungeons: rooms are placed first and joined by corridors afterwards.
 - [`generateDigDungeon`](docs/generators/dungeon.md#grown-dungeons): dungeons that grow out of a first room: each room is built beyond a wall of one there is, and corridors join them.
+- [`generateTown`](docs/generators/town.md): walled towns with gates, a market square, streets and lanes, and houses split into rooms along them.
 - [`pipeline`](docs/composing.md): builds a map from an empty base and a list of steps, with retries. Every generator above is a preset of these steps, and steps of different generators mix in one map.
 - [`placeCellBlocks`](docs/steps/place-cell-blocks.md): the cell blocks of a prison, rows of cells along a corridor, for a dungeon of your own.
 - [`digSewers`](docs/steps/dig-sewers.md): sewers, a trunk canal with branches at right angles, chambers and cisterns where they meet, walkways along the water and bridges over it.

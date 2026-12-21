@@ -1,4 +1,5 @@
-import { Tile } from '../src';
+import { TemplateCell, Tile } from '../src';
+import type { RoomTemplate } from '../src';
 import { FOREST_TEMPLATES } from '../demo/forest-templates';
 import type { DocExample } from './doc-example';
 
@@ -6,6 +7,53 @@ const ruin = FOREST_TEMPLATES.ruin;
 if (!ruin) {
   throw new Error('The playground has no ruin template.');
 }
+
+const {
+  Unused: _,
+  Floor: F,
+  Wall: W,
+  Exit: E,
+  Door: D,
+  OptionalExit: O,
+} = TemplateCell;
+
+/** A church for a town: an apse, a door in its front, an optional side door. */
+const church: RoomTemplate = {
+  name: 'church',
+  rotate: [0, 90, 180, 270],
+  cells: [
+    [_, W, W, W, W, W, _],
+    [W, W, F, F, F, W, W],
+    [W, F, F, F, F, F, W],
+    [O, F, F, F, F, F, W],
+    [W, F, F, F, F, F, W],
+    [W, W, W, D, W, W, W],
+  ],
+};
+
+/** A town hall that faces the square. */
+const townHall: RoomTemplate = {
+  name: 'town hall',
+  placement: 'square',
+  rotate: [0, 90, 180, 270],
+  cells: [
+    [W, W, W, W, W, W, W],
+    [W, F, F, F, F, F, W],
+    [W, F, F, F, F, F, W],
+    [W, W, W, D, W, W, W],
+  ],
+};
+
+/** A pavilion that stands in the square, open on every side. */
+const pavilion: RoomTemplate = {
+  name: 'pavilion',
+  placement: 'inSquare',
+  cells: [
+    [W, E, W],
+    [E, F, E],
+    [W, E, W],
+  ],
+};
 
 /** The size of a map in the README. */
 const README = { width: 60, height: 20 };
@@ -67,6 +115,18 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'layFootbridges', options: { minimum: 2 } },
     ],
   },
+  'lay-town-wall': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall' },
+      { name: 'layStreets' },
+      {
+        name: 'openExits',
+        options: { at: 'gates', count: { min: 4, max: 4 } },
+      },
+    ],
+  },
+  'lay-streets': { ...GRASS, steps: [{ name: 'layStreets' }] },
   'lay-roads': {
     ...GRASS,
     steps: [{ name: 'plantTrees' }, { name: 'layRoads' }],
@@ -91,6 +151,37 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'digMaze' },
       { name: 'openMazeRooms' },
     ],
+  },
+  'place-buildings': {
+    ...GRASS,
+    steps: [{ name: 'layStreets' }, { name: 'placeBuildings' }],
+  },
+  'place-buildings-templates': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'placeBuildings', options: { templates: [church] } },
+    ],
+  },
+  'place-buildings-square': {
+    ...GRASS,
+    steps: [
+      { name: 'placeSquares' },
+      { name: 'layStreets' },
+      { name: 'placeBuildings', options: { templates: [townHall, pavilion] } },
+    ],
+  },
+  'place-buildings-village': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layRoads', options: { branches: { min: 2, max: 2 } } },
+      { name: 'placeBuildings', options: { joined: 0 } },
+    ],
+  },
+  'place-squares': {
+    ...GRASS,
+    steps: [{ name: 'placeSquares' }, { name: 'layStreets' }],
   },
   'place-cell-blocks': { ...ROCK, steps: [{ name: 'placeCellBlocks' }] },
   'place-clearings': {
@@ -151,6 +242,11 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     options: { ...PAGE, streams: {}, roads: {} },
   },
   'generate-maze': { generator: 'generateMaze', options: { ...MAZE } },
+  'generate-town': { generator: 'generateTown', options: { ...PAGE } },
+  'generate-town-open': {
+    generator: 'generateTown',
+    options: { ...PAGE, wall: false },
+  },
   'generate-mine': { generator: 'generateMine', options: { ...PAGE } },
   'generate-noise-cave': {
     generator: 'generateNoiseCave',

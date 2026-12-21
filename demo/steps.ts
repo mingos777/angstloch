@@ -20,6 +20,8 @@ import type {
   Room,
   RoomGroup,
   RoomShape,
+  StreetEnd,
+  TownWall,
 } from '../src';
 import { findCaveRegions } from '../src/cave/find-cave-regions';
 import { isFeatureRoom } from '../src/rooms/is-feature-room';
@@ -70,6 +72,9 @@ interface Extras {
   roomGroups: RoomGroup[];
   roomShapes: RoomShape[];
   start: Point;
+  blocks: Area[];
+  streetEnds: StreetEnd[];
+  townWalls: TownWall[];
 }
 
 /** The map after a step of the last attempt. */
@@ -279,6 +284,101 @@ const FOREST = [
   'layRoads',
   'placeClearings',
   'layFootbridges',
+];
+
+/** The streets of a town on grass. */
+const TOWN_STREETS: CardSpec[] = ['layStreets'];
+
+/** The streets of a town, with buildings along them. */
+const TOWN: CardSpec[] = ['layStreets', 'placeBuildings'];
+
+/** A town round a market square. */
+const TOWN_WITH_SQUARE: CardSpec[] = [
+  'placeSquares',
+  'layStreets',
+  'placeBuildings',
+];
+
+/** The steps of `generateTown`, with its defaults: every gate opened as road. */
+const WALLED_TOWN: CardSpec[] = [
+  'layTownWall',
+  'placeSquares',
+  'layStreets',
+  'placeBuildings',
+  [
+    'openExits',
+    {
+      at: 'gates',
+      countMin: String(Number.MAX_SAFE_INTEGER),
+      countMax: String(Number.MAX_SAFE_INTEGER),
+      tile: '5',
+    },
+  ],
+];
+
+/** Special buildings of a town, as the template editor exports them: a church with an apse and a guildhall on the streets, a town hall facing the square and a pavilion in it. */
+const TOWN_TEMPLATES = JSON.stringify([
+  {
+    name: 'church',
+    rotate: [0, 90, 180, 270],
+    setback: { min: 0, max: 1 },
+    cells: [
+      [0, 2, 2, 2, 2, 2, 0],
+      [2, 2, 1, 1, 1, 2, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [5, 1, 1, 1, 1, 1, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 2, 2, 4, 2, 2, 2],
+    ],
+  },
+  {
+    name: 'guildhall',
+    rotate: [0, 90, 180, 270],
+    cells: [
+      [2, 2, 2, 2, 2, 2, 2, 2],
+      [2, 1, 1, 1, 2, 1, 1, 2],
+      [2, 1, 1, 1, 3, 1, 1, 2],
+      [2, 1, 1, 1, 2, 1, 1, 2],
+      [2, 2, 2, 4, 2, 2, 2, 2],
+    ],
+  },
+  {
+    name: 'town hall',
+    placement: 'square',
+    rotate: [0, 90, 180, 270],
+    cells: [
+      [2, 2, 2, 2, 2, 2, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 2, 2, 4, 2, 2, 2],
+    ],
+  },
+  {
+    name: 'pavilion',
+    placement: 'inSquare',
+    cells: [
+      [2, 3, 2],
+      [3, 1, 3],
+      [2, 3, 2],
+    ],
+  },
+]);
+
+/** The town of the preset, with special buildings from templates. */
+const TOWN_WITH_TEMPLATES: CardSpec[] = [
+  'layTownWall',
+  'placeSquares',
+  'layStreets',
+  ['placeBuildings', { templates: TOWN_TEMPLATES }],
+  WALLED_TOWN[4] as CardSpec,
+];
+
+/** A village: trees, a road with two branches, and free-standing buildings along them. */
+const VILLAGE: CardSpec[] = [
+  'plantTrees',
+  ['layRoads', { branches: '2' }],
+  ['placeBuildings', { joined: '0' }],
 ];
 
 /** The tunnels of the cave and mine presets: single-width veins that only join the pieces. */
@@ -888,6 +988,48 @@ function paint(): void {
       mark(context, entrance, Color.BrightYellow, tileSize);
     }
   }
+  if (show.has('showTownBlocks')) {
+    // an outline round every block of a town
+    context.strokeStyle = Color.BrightMagenta;
+    context.lineWidth = Math.max(1, tileSize / 6);
+    for (const { x, y, width, height } of extras.blocks ?? []) {
+      context.strokeRect(
+        x * tileSize + 1,
+        y * tileSize + 1,
+        width * tileSize - 2,
+        height * tileSize - 2,
+      );
+    }
+  }
+  if (show.has('showGates')) {
+    // an outline round every gate of a town wall
+    context.strokeStyle = Color.BrightYellow;
+    context.lineWidth = Math.max(1, tileSize / 6);
+    for (const { area } of (extras.townWalls ?? []).flatMap(
+      ({ gates }) => gates,
+    )) {
+      context.strokeRect(
+        area.x * tileSize,
+        area.y * tileSize,
+        area.width * tileSize,
+        area.height * tileSize,
+      );
+    }
+  }
+  if (show.has('showStreetEnds')) {
+    // an outlined square on every tile where a street runs off its area
+    for (const end of extras.streetEnds ?? []) {
+      for (let i = 0; i < end.width; ++i) {
+        const across = end.side === 'top' || end.side === 'bottom';
+        mark(
+          context,
+          { x: end.x + (across ? i : 0), y: end.y + (across ? 0 : i) },
+          Color.BrightCyan,
+          tileSize,
+        );
+      }
+    }
+  }
   if (show.has('showStart') && extras.start) {
     // a green square on the cell the maze was carved from
     context.fillStyle = Color.BrightGreen;
@@ -1194,6 +1336,35 @@ function setWallCards(specs: readonly CardSpec[]): void {
   setCards(specs);
 }
 
+/** Loads steps that build on open ground, on a base of grass. */
+function setGrassCards(specs: readonly CardSpec[]): void {
+  const base = form?.elements.namedItem('baseTile');
+  if (base instanceof HTMLSelectElement) {
+    base.value = String(Tile.Grass);
+  }
+  setCards(specs);
+}
+
+document.querySelector('#load-town-streets')?.addEventListener('click', () => {
+  setGrassCards(TOWN_STREETS);
+});
+document.querySelector('#load-town')?.addEventListener('click', () => {
+  setGrassCards(TOWN);
+});
+document.querySelector('#load-town-square')?.addEventListener('click', () => {
+  setGrassCards(TOWN_WITH_SQUARE);
+});
+document.querySelector('#load-walled-town')?.addEventListener('click', () => {
+  setGrassCards(WALLED_TOWN);
+});
+document
+  .querySelector('#load-town-templates')
+  ?.addEventListener('click', () => {
+    setGrassCards(TOWN_WITH_TEMPLATES);
+  });
+document.querySelector('#load-village')?.addEventListener('click', () => {
+  setGrassCards(VILLAGE);
+});
 document.querySelector('#load-mine')?.addEventListener('click', () => {
   setWallCards(MINE);
 });

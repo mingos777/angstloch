@@ -20,6 +20,7 @@ Each generator is a ready-made composition of steps.
 - [Forests](generators/forest.md): `generateForest`, trees, clearings, roads, streams and rivers.
 - [Mines](generators/mine.md): `generateMine`, in four layouts, with caverns and rooms.
 - [Dungeons](generators/dungeon.md): `generateRoomDungeon`, room-first, and `generateDigDungeon`, grown out of a first room.
+- [Towns](generators/town.md): `generateTown`, a walled town with gates, a market square, streets and houses.
 
 ## Steps
 
@@ -64,6 +65,13 @@ Dungeons:
 - [`digCatacombs`](steps/dig-catacombs.md): a catacomb: a lattice of galleries lined with niches and burial chambers, with crypts.
 - [`digCorridors`](steps/dig-corridors.md): joins the rooms, and every other piece of floor, by corridors.
 
+Towns:
+
+- [`layTownWall`](steps/lay-town-wall.md): a town wall along chosen sides, with gates.
+- [`placeSquares`](steps/place-squares.md): the market square of a town, which the main streets lead to.
+- [`layStreets`](steps/lay-streets.md): the streets of a town, main streets and lanes, and the blocks between them.
+- [`placeBuildings`](steps/place-buildings.md): buildings along the roads, in rows or free-standing, for a town or a village.
+
 Any map:
 
-- [`openExits`](steps/open-exits.md): carves exits into the border, or opens the outfalls of sewers.
+- [`openExits`](steps/open-exits.md): carves exits into the border, or opens the outfalls of sewers or the gates of a town wall.

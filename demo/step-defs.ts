@@ -24,6 +24,10 @@ import {
   placeCellBlocks,
   digSewers,
   digCatacombs,
+  layStreets,
+  placeBuildings,
+  placeSquares,
+  layTownWall,
 } from '../src';
 import type {
   AnyStep,
@@ -40,6 +44,7 @@ import type {
   RoadEntry,
   RoomConnection,
   RoomTemplate,
+  TownSide,
 } from '../src';
 import { FOREST_TEMPLATES } from './forest-templates';
 import {
@@ -275,6 +280,164 @@ export const STEP_DEFS: StepDef[] = [
         bridgeAngle: v.range('bridgeAngle'),
         specs: v.json('specs') as RoadEntry[] | undefined,
         ...v.verge(),
+      }),
+  },
+  {
+    name: 'layTownWall',
+    summary:
+      'a town wall along the chosen sides, with gates that openExits opens, for layStreets to plan inside',
+    fields: [
+      check('wallTop', 'Wall top', true),
+      check('wallRight', 'Wall right', true),
+      check('wallBottom', 'Wall bottom', true),
+      check('wallLeft', 'Wall left', true),
+      number('inset', 'Inset', 3, { min: '0' }),
+      select('thickness', 'Thickness', '1', [
+        ['1', '1'],
+        ['2', '2'],
+      ]),
+      number(
+        'gatesMin',
+        'Gates per side min (blank: 1, or none with a total)',
+        '',
+        {
+          min: '0',
+        },
+      ),
+      number(
+        'gatesMax',
+        'Gates per side max (blank: 1, or no limit with a total)',
+        '',
+        {
+          min: '0',
+        },
+      ),
+      number('totalGatesMin', 'Gates in all min (blank: per side only)', '', {
+        min: '0',
+      }),
+      number('totalGatesMax', 'Gates in all max (blank: per side only)', '', {
+        min: '0',
+      }),
+      ...pair('gateWidth', 'Gate width', 3, 3, POSITIVE),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(layTownWall, {
+        sides: (
+          [
+            ['wallTop', 'top'],
+            ['wallRight', 'right'],
+            ['wallBottom', 'bottom'],
+            ['wallLeft', 'left'],
+          ] as const
+        ).flatMap(([key, side]): TownSide[] => (v.flag(key) ? [side] : [])),
+        inset: v.number('inset'),
+        thickness: v.number('thickness'),
+        ...(v.optionalRange('gates') && { gates: v.optionalRange('gates') }),
+        ...(v.optionalRange('totalGates') && {
+          totalGates: v.optionalRange('totalGates'),
+        }),
+        gateWidth: v.range('gateWidth'),
+        area: v.area(),
+        count: v.range('count'),
+      }),
+  },
+  {
+    name: 'placeSquares',
+    summary:
+      'a market square of road near the middle of its area, for layStreets to lead its main streets to',
+    fields: [
+      ...pair('width', 'Width', 10, 14, POSITIVE),
+      ...pair('height', 'Height', 6, 9, POSITIVE),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(placeSquares, {
+        width: v.range('width'),
+        height: v.range('height'),
+        area: v.area(),
+        count: v.range('count'),
+      }),
+  },
+  {
+    name: 'layStreets',
+    summary:
+      'the streets of a town: main streets in from the open sides, lanes that cut blocks',
+    fields: [
+      check('openTop', 'Open top', true),
+      check('openRight', 'Open right', true),
+      check('openBottom', 'Open bottom', true),
+      check('openLeft', 'Open left', true),
+      ...pair('mainWidth', 'Main street width', 3, 3, POSITIVE),
+      ...pair('laneWidth', 'Lane width', 1, 2, POSITIVE),
+      ...pair('blockDepth', 'Block depth', 6, 14, POSITIVE),
+      number('blockLength', 'Block length', 24, POSITIVE),
+      number('irregularity', 'Irregularity', 0.3, FRACTION),
+      check('throughGates', 'On through the gates', true),
+      check('wallStreet', 'Lane along the wall', false),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(layStreets, {
+        openSides: (
+          [
+            ['openTop', 'top'],
+            ['openRight', 'right'],
+            ['openBottom', 'bottom'],
+            ['openLeft', 'left'],
+          ] as const
+        ).flatMap(([key, side]): TownSide[] => (v.flag(key) ? [side] : [])),
+        mainWidth: v.range('mainWidth'),
+        laneWidth: v.range('laneWidth'),
+        blockDepth: v.range('blockDepth'),
+        blockLength: v.number('blockLength'),
+        irregularity: v.number('irregularity'),
+        throughGates: v.flag('throughGates'),
+        wallStreet: v.flag('wallStreet'),
+        area: v.area(),
+        count: v.range('count'),
+      }),
+  },
+  {
+    name: 'placeBuildings',
+    summary:
+      'buildings along the roads, in rows or free-standing, doors facing the road, split into rooms by inner walls, back doors into yards so none is cut off',
+    fields: [
+      ...pair('frontage', 'Frontage', 5, 8, { min: '3' }),
+      ...pair('depth', 'Depth', 4, 7, { min: '3' }),
+      number('joined', 'Joined', 0.7, FRACTION),
+      number('setbackChance', 'Setback chance', 0.15, FRACTION),
+      number('backDoors', 'Back door chance', 0.25, FRACTION),
+      select('walls', 'By a town wall', 'gap', [
+        ['gap', 'keep a gap'],
+        ['merge', 'merge into it'],
+      ]),
+      ...pair('roomSize', 'Room size', 2, 4, POSITIVE),
+      number(
+        'doorChance',
+        'Door chance (inner walls, template exits)',
+        0.5,
+        FRACTION,
+      ),
+      json(
+        'templates',
+        'Templates (JSON, as the template editor exports them, for town buildings)',
+      ),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(placeBuildings, {
+        frontage: v.range('frontage'),
+        depth: v.range('depth'),
+        joined: v.number('joined'),
+        setbackChance: v.number('setbackChance'),
+        backDoors: v.number('backDoors'),
+        walls: v.text('walls') as 'gap' | 'merge',
+        roomSize: v.range('roomSize'),
+        doorChance: v.number('doorChance'),
+        templates: v.json('templates') as RoomTemplate[] | undefined,
+        area: v.area(),
+        count: v.range('count'),
       }),
   },
   {
@@ -937,11 +1100,12 @@ export const STEP_DEFS: StepDef[] = [
   {
     name: 'openExits',
     summary:
-      'doors on the border, with tunnels to the nearest floor, or at the outfalls of the sewers',
+      'doors on the border, with tunnels to the nearest floor, or at the outfalls of the sewers, or the gates of a town wall',
     fields: [
       select('at', 'At', 'border', [
         ['border', 'the border'],
         ['outfalls', 'the sewer outfalls'],
+        ['gates', 'the town gates'],
       ]),
       ...pair('count', 'Exits', 1, 2, { min: '0' }),
       check('lattice', 'Odd coordinates only (maze)', false),
@@ -950,11 +1114,12 @@ export const STEP_DEFS: StepDef[] = [
       select('tile', 'Door tile', '2', [
         ['2', 'door'],
         ['1', 'floor'],
+        ['5', 'road'],
       ]),
     ],
     make: (v) =>
       withOptions(openExits, {
-        at: v.text('at') as 'border' | 'outfalls',
+        at: v.text('at') as 'border' | 'outfalls' | 'gates',
         count: v.range('count'),
         lattice: v.flag('lattice'),
         symmetry: v.text('symmetry') as LayoutSymmetry,

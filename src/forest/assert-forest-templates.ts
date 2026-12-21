@@ -16,7 +16,8 @@ const EXITS: readonly number[] = [
  * Throws a `RangeError` naming the template unless every template can be
  * placed in a forest: a rectangular design of known cells, without exits
  * (there are no corridors in a forest to join them), with a valid `count`,
- * `chance`, `margin` and `rotate`, and without `positions` and `areas`.
+ * `chance`, `margin` and `rotate`, and without `positions` and `areas`, and
+ * without the town's `placement` and `setback`.
  */
 export function assertForestTemplates(
   templates: readonly RoomTemplate[],
@@ -64,6 +65,9 @@ export function assertForestTemplates(
     }
     if (template.positions !== undefined || template.areas !== undefined) {
       fail('positions and areas are not supported in a forest');
+    }
+    if (template.placement !== undefined || template.setback !== undefined) {
+      fail('placement and setback are for towns, not supported in a forest');
     }
   });
 }

@@ -4,6 +4,15 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 
 ## Unreleased
 
+### Added
+
+- `generateTown` preset: walled towns.
+- `layStreets` step: the streets and blocks of a town.
+- `placeSquares` step: market squares, the `'square'` room kind.
+- `layTownWall` step: town walls with gates; `openExits` opens them with `at: 'gates'`.
+- `placeBuildings` step: buildings along roads, and special buildings from templates; `'buildingRoom'` room kind and `'building'` group.
+- `RoomTemplate` fields `placement` and `setback`, for towns.
+
 ## 1.0.0 - 2026-11-11
 
 ### Added

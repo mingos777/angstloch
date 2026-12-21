@@ -13,9 +13,7 @@ import type { CellBlockSettings } from './lay-cell-block';
 import type { PlaceCellBlocksOptions } from './place-cell-blocks-options';
 import type { PlacedCellBlocks } from './placed-cell-blocks';
 import type { RoomKind } from './room-kind';
-import type { RoomShape } from './room-shape';
-import { findTemplateExits } from './templates/find-template-exits';
-import { TemplateCell } from './templates/template-cell';
+import { createWalledShape } from './create-walled-shape';
 
 /**
  * A step that places the cell blocks of a prison: identical cells that share
@@ -136,7 +134,7 @@ export function placeCellBlocks(
             });
             roomExits.push({ position: door, rooms: [id], door: true });
             roomShapes.push(
-              oneDoorShape(floor, door, entrance && shift(entrance)),
+              createWalledShape(floor, [door], entrance && shift(entrance)),
             );
           };
           block.cells.forEach((cell, index) => {
@@ -156,33 +154,4 @@ export function placeCellBlocks(
       return { rooms, roomShapes, roomExits, roomGroups };
     },
   );
-}
-
-/** The shape of a cell or a guard room: its floor inside a ring of wall, with its door in the ring, and the entrance of the block as a potential exit for a guard room it is entered through. */
-function oneDoorShape(floor: Area, door: Point, entrance?: Point): RoomShape {
-  const [x, y] = [floor.x - 1, floor.y - 1];
-  const cells = Array.from({ length: floor.height + 2 }, (_, dy) =>
-    Array.from({ length: floor.width + 2 }, (__, dx): TemplateCell => {
-      if (x + dx === door.x && y + dy === door.y) {
-        return TemplateCell.Door;
-      }
-      if (x + dx === entrance?.x && y + dy === entrance.y) {
-        return TemplateCell.OptionalExit;
-      }
-      const inside =
-        dx > 0 && dy > 0 && dx <= floor.width && dy <= floor.height;
-      return inside ? TemplateCell.Floor : TemplateCell.Wall;
-    }),
-  );
-  return {
-    x,
-    y,
-    width: floor.width + 2,
-    height: floor.height + 2,
-    cells,
-    exits: findTemplateExits(cells),
-    rotation: 0,
-    mirrored: false,
-    doors: [{ ...door, door: true }],
-  };
 }

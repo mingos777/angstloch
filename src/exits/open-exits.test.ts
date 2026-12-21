@@ -8,6 +8,7 @@ import { mulberry32 } from '../test-helpers/mulberry32';
 import { digSewers } from '../sewers/dig-sewers';
 import { sewersOf } from '../test-helpers/sewers-of';
 import { openExits } from './open-exits';
+import { layTownWall } from '../town/lay-town-wall';
 
 const base = emptyMap({ width: 21, height: 15, tile: Tile.Wall });
 
@@ -318,6 +319,68 @@ describe('openExits', () => {
 
       // then
       expect(exits).toEqual([]);
+    });
+  });
+
+  describe('at the gates', () => {
+    function opened(count = { min: 9, max: 9 }, tile?: Tile) {
+      return pipeline(
+        emptyMap({ width: 60, height: 30, tile: Tile.Grass }),
+        [
+          layTownWall(),
+          openExits({
+            at: 'gates',
+            count,
+            ...(tile !== undefined && { tile }),
+          }),
+        ],
+        { random: mulberry32(1) },
+      );
+    }
+
+    it('opens every tile of the gates as road', () => {
+      // given
+      const count = { min: 9, max: 9 };
+
+      // when
+      const { grid, townWalls } = opened(count);
+
+      // then
+      for (const { area } of townWalls[0]?.gates ?? []) {
+        for (let y = area.y; y < area.y + area.height; ++y) {
+          for (let x = area.x; x < area.x + area.width; ++x) {
+            expect(grid.get(x, y)).toBe(Tile.Road);
+          }
+        }
+      }
+    });
+
+    it('opens count of the gates, adding one exit for each', () => {
+      // given
+      const count = { min: 2, max: 2 };
+
+      // when
+      const { grid, exits, townWalls } = opened(count);
+
+      // then
+      expect(exits.length).toBe(2);
+      const open = (townWalls[0]?.gates ?? []).filter(
+        ({ area }) => grid.get(area.x, area.y) === Tile.Road,
+      );
+      expect(open.length).toBe(2);
+    });
+
+    it('opens the gates as another tile when asked', () => {
+      // given
+      const count = { min: 9, max: 9 };
+
+      // when
+      const { grid, exits } = opened(count, Tile.Door);
+
+      // then
+      for (const { x, y } of exits) {
+        expect(grid.get(x, y)).toBe(Tile.Door);
+      }
     });
   });
 });

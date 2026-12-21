@@ -17,7 +17,9 @@ function boundsOf(tiles: readonly Point[]): Area {
 }
 
 /**
- * Appends a hall, a cavern or a part of a sewer to the rooms of `into`, with the next id: its box
+ * Appends a hall, a cavern, a part of a sewer or a square to the rooms of
+ * `into`, with the next id, in the group `group` (none when it is
+ * `undefined`): its box
  * is `box`, which must hold every tile, or else the smallest rectangle that
  * holds its floor `tiles` (there must be at least one), and its shape is that
  * floor, every other cell of the box `Unused`, with no exits, so it blocks
@@ -27,9 +29,14 @@ export function addFeatureRoom(
   into: FeatureRooms,
   kind: Extract<
     RoomKind,
-    'pillarHall' | 'cavern' | 'sewerChamber' | 'sewerTunnel' | 'cistern'
+    | 'pillarHall'
+    | 'cavern'
+    | 'sewerChamber'
+    | 'sewerTunnel'
+    | 'cistern'
+    | 'square'
   >,
-  group: number,
+  group: number | undefined,
   tiles: readonly Point[],
   box: Area = boundsOf(tiles),
 ): void {
@@ -50,7 +57,7 @@ export function addFeatureRoom(
     exits: [],
     exitCount: 0,
     doorCount: 0,
-    group,
+    ...(group !== undefined && { group }),
   });
   into.roomShapes.push({
     x,

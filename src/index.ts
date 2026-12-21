@@ -108,6 +108,27 @@ export type { CatacombSide } from './rooms/catacomb-side';
 export type { CatacombSegmentWeights } from './catacombs/catacomb-segment-weights';
 export { digCatacombs } from './catacombs/dig-catacombs';
 export type { DigCatacombsOptions } from './catacombs/dig-catacombs-options';
+export { layStreets } from './town/lay-streets';
+export type { AddedStreets } from './town/lay-streets';
+export type { LayStreetsOptions } from './town/lay-streets-options';
+export type { Street } from './town/street';
+export type { StreetEnd } from './town/street-end';
+export type { TownSide } from './rooms/town-side';
+export { generateTown } from './town/generate-town';
+export type { TownOptions, TownStepOptions } from './town/town-options';
+export type { TownResult } from './town/town-result';
+export { layTownWall } from './town/lay-town-wall';
+export type { LaidTownWalls } from './town/lay-town-wall';
+export type { LayTownWallOptions } from './town/lay-town-wall-options';
+export type { TownWall } from './rooms/town-wall';
+export type { TownGate } from './rooms/town-gate';
+export { placeSquares } from './town/place-squares';
+export type { PlacedSquares } from './town/place-squares';
+export type { PlaceSquaresOptions } from './town/place-squares-options';
+export { placeBuildings } from './town/place-buildings';
+export type { PlaceBuildingsOptions } from './town/place-buildings-options';
+export type { BuildingGroup } from './rooms/building-group';
+export type { BuildingSide } from './rooms/building-side';
 export { placeCellBlocks } from './rooms/place-cell-blocks';
 export type {
   GuardRoomOptions,

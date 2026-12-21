@@ -9,6 +9,7 @@ import { openReserved } from '../pipeline/open-reserved';
 import { Reserve } from '../pipeline/reserve';
 import { shuffle } from '../core/shuffle';
 import type { RoomGroup } from '../rooms/room-group';
+import type { TownWall } from '../rooms/town-wall';
 import type { MapStep } from '../pipeline/map-step';
 import { stampTile } from '../pipeline/stamp-tile';
 import { step } from '../pipeline/step';
@@ -23,9 +24,10 @@ const EXIT_ATTEMPTS = 10;
 interface ExitsIn {
   exits: Point[];
   roomGroups: RoomGroup[];
+  townWalls: TownWall[];
 }
 
-const PLACES = ['border', 'outfalls'] as const;
+const PLACES = ['border', 'outfalls', 'gates'] as const;
 
 /**
  * A step that carves exits into the border of the map: each is a door on the
@@ -42,7 +44,14 @@ const PLACES = ['border', 'outfalls'] as const;
  * instead (see `digSewers`): `count` of those still reserved `Openable`, at
  * random, or all of them when there are fewer. Each becomes `tile`, with no
  * tunnel, since the sewer's walkway reaches it. An outfall left unopened stays
- * wall. Throws a `RangeError` at once for a bad option.
+ * wall.
+ *
+ * With `at: 'gates'` it opens the gates of the town walls in `townWalls`
+ * instead (see `layTownWall`): `count` of those whose tiles are all still
+ * `Openable`, at random, or all of them when there are fewer. Every tile of
+ * a gate becomes `tile`, `Road` unless it is given, and the exit it adds is
+ * the middle of the gate's outer face. Throws a `RangeError` at once for a
+ * bad option.
  */
 export function openExits(
   options: OpenExitsOptions = {},
@@ -53,8 +62,8 @@ export function openExits(
     lattice = false,
     symmetry = 'none',
     symmetryChance = 1,
-    tile = Tile.Door,
   } = options;
+  const tile = options.tile ?? (at === 'gates' ? Tile.Road : Tile.Door);
   assertRange('count', count, 0);
   assertLayoutSymmetry('symmetry', symmetry);
   assertFraction('symmetryChance', symmetryChance);
@@ -70,6 +79,43 @@ export function openExits(
       const { grid, reserved } = state;
       const exits = [...(state.exits ?? [])];
       const wanted = randomInt(random, count.min, count.max);
+      if (at === 'gates') {
+        const gates = (state.townWalls ?? [])
+          .flatMap(({ gates: list }) => list)
+          .filter(({ area }) => {
+            for (let y = area.y; y < area.y + area.height; ++y) {
+              for (let x = area.x; x < area.x + area.width; ++x) {
+                if (reserved[y * grid.width + x] !== Reserve.Openable) {
+                  return false;
+                }
+              }
+            }
+            return true;
+          });
+        for (const { side, area } of shuffle(random, gates).slice(0, wanted)) {
+          for (let y = area.y; y < area.y + area.height; ++y) {
+            for (let x = area.x; x < area.x + area.width; ++x) {
+              stampTile(state, x, y, tile);
+              openReserved(state, x, y);
+            }
+          }
+          // the middle of its outer face
+          const across = side === 'top' || side === 'bottom';
+          exits.push({
+            x: across
+              ? area.x + Math.floor(area.width / 2)
+              : side === 'left'
+                ? area.x
+                : area.x + area.width - 1,
+            y: across
+              ? side === 'top'
+                ? area.y
+                : area.y + area.height - 1
+              : area.y + Math.floor(area.height / 2),
+          });
+        }
+        return { exits };
+      }
       if (at === 'outfalls') {
         const outfalls = (state.roomGroups ?? [])
           .flatMap((group) => (group.kind === 'sewer' ? group.outfalls : []))

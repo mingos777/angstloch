@@ -30,6 +30,11 @@ interface Model {
   accuracy: number;
   positions: { x: number; y: number; anchor: Anchor; rotations: Rotation[] }[];
   areas: Area[];
+  /** What the template is for: rooms (dungeons, mazes, mines) or the buildings of a town, which take other fields. */
+  use: 'rooms' | 'town';
+  placement: 'street' | 'square' | 'inSquare';
+  setbackMin: number;
+  setbackMax: number;
 }
 
 export interface TemplateEditor {
@@ -37,7 +42,36 @@ export interface TemplateEditor {
   templates: () => RoomTemplate[];
 }
 
+/** The cells of a template, from rows of characters: `#` wall, `.` floor, `E` exit, `D` door, `o` optional exit, anything else unused. */
+function parseCells(rows: readonly string[]): TemplateCell[][] {
+  const kinds: Record<string, TemplateCell> = {
+    '#': TemplateCell.Wall,
+    '.': TemplateCell.Floor,
+    E: TemplateCell.Exit,
+    D: TemplateCell.Door,
+    o: TemplateCell.OptionalExit,
+  };
+  return rows.map((row) =>
+    Array.from(row, (char) => kinds[char] ?? TemplateCell.Unused),
+  );
+}
+
 const EXAMPLES: RoomTemplate[] = [
+  {
+    name: 'church',
+    rotate: [0, 90, 180, 270],
+    placement: 'street',
+    setback: { min: 0, max: 1 },
+    cells: parseCells([
+      ' ##### ',
+      '##...##',
+      '#.....#',
+      'o.....#',
+      '#.....#',
+      '#.....#',
+      '###D###',
+    ]),
+  },
   {
     name: 'closet',
     count: { min: 3, max: 3 },
@@ -85,6 +119,13 @@ function toModel(template: RoomTemplate): Model {
       rotations: [...(position.rotations ?? [])],
     })),
     areas: (template.areas ?? []).map((area) => ({ ...area })),
+    use:
+      template.placement !== undefined || template.setback !== undefined
+        ? 'town'
+        : 'rooms',
+    placement: template.placement ?? 'street',
+    setbackMin: template.setback?.min ?? 0,
+    setbackMax: template.setback?.max ?? 0,
   };
 }
 
@@ -94,12 +135,26 @@ function toTemplate(model: Model): RoomTemplate {
     anchor: position.anchor,
     ...(position.rotations.length > 0 ? { rotations: position.rotations } : {}),
   }));
-  return {
+  const shared = {
     ...(model.name === '' ? {} : { name: model.name }),
     cells: model.cells,
     count: { min: model.countMin, max: model.countMax },
     rotate: model.rotate,
     mirror: model.mirror,
+  };
+  // a town takes its own fields, and none of the rooms'
+  if (model.use === 'town') {
+    return {
+      ...shared,
+      placement: model.placement,
+      // a template in a square stands on it, with no ground in front
+      ...(model.placement === 'inSquare'
+        ? {}
+        : { setback: { min: model.setbackMin, max: model.setbackMax } }),
+    };
+  }
+  return {
+    ...shared,
     positionAccuracy: model.accuracy,
     ...(positions.length > 0 ? { positions } : {}),
     ...(model.areas.length > 0
@@ -323,15 +378,79 @@ export function createTemplateEditor(
           changed();
         }),
       ),
-      labeled(
-        'Accuracy',
-        numberInput(model.accuracy, { min: 0, max: 1, step: 0.05 }, (value) => {
-          model.accuracy = value;
-          changed();
-        }),
-      ),
       labeled('Rotate', checkboxes(ROTATIONS, model.rotate, changed)),
     );
+    // what the template is for decides which fields it has
+    const use = el('select');
+    for (const [value, text] of [
+      ['rooms', 'rooms (dungeons, mazes, mines)'],
+      ['town', 'town buildings'],
+    ] as const) {
+      use.append(
+        el('option', {
+          value,
+          textContent: text,
+          selected: model.use === value,
+        }),
+      );
+    }
+    use.addEventListener('change', () => {
+      model.use = use.value as Model['use'];
+      renderAll();
+      changed();
+    });
+    settings.prepend(labeled('For', use));
+    if (model.use === 'town') {
+      const placement = el('select');
+      for (const [value, text] of [
+        ['street', 'on a street'],
+        ['square', 'facing the square'],
+        ['inSquare', 'in the square'],
+      ] as const) {
+        placement.append(
+          el('option', {
+            value,
+            textContent: text,
+            selected: model.placement === value,
+          }),
+        );
+      }
+      placement.addEventListener('change', () => {
+        model.placement = placement.value as Model['placement'];
+        changed();
+      });
+      settings.append(
+        labeled('Placement', placement),
+        labeled(
+          'Setback min',
+          numberInput(model.setbackMin, { min: 0 }, (value) => {
+            model.setbackMin = value;
+            changed();
+          }),
+        ),
+        labeled(
+          'Setback max',
+          numberInput(model.setbackMax, { min: 0 }, (value) => {
+            model.setbackMax = value;
+            changed();
+          }),
+        ),
+      );
+    } else {
+      settings.append(
+        labeled(
+          'Accuracy',
+          numberInput(
+            model.accuracy,
+            { min: 0, max: 1, step: 0.05 },
+            (value) => {
+              model.accuracy = value;
+              changed();
+            },
+          ),
+        ),
+      );
+    }
     const mirror = el('input', { type: 'checkbox', checked: model.mirror });
     mirror.addEventListener('change', () => {
       model.mirror = mirror.checked;
@@ -397,7 +516,9 @@ export function createTemplateEditor(
       positions.append(addPosition);
     };
     renderPositions();
-    card.append(positions);
+    if (model.use === 'rooms') {
+      card.append(positions);
+    }
 
     // areas
     const areas = el('div', { className: 'positions' });
@@ -440,7 +561,9 @@ export function createTemplateEditor(
       areas.append(addArea);
     };
     renderAreas();
-    card.append(areas);
+    if (model.use === 'rooms') {
+      card.append(areas);
+    }
 
     // the cell painter
     const painter = el('div', { className: 'painter' });

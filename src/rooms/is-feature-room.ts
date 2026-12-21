@@ -7,10 +7,12 @@ const FEATURE_KINDS: readonly RoomKind[] = [
   'sewerChamber',
   'sewerTunnel',
   'cistern',
+  'square',
 ];
 
 /**
- * Whether a room is a feature, a hall, a cavern or a part of a sewer: one that
+ * Whether a room is a feature, a hall, a cavern, a part of a sewer or a
+ * square: one that
  * is joined anywhere on its boundary like a stand-in, is never dropped and
  * whose shape blocks nothing. A feature reserves none of its walls as a way
  * in, though a sewer reserves the walls beside its water `Solid`. The steps

@@ -30,10 +30,14 @@ All of this is optional follow-up to the finished forest.
 
 ### Village, town and castle
 
-- **Village or hamlet** is definitely wanted: a handful of buildings along a road or around a green, no walls. Roads from `src/roads/` and room templates for buildings are the likely ingredients.
-- **Town**: streets, lots, buildings, an outer wall with gates (gates as `exits`), districts and plazas. A street grid with jitter, a radial layout and recursive subdivision of blocks into lots were considered; subdivision is the simplest.
-- **Castle or fortress**: probably a variant of the town machinery (concentric walls, towers, gatehouse, keep, courtyards). Decide when designing the town.
-- The tile model for buildings needs a decision before building (`Road` exists; building interiors, walls and floors may reuse `Wall` and `Floor` or get new values).
+`generateTown` and its steps are done and documented in `docs/generators/town.md`. Follow-ups, each needs a design talk:
+
+- **Village preset**: `generateVillage`, a handful of buildings round a green or along a road, no walls. Today a village is a composition: `plantTrees`, `layRoads` and `placeBuildings` with `joined: 0` (see the Villages section of the town page).
+- **Gate positions**: `layTownWall` takes a count of gates per side; exact positions as an option were in the design and are not there yet.
+- **A square that lines up with the gates**: `placeSquares` could prefer a spot whose sides span the gates of a town wall, so that fewer gate streets need a bend on their way to the square.
+- **Main streets that bend along a straight run**: they bend only where they meet the spine or the square now.
+- **Not yet**: towers on the wall, a moat, suburbs outside the wall, buildings other than rectangles, road tiles other than `Road` for `placeBuildings`.
+- **Castle or fortress**: probably a variant of the town machinery (concentric walls, towers, gatehouse, keep, courtyards).
 
 ### Mines, follow-ups
 
@@ -56,6 +60,8 @@ Wanted, not designed yet. Each needs a design talk. Prison and sewers, needed by
 - **Shore and beach**: an area spanning the entire side of the map covered with water, with an optional beach strand. Could give rise to generators like piers or ports.
 
 Decisions:
+
+- **Strict template fields in 2.0.0.** Every step that takes templates should reject the fields meant for other steps (the dungeons' `positions` and `areas`, the forest's `clearing`, `chance` and `margin`, the town's `placement` and `setback`). The dungeon steps ignore them today; making them throw breaks code written against 1.x, so it waits for the next major version. Until then the existing behavior stays.
 
 - **New terrain tiles are decided when a generator needs them**, not in one batch up front. Add new values, never renumber.
 - **Analysis helpers** (distance maps, farthest tile, dead ends, connectivity checks), should they ever be written, stay private, inside `src/`, and are not exported from `src/index.ts`.
