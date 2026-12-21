@@ -286,6 +286,16 @@ const FOREST = [
   'layFootbridges',
 ];
 
+/** A riparian forest: a forest whose streams flood their banks before the roads cross them, keeping off the floodplain (its `reach.max`) away from the bridges. */
+const RIPARIAN_FOREST: CardSpec[] = [
+  'plantTrees',
+  'layStreams',
+  'floodBanks',
+  ['layRoads', { streamMargin: '10' }],
+  'placeClearings',
+  'layFootbridges',
+];
+
 /** A swamp: trees, then the flood over them. */
 const SWAMP: CardSpec[] = ['plantTrees', 'floodSwamp'];
 
@@ -1374,6 +1384,11 @@ function setGrassCards(specs: readonly CardSpec[]): void {
   setCards(specs);
 }
 
+document
+  .querySelector('#load-riparian-forest')
+  ?.addEventListener('click', () => {
+    setGrassCards(RIPARIAN_FOREST);
+  });
 document.querySelector('#load-swamp')?.addEventListener('click', () => {
   setGrassCards(SWAMP);
 });

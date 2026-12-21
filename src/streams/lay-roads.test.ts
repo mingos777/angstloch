@@ -23,6 +23,30 @@ const UPRIGHT: LayRoadsOptions = {
   width: { min: 3, max: 3 },
 };
 
+/** The shortest distance from a road or bridge tile to the water of a stream, from tile to tile, leaving out the road tiles within `skip` tiles of a bridge. */
+function nearestWater(grid: Grid, skip = 0): number {
+  const tiles = (is: (tile: Tile) => boolean) => {
+    const found: { x: number; y: number }[] = [];
+    for (let y = 0; y < grid.height; ++y) {
+      for (let x = 0; x < grid.width; ++x) {
+        if (is(grid.get(x, y))) {
+          found.push({ x, y });
+        }
+      }
+    }
+    return found;
+  };
+  const water = tiles((t) => t === Tile.ShallowWater || t === Tile.DeepWater);
+  const bridges = tiles((t) => t === Tile.Bridge);
+  const away = (one: { x: number; y: number }, list: typeof water) =>
+    Math.min(...list.map(({ x, y }) => Math.hypot(x - one.x, y - one.y)));
+  return Math.min(
+    ...tiles((t) => t === Tile.Road)
+      .filter((tile) => bridges.length === 0 || away(tile, bridges) > skip)
+      .map((tile) => away(tile, water)),
+  );
+}
+
 function count(grid: Grid, tile: Tile) {
   let total = 0;
   for (let y = 0; y < grid.height; ++y) {
@@ -351,6 +375,46 @@ describe('layRoads', () => {
     expect(grid.get(2, row - 1)).toBe(Tile.Tree);
   });
 
+  it('keeps a road along a stream the stream margin away from its water', () => {
+    // given
+    const roads = { ...LEVEL, width: { min: 3, max: 3 }, streamMargin: 6 };
+
+    // when
+    const nearest = [1, 2, 3, 4, 5].map((seed) =>
+      nearestWater(build(LEVEL, roads, seed).grid),
+    );
+
+    // then
+    expect(Math.min(...nearest)).toBeGreaterThanOrEqual(6);
+  });
+
+  it('lets a road come nearer the water with the default margin', () => {
+    // given
+    const roads = { ...LEVEL, width: { min: 3, max: 3 } };
+
+    // when
+    const nearest = [1, 2, 3, 4, 5].map((seed) =>
+      nearestWater(build(LEVEL, roads, seed).grid),
+    );
+
+    // then
+    expect(Math.min(...nearest)).toBeLessThan(6);
+  });
+
+  it('keeps the stream margin away from the crossings of a road', () => {
+    // given
+    const winding = { angle: 0, windiness: 0.5 };
+    const diagonal = { angle: 45, windiness: 0.5, width: { min: 3, max: 3 } };
+    const roads = { ...diagonal, streamMargin: 6 };
+
+    // when
+    const { grid, bridges } = build(winding, roads, 3);
+
+    // then: past the straight run of the crossing, the road keeps its margin
+    expect(bridges.length).toBeGreaterThan(0);
+    expect(nearestWater(grid, 6 + 3 + 4)).toBeGreaterThanOrEqual(6);
+  });
+
   it('runs without streams in the state', () => {
     // given
     const roads = { crossings: { min: 1, max: 2 } };
@@ -425,6 +489,7 @@ describe('layRoads', () => {
     ['bridgeTile', { bridgeTile: 99 as Tile }],
     ['layRoads.clearance', { clearance: -1 }],
     ['layRoads.falloff', { falloff: 1.5 }],
+    ['streamMargin', { streamMargin: -1 }],
   ])('throws a RangeError at once for a bad %s', (name, options) => {
     // given
     const bad = options;

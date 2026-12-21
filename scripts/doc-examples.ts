@@ -97,6 +97,25 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     ...HALF_ROCK,
     steps: [{ name: 'placeScatteredRooms' }, { name: 'digVeins' }],
   },
+  'flood-banks': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layStreams' },
+      { name: 'floodBanks' },
+    ],
+  },
+  'flood-banks-pools': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layStreams' },
+      {
+        name: 'floodBanks',
+        options: { pools: { count: { min: 3, max: 3 } } },
+      },
+    ],
+  },
   'flood-swamp': {
     ...GRASS,
     steps: [{ name: 'plantTrees' }, { name: 'floodSwamp' }],
@@ -267,6 +286,15 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
   'generate-forest': {
     generator: 'generateForest',
     options: { ...PAGE, streams: {}, roads: {} },
+  },
+  'generate-forest-banks': {
+    generator: 'generateForest',
+    options: {
+      ...PAGE,
+      streams: {},
+      banks: { reach: { min: 3, max: 6 } },
+      roads: { streamMargin: 6 },
+    },
   },
   'generate-maze': { generator: 'generateMaze', options: { ...MAZE } },
   'generate-swamp': { generator: 'generateSwamp', options: { ...PAGE } },

@@ -18,7 +18,7 @@ const streamX = terrain.centers.find(({ y }) => y === 0)?.x ?? 0;
 const RIGHT_ANGLE = { min: 90, max: 90 };
 
 function plan(points: Point[], width = 3) {
-  return planCrossings(terrain, points, width, mulberry32(1), RIGHT_ANGLE);
+  return planCrossings(terrain, points, width, mulberry32(1), RIGHT_ANGLE, 1);
 }
 
 const diagonal = traceTiles({ x: 0, y: 10 }, { x: 99, y: 60 });

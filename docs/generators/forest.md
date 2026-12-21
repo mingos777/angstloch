@@ -9,14 +9,15 @@ console.log(grid.toString());
 
 A forest is made from a [noise](../noise.md) map that says how dense the trees are: dense where the noise is high and open where it is low. Every tile then gets a tree with the chance that the map gives it. So a wood is a place where trees are likely, not a solid block, and its edge is ragged. Trees are `Tile.Tree` and the ground between them is `Tile.Grass`. Whether a tree blocks movement or sight is for the game to decide; the generator makes no connectivity guarantee.
 
-`generateForest` is a ready-made composition of the [steps](../composing.md) of this library, and its options are nested, one key for each step: `trees` for [`plantTrees`](../steps/plant-trees.md), `streams` for [`layStreams`](../steps/lay-streams.md), `roads` for [`layRoads`](../steps/lay-roads.md), `clearings` for [`placeClearings`](../steps/place-clearings.md), `templates` for [`placeTemplates`](../steps/place-templates.md) and `footbridges` for [`layFootbridges`](../steps/lay-footbridges.md). Each key holds the options of its step, so everything those sections say about a step is true of the key. A step whose key is missing is left out (`trees` is the exception: the trees are always planted, with the defaults when the key is missing). The steps run in this order:
+`generateForest` is a ready-made composition of the [steps](../composing.md) of this library, and its options are nested, one key for each step: `trees` for [`plantTrees`](../steps/plant-trees.md), `streams` for [`layStreams`](../steps/lay-streams.md), `banks` for [`floodBanks`](../steps/flood-banks.md), `roads` for [`layRoads`](../steps/lay-roads.md), `clearings` for [`placeClearings`](../steps/place-clearings.md), `templates` for [`placeTemplates`](../steps/place-templates.md) and `footbridges` for [`layFootbridges`](../steps/lay-footbridges.md). Each key holds the options of its step, so everything those sections say about a step is true of the key. A step whose key is missing is left out (`trees` is the exception: the trees are always planted, with the defaults when the key is missing). The steps run in this order:
 
 1. `plantTrees` plants the trees over the grass.
 2. `layStreams`, laid first, since a natural feature has priority.
-3. `layRoads`, which bend to cross the streams.
-4. `placeClearings` and 5. `placeTemplates`.
-5. `layClearingPaths`, when a clearing asks for a path, with its options under `paths`.
-6. `layFootbridges`, when there are `streams`, unless `footbridges` is `false`.
+3. `floodBanks`, when there are `streams` and `banks`: see [Riparian forest](#riparian-forest).
+4. `layRoads`, which bend to cross the streams, and cross the flooded banks dry.
+5. `placeClearings` and 6. `placeTemplates`.
+6. `layClearingPaths`, when a clearing asks for a path, with its options under `paths`.
+7. `layFootbridges`, when there are `streams`, unless `footbridges` is `false`.
 
 Each step takes only its own options, with the defaults of that step; nothing passes from one key to another. So paths that should look like the roads get the same `roadTile`, `bridgeTile`, `clearance`, `falloff` and `distance` under `paths` as under `roads`.
 
@@ -315,14 +316,67 @@ In `streams` a tributary is a `Road` of `kind` `'branch'`, after the main stream
 
 By default trees grow right up to the water, as they often do. The `clearance`, `falloff` and `distance` of `streams` thin them out beside it, exactly as those of `roads` do beside a road ([see above](#clearance-falloff-and-distance)), for the water of every stream and with their own values: `clearance` tiles are bare and the trees then thicken over `falloff` tiles. They default to 0, 0 and `'chebyshev'`, and `clearance` and `falloff` must be whole numbers of at least 0, or a `RangeError` is thrown.
 
+### Riparian forest
+
+`banks` lays mud on the banks of the streams, a riparian forest, with [`floodBanks`](../steps/flood-banks.md): a floodplain of mud along the water, with a ragged edge, out to a reach that drifts between 4 and 10 tiles by default, and the trees still standing on it. It runs right after the streams, before the roads, and only when there are `streams`; `banks: {}` lays the mud with the defaults of the step, whose page lists the options. By default the step lays no water: the streams stay exactly as they were laid. Its `pools` lay pools of standing water in the mud, with reeds and standing trees, never beside a stream (see [Pools](../steps/flood-banks.md#pools)).
+
+The roads come after the mud and cross the floodplain dry: a road stamps its tiles over the mud, and bridges the stream as it always does. Where a road runs beside a stream, it keeps `roads.streamMargin` tiles from the water, 1 by default, so give it at least the `reach.max` of the banks (10 by default) for roads that keep off the floodplain instead of running down it with mud on both sides. Nothing passes from `banks` to `roads`, so the margin is yours to set; see [`layRoads`](../steps/lay-roads.md) for what a wide margin costs on a small map.
+
+On a map as small as the one below, 25 tiles high, a margin of 10 leaves the road no way across the stream that keeps it, and a road that cannot be planned is left as it was grown, running down the floodplain. So the example narrows the floodplain to a reach of 3 to 6 tiles and gives the road a margin of 6 to match.
+
+<!-- map: generate-forest-banks -->
+
+```ts
+import { generateForest } from 'angstloch';
+
+const result = generateForest({
+  width: 80,
+  height: 25,
+  streams: {},
+  banks: { reach: { min: 3, max: 6 } },
+  roads: { streamMargin: 6 },
+  random: mulberry32(1),
+});
+```
+
+```text
+""T""""""""""""""""""""T,,~~~T,T,"""""""""""""""""""""""""""T"""""T"T"========"T
+""""""""""""""""T""""""",,,,~,,,T,""T""""T"""""T""""""T"""""""""T"=========="T""
+T"""""""""""""""""""""""",,,~~~,,,,""""""""""T""T"""""""""""""============="""T"
+"""""""""""""""T""""T""""",,,,~~~,,,T,"""T""""""""T"T"""""""============="""TTT"
+"""""""""""""""""""""""T"",,,,,,~~~,,,,,,,,,T"T""""T""""""===========""T"""T""T"
+"""""""""""""T"""""""""""""T",,,,,~~~,,,,,,,,T,"TT"""T"T=========""""""""T""""""
+"""""""""""""""""""""""""""T"",,,,,,~~~~,,,,,,,,""""""=========""""T""""T""T"T"T
+""""""""""""""""""""""""""""""""T,,,,,,~~~,,,,,,""""========="""""""""""""""""T"
+""""""T""""""""T"T""""""""T""""T",,,T,T,T~~~T,,,""=========""""T"""""""""T"""T""
+"""""""""T"""""""T""""""""""""""""T,,,,,,,,~,TT==========T""""""""""""""T""""T"T
+"""""""""""TT"""""""""""""""""""""T,,,,,,,,~~==========""""""""""""""""T"TT"""""
+""""""T""""""""""""""T"""""""""""""""""",,,=%========""""""""""""""""""T"""""T"T
+""TT""""""""""""""""T""""""""""T"""""""T,===%=====T"""""""T"""""""""""""""T"""T"
+"T""""""""""""""""""""""""""""""""T""""=====%%==,,",T"""""""""""""""""""""""T"""
+"""T"T"""""TTT""T"T"""""""""""""""""=========%T,,",,,""""""""""""""""""""""T"T""
+""""""""T"""""""""""""""""""""""""==========,~T,,T,,,,"T,T,,"""""""""T""""""T"""
+""""T"TT""""T"""""""""""""""""""==========,T,~~,,,,T,,T,,,,,,"""""""""T"""""""""
+""""T"""""T"T""""""T"T""""T""""========",T,TT,~~,T,,T,,,T,,,,,""""""T"""""""""""
+""""T"""T"T"""""T"""""T""""""========""T,T,,T,,~~~~,,,,,,,,T,,""""""""T"""""T"T"
+"""""""T""TTT"""T"""""""""T"=======""""""T,,T,,T,,~~~~~~,T,,,,"""""""""""T""""""
+"""""""TT"T"T"""""TT""""""========"T"""""",,T,,,,,,T,T,~~~~,,,,"""""""""""""""""
+T"""""""""""""TT"""""""========="""""""T""",,T,,,,T,TT,,,,~~~,,,,""""""""""T""""
+""""""""T""""T""""""""========="""""T"T""""",,,T"",,T,,,T,,,~~,,,"""""""""""""""
+"""""""""""""""""T""T========""T""""""""T"""T,,""T,"",,,,,,,,~,,,,""""""""""T"T"
+""""T"""""""T""TT""=======""""""""""""""""T""""""T""""",,,,,,~~,,,""""""""""""""
+```
+
+<!-- /map -->
+
 ### Bridges
 
-Where a road meets water, the road wins: its tiles over the water become `Tile.Bridge`, as wide as the road, and the water under it is not shown. A generated road (the main road, the crossings and the branches of `roads`, which keep the `bridgeAngle` of `roads` and `bridgeTile`) is first grown as described above, and if it comes near water (within half its width and a tile of it), its way across the streams is planned and the road is laid again through the plan:
+Where a road meets water, the road wins: its tiles over the water become `Tile.Bridge`, as wide as the road, and the water under it is not shown. A generated road (the main road, the crossings and the branches of `roads`, which keep the `bridgeAngle` of `roads` and `bridgeTile`) is first grown as described above, and if it comes near water (within half its width and `streamMargin` tiles of it, 1 by default), its way across the streams is planned and the road is laid again through the plan:
 
 - **Ends.** An end on the edge of the map that lies in or beside the water slides along the edge to the nearest tile clear of it, preferably on the same side and on the land the road reaches first (within 30 tiles), so a road and a stream that leave the map at the same place do not overlap. An end on the edge may also slide up to 30 tiles along its side when that lets the road reach its first crossing, or leave its last one, with a gentler turn and leave the edge squarely, so the road's `angle` is a best effort near streams. An end inside the map, such as the start of a branch, does not move.
 - **Route.** The road goes over the same land as it was grown over, crossing from each piece of land that the water cuts the map into to the next, a stream crossed back and forth only once. Where that means crossing a tributary and then the stream it joins, the road may instead cross the stream once below where the two meet, whichever turns the road less; a crossing of that kind is looked for within 20 tiles of the grown road only.
 - **Crossings.** Each crossing is a straight bridge at an angle from `bridgeAngle` to the stream, never longer than the stream across allows, so it never runs along a stream, with 4 tiles of straight road on either bank (fewer near the edge of the map). Of the possible places, the one picked asks the road to turn least on its way to the bridge and on from it, lies near the road as grown (within 10 tiles if it can, then 20), away from the place where another stream joins, and over a single band of water, and the road must be able to get there over land without a long detour. No way of the road turns more sharply than about 6 degrees a tile where there is a gentler one.
-- **Laying.** Between the waypoints (the ends of the road and both ends of the straight run onto each bridge) the road is laid as a smooth curve that winds by the road's `windiness`, as a grown road does, with the bends fading out at every waypoint so that every bridge is met square on. A road whose way was free at an end of the map arcs evenly into its first crossing. Every stretch keeps the middle of the road at least half its width and a tile from the water, so that the road never touches the water except on its bridges; never comes back within its width of itself; never runs along the edge of the map; and turns no more sharply than about 45 degrees over 9 tiles where a gentler curve keeps the other rules. Where no curve fits, because the road has to go round the end of a stream, say, it follows the shortest way round the water, near the straight line, off the edge of the map where it can be, and rounded off. A road that crosses no stream keeps its course and is laid again only where it came near the water, or from end to end when that would turn too sharply.
+- **Laying.** Between the waypoints (the ends of the road and both ends of the straight run onto each bridge) the road is laid as a smooth curve that winds by the road's `windiness`, as a grown road does, with the bends fading out at every waypoint so that every bridge is met square on. A road whose way was free at an end of the map arcs evenly into its first crossing. Every stretch keeps the middle of the road at least half its width and `streamMargin` tiles from the water, so that the road never touches the water except on its bridges and keeps that many tiles of land beside it (see [`layRoads`](../steps/lay-roads.md)); never comes back within its width of itself; never runs along the edge of the map; and turns no more sharply than about 45 degrees over 9 tiles where a gentler curve keeps the other rules. Where no curve fits, because the road has to go round the end of a stream, say, it follows the shortest way round the water, near the straight line, off the edge of the map where it can be, and rounded off. A road that crosses no stream keeps its course and is laid again only where it came near the water, or from end to end when that would turn too sharply.
 
 A road that cannot be planned is left as it was grown. The roads of `roads.specs` and the [paths to clearings](#paths-to-clearings) are not planned, since they are placed exactly, and they are bridged wherever they happen to span the stream. A planned road is a bridge over the whole width of its straight run onto each bridge, and touches no water anywhere else. Any other road over water that does not span it, because it clips a bank, runs along the bank of the stream or ends in it, gives way to the water: a group of bridge tiles is laid only when it joins two different pieces of land, those that the water cuts the map into. A bridge is as wide as the road that crosses: where the road is wider than the crossing line, the lanes at its sides are bridge too, not water.
 
@@ -390,18 +444,19 @@ The `templates` result lists the templates that were placed, in the order of the
 
 ## `ForestOptions`
 
-| Option        | Default         | Meaning                                                                                                                                                                                                                                                                           |
-| ------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `width`       |                 | Map width in tiles. Required.                                                                                                                                                                                                                                                     |
-| `height`      |                 | Map height in tiles. Required.                                                                                                                                                                                                                                                    |
-| `random`      | `Math.random`   | Source of randomness, shared by all the steps.                                                                                                                                                                                                                                    |
-| `trees`       | the defaults    | The options of [`plantTrees`](../steps/plant-trees.md): `scaleX`, `scaleY`, `rotation`, `octaves`, `persistence`, `lacunarity`, `noise`, `density` (a `Range` of fractions, default `{ min: 0, max: 0.25 }`) and `tile` (default `Tile.Tree`). The ground is always `Tile.Grass`. |
-| `streams`     | no streams      | The options of [`layStreams`](../steps/lay-streams.md), a stream or a river: see [Streams and rivers](#streams-and-rivers). Includes the tiles of the water and the verge beside it.                                                                                              |
-| `roads`       | no roads        | The options of [`layRoads`](../steps/lay-roads.md): see [Roads](#roads). Includes `roadTile`, `bridgeTile`, `bridgeAngle` and the verge (`clearance`, `falloff`, `distance`).                                                                                                     |
-| `clearings`   | no clearings    | The options of [`placeClearings`](../steps/place-clearings.md): `{ clearings, spacing, falloff, distance }`, where `clearings` is the list of `ClearingSpec`: see [Clearings](#clearings).                                                                                        |
-| `templates`   | no templates    | The options of [`placeTemplates`](../steps/place-templates.md): `{ templates, distance }`, where `templates` is the list of [`RoomTemplate`](../room-templates.md)s: see [Templates in forests](#templates-in-forests).                                                           |
-| `paths`       | the defaults    | The options of [`layClearingPaths`](../steps/lay-clearing-paths.md): `roadTile`, `bridgeTile` and the verge (`clearance`, `falloff`, `distance`) of the paths to clearings. Used only when a clearing asks for a path. Nothing is taken from `roads`.                             |
-| `footbridges` | on with streams | The options of [`layFootbridges`](../steps/lay-footbridges.md): `{ minimum, bridgeTile }`. Used only when there are `streams`, and then on by default; `false` leaves the footbridges out.                                                                                        |
+| Option        | Default             | Meaning                                                                                                                                                                                                                                                                           |
+| ------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `width`       |                     | Map width in tiles. Required.                                                                                                                                                                                                                                                     |
+| `height`      |                     | Map height in tiles. Required.                                                                                                                                                                                                                                                    |
+| `random`      | `Math.random`       | Source of randomness, shared by all the steps.                                                                                                                                                                                                                                    |
+| `trees`       | the defaults        | The options of [`plantTrees`](../steps/plant-trees.md): `scaleX`, `scaleY`, `rotation`, `octaves`, `persistence`, `lacunarity`, `noise`, `density` (a `Range` of fractions, default `{ min: 0, max: 0.25 }`) and `tile` (default `Tile.Tree`). The ground is always `Tile.Grass`. |
+| `streams`     | no streams          | The options of [`layStreams`](../steps/lay-streams.md), a stream or a river: see [Streams and rivers](#streams-and-rivers). Includes the tiles of the water and the verge beside it.                                                                                              |
+| `banks`       | no mud on the banks | The options of [`floodBanks`](../steps/flood-banks.md): see [Riparian forest](#riparian-forest). Used only when there are `streams`. Nothing is filled in from it: give `roads` a `streamMargin` of its own.                                                                      |
+| `roads`       | no roads            | The options of [`layRoads`](../steps/lay-roads.md): see [Roads](#roads). Includes `roadTile`, `bridgeTile`, `bridgeAngle`, `streamMargin` and the verge (`clearance`, `falloff`, `distance`).                                                                                     |
+| `clearings`   | no clearings        | The options of [`placeClearings`](../steps/place-clearings.md): `{ clearings, spacing, falloff, distance }`, where `clearings` is the list of `ClearingSpec`: see [Clearings](#clearings).                                                                                        |
+| `templates`   | no templates        | The options of [`placeTemplates`](../steps/place-templates.md): `{ templates, distance }`, where `templates` is the list of [`RoomTemplate`](../room-templates.md)s: see [Templates in forests](#templates-in-forests).                                                           |
+| `paths`       | the defaults        | The options of [`layClearingPaths`](../steps/lay-clearing-paths.md): `roadTile`, `bridgeTile` and the verge (`clearance`, `falloff`, `distance`) of the paths to clearings. Used only when a clearing asks for a path. Nothing is taken from `roads`.                             |
+| `footbridges` | on with streams     | The options of [`layFootbridges`](../steps/lay-footbridges.md): `{ minimum, bridgeTile }`. Used only when there are `streams`, and then on by default; `false` leaves the footbridges out.                                                                                        |
 
 Anything the steps check throws a `RangeError` before the forest is made, as does a width or height that is not a positive whole number. A template that is bigger than the map throws a `TemplatePlacementError` just as early.
 

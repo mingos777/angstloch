@@ -3,7 +3,7 @@ import { plantTrees } from '../forest/plant-trees';
 import type { AnyStep } from '../pipeline/pipeline-chain';
 import { layFootbridges } from '../streams/lay-footbridges';
 import { layStreams } from '../streams/lay-streams';
-import { floodSwamp } from './flood-swamp';
+import { floodSwamp } from '../wetlands/flood-swamp';
 import type { SwampStepOptions } from './swamp-options';
 
 /**

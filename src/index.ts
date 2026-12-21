@@ -196,11 +196,14 @@ export type { StepSpec } from './pipeline/step';
 export type { StepContext } from './pipeline/step-context';
 export { plantTrees } from './forest/plant-trees';
 export type { PlantTreesOptions } from './forest/plant-trees-options';
-export { floodSwamp } from './swamp/flood-swamp';
+export { floodSwamp } from './wetlands/flood-swamp';
 export type {
   FloodSwampOptions,
   MudPatches,
-} from './swamp/flood-swamp-options';
+} from './wetlands/flood-swamp-options';
+export { floodBanks } from './wetlands/flood-banks';
+export type { FloodBanksOptions } from './wetlands/flood-banks-options';
+export type { BankPools } from './wetlands/bank-pools';
 export { pruneVerge } from './roads/prune-verge';
 export type { Verge } from './roads/verge';
 export { layStreams } from './streams/lay-streams';

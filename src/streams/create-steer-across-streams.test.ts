@@ -21,7 +21,7 @@ const diagonal = traceTiles({ x: 0, y: 10 }, { x: 99, y: 60 });
 describe('createSteerAcrossStreams', () => {
   it('makes a road cross the stream at the angle', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
 
     // when
     const points = steer(diagonal, 3);
@@ -33,7 +33,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('keeps the road in one piece', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
 
     // when
     const points = steer(diagonal, 3);
@@ -51,7 +51,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('keeps the ends of the road where they were', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
 
     // when
     const points = steer(diagonal, 3);
@@ -63,7 +63,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('leaves a road that never meets the stream as it is', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
     const road = traceTiles({ x: 1, y: 0 }, { x: 1, y: 69 });
 
     // when
@@ -75,7 +75,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('keeps a road that starts beside the stream on the map', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
     const road = traceTiles({ x: streamX - 1, y: 0 }, { x: streamX + 1, y: 4 });
 
     // when
@@ -89,7 +89,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('keeps a road that runs beside the stream away from the water', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
     const road = [
       ...traceTiles({ x: streamX + 12, y: 0 }, { x: streamX + 1, y: 35 }),
       ...traceTiles(
@@ -107,7 +107,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('makes a road that weaves over the stream cross it once', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
     const weave = [
       ...traceTiles({ x: streamX - 8, y: 20 }, { x: streamX + 8, y: 24 }),
       ...traceTiles({ x: streamX + 8, y: 24 }, { x: streamX - 8, y: 28 }).slice(
@@ -129,7 +129,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('moves along the edge a road end that lies in the water', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
     const road = traceTiles({ x: streamX, y: 0 }, { x: streamX + 12, y: 69 });
 
     // when
@@ -148,6 +148,7 @@ describe('createSteerAcrossStreams', () => {
       laid,
       mulberry32(1),
       RIGHT_ANGLE,
+      1,
       undefined,
       (plan) => plans.push(plan),
     );
@@ -172,11 +173,17 @@ describe('createSteerAcrossStreams', () => {
   it('winds a road between its waypoints', () => {
     // given
     const winding = { noise: createSimplexNoise(mulberry32(5)), windiness: 1 };
-    const straight = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const straight = createSteerAcrossStreams(
+      laid,
+      mulberry32(1),
+      RIGHT_ANGLE,
+      1,
+    );
     const windingSteer = createSteerAcrossStreams(
       laid,
       mulberry32(1),
       RIGHT_ANGLE,
+      1,
       winding,
     );
 
@@ -195,6 +202,7 @@ describe('createSteerAcrossStreams', () => {
       laid,
       mulberry32(1),
       RIGHT_ANGLE,
+      1,
       winding,
     );
 
@@ -212,7 +220,7 @@ describe('createSteerAcrossStreams', () => {
 
   it('lays a road that crosses no stream anew where it came near the water', () => {
     // given
-    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE);
+    const steer = createSteerAcrossStreams(laid, mulberry32(1), RIGHT_ANGLE, 1);
     const road = [
       ...traceTiles({ x: streamX + 20, y: 0 }, { x: streamX + 1, y: 35 }),
       ...traceTiles(

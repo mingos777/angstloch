@@ -4,7 +4,7 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 ## Next up
 
-A design for the shore (see More generators, Shore and beach) is in progress in `designs/shore.md`, and one for the riparian forest (`floodBanks`, see Ponds, lakes and swamps) in `designs/riparian-forest.md`.
+A design for the shore (see More generators, Shore and beach) is in progress in `designs/shore.md`.
 
 ## Backlog
 
@@ -24,6 +24,7 @@ All of this is optional follow-up to the finished forest.
 - **To check: tributaries that overlap the main stream.** The user saw a tributary run over the main stream and make a loop, after the move to steps. It is thought to predate the pipeline (not checked), so it likely sits in how `buildStreams` places and grows tributaries (`src/streams/build-streams.ts`). Not wanted, though not a big issue; the user would rather tributaries never did that. Whether it can also happen between two tributaries is unchecked. Not for the session it was reported in; it needs a look and a design talk first.
 - **Areas for the forest steps** (`plantTrees`, `layStreams`, `layRoads`, `placeClearings`, `placeTemplates`), as the underground feature steps have.
 - **Rivers in other generators.**
+- **Roads with a wide `streamMargin` on small maps.** A riparian forest wants roads to keep `reach.max` tiles (10 by default) off a stream, but the crossing planner was tuned at a margin of 1. Over 200 seeds of `npm run check:forest` (80 by 50) with no tributaries, margins up to 4 are as clean as 1, but 6 turns a road sharply on 12 seeds and 10 on 33; with 2 tributaries, a margin of 8 gives 25 sharp turns, 21 roads along water and 10 with tiles given back to water (crossings squeezed into the forks where tributaries join, road ends sliding far along the border, a road hugging the inside of a bend after its crossing). On 80 by 25 a margin of 8 or more can leave `planCrossings` no crossing at all, and the road is left as grown, down the floodplain; that is why the riparian example in the forest docs narrows the reach to 6. Its constants (`SLIDE`, `WINDOWS`, `LONGEST`, the bank check) would need a look. Needs a design talk.
 - **Templates and roads**: a "road connection" cell that joins a road to a template; routing roads and streams round a template (today a template is placed after them, on a spot clear of roads and water).
 - **Templates in other places**: in other generators' clearings, and in caves.
 - **Roads in other generators**: the `src/roads/` module (`buildRoads`) is meant to be reused by the village and the town. `RoadNetwork` is currently internal; export it when a generator needs it.
@@ -103,7 +104,6 @@ All optional; each needs a design talk.
 
 Streams and rivers are done. What is left is standing water, which the stream code now allows: a pond or lake centered on a stream tile (the design already has `at: 'stream'`), possibly with the stream flowing through it or ending in it, and swamps, which are done (`floodSwamp` and `generateSwamp`, in `docs/generators/swamp.md`); ponds and lakes, swampy or clear, with optional reeds, are meant to reuse the bands of `floodSwamp`. The earlier idea of pools in clearings (a smaller ragged oval clipped to keep a bank of ground) still fits. A pool must not cut the map in two, which `buildFootbridges` already guards for streams. Fords are open. Needs a design talk.
 
-- **Riparian forest**: a swamp round the streams of a forest, `floodBanks`; designed in `designs/riparian-forest.md`.
 - **Fords in swamps**: not wanted for now. `npm run check:swamp` found the deep water of a swamp at its defaults (`deepLevel: -0.55`, 6% of the map deep) cutting the land on none of 200 seeds, with or without a stream; wetter swamps are cut more and more often: `deepLevel: -0.45` (12% deep) on 10 seeds with up to 4% of the land apart, `-0.35` (19% deep) on a quarter of the seeds with up to a fifth apart, and 1 octave (20% deep) on a sixth with up to nearly half apart. Fords would turn the narrowest deep crossings shallow until the land is one piece.
 
 ### Mazes and rooms

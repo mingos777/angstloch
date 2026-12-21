@@ -2,6 +2,7 @@ import type { BaseOptions } from '../core/base-options';
 import type { LayFootbridgesOptions } from '../streams/lay-footbridges-options';
 import type { LayRoadsOptions } from '../streams/lay-roads-options';
 import type { LayStreamsOptions } from '../streams/lay-streams-options';
+import type { FloodBanksOptions } from '../wetlands/flood-banks-options';
 import type { LayClearingPathsOptions } from './lay-clearing-paths-options';
 import type { PlaceClearingsOptions } from './place-clearings-options';
 import type { PlaceTemplatesOptions } from './place-templates-options';
@@ -16,6 +17,8 @@ export interface ForestStepOptions {
   trees?: PlantTreesOptions;
   /** A stream or river through the forest, laid before the roads, with the verge kept clear of trees beside its water. See `layStreams`. Defaults to no streams. */
   streams?: LayStreamsOptions;
+  /** A riparian forest: mud on the banks of the streams, laid after the streams and before the roads, which cross it dry. See `floodBanks`. Only used when there are `streams`. Defaults to no mud on the banks. Nothing is filled in from it: for roads that keep off the floodplain beside a stream, give `roads` a `streamMargin` of at least the `reach.max` of the banks. */
+  banks?: FloodBanksOptions;
   /** Roads through the forest, with the verge kept clear of trees beside them, and how they cross the streams. See `layRoads`. Defaults to no roads. */
   roads?: LayRoadsOptions;
   /** Clearings: glades with ragged edges, free of trees. The paths that clearings ask for are laid after the templates, by `paths`. See `placeClearings`. Defaults to none. */

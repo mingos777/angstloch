@@ -1,5 +1,6 @@
 import type { Point } from '../core/point';
 import { assertTile } from '../core/assert-tile';
+import { assertWholeNumber } from '../core/assert-whole-number';
 import { Tile } from '../core/tile';
 import type { MapStep } from '../pipeline/map-step';
 import { stampTile } from '../pipeline/stamp-tile';
@@ -40,7 +41,8 @@ export interface AddedRoads {
  * It adds `roads`, `junctions`, `exits` and `bridges`.
  *
  * It uses `streams` when the state has them: a generated road is planned
- * across them and laid again through the plan, crossing at `bridgeAngle`, and
+ * across them and laid again through the plan, crossing at `bridgeAngle` and
+ * keeping `streamMargin` tiles off the water elsewhere, and
  * a road tile over water becomes a bridge where the crossing plan says so, or
  * where the road spans the water; any other road over water gives way to it.
  * So `layStreams` must come first. Reports every road as it was grown, and
@@ -54,9 +56,11 @@ export function layRoads(
     roadTile = Tile.Road,
     bridgeTile = Tile.Bridge,
     bridgeAngle = { min: 75, max: 90 },
+    streamMargin = 1,
   } = options;
   assertRoadOptions(options);
   assertDegrees('bridgeAngle', bridgeAngle);
+  assertWholeNumber('streamMargin', streamMargin, 0);
   assertTile('roadTile', roadTile);
   assertTile('bridgeTile', bridgeTile);
   assertVerge('layRoads', options);
@@ -80,6 +84,7 @@ export function layRoads(
           streams,
           random,
           bridgeAngle,
+          streamMargin,
           { noise: map.noise, windiness: map.windiness },
           (plan) => plans.push(plan),
         );

@@ -47,7 +47,7 @@ const HARD_RATE = 6;
 /**
  * Plans how a road, its centerline as grown, gets across the streams. Its
  * ends are moved along the border out of the water and its verge (the
- * water grown by half the road's width and a tile), and an end that lies
+ * water grown by half the road's width and `margin` tiles), and an end that lies
  * inside the map, the start of a branch say, keeps the road as grown up to
  * its first tile clear of the verge. Then the road goes over the fewest
  * pieces of land that it ran over as grown, in order, without the scraps
@@ -69,6 +69,7 @@ export function planCrossings(
   width: number,
   random: Random,
   angle: Range,
+  margin: number,
 ): CrossingPlan | undefined {
   const { mapWidth, mapHeight, pieces, sizes, neighbors, centers, water } =
     terrain;
@@ -77,7 +78,7 @@ export function planCrossings(
     x >= 0 && y >= 0 && x < mapWidth && y < mapHeight;
   const onBorder = ({ x, y }: Point) =>
     x === 0 || y === 0 || x === mapWidth - 1 || y === mapHeight - 1;
-  const gap = Math.floor(width / 2) + 1;
+  const gap = Math.floor(width / 2) + margin;
   const verge = terrain.verge(gap);
   const clear = (tile: Point) => inside(tile) && verge[key(tile)] !== 1;
   const pieceOf = (tile: Point) => pieces[key(tile)] ?? -1;

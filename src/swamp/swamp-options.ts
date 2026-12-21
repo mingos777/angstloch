@@ -3,7 +3,7 @@ import type { PlaceTemplatesOptions } from '../forest/place-templates-options';
 import type { PlantTreesOptions } from '../forest/plant-trees-options';
 import type { LayFootbridgesOptions } from '../streams/lay-footbridges-options';
 import type { LayStreamsOptions } from '../streams/lay-streams-options';
-import type { FloodSwampOptions } from './flood-swamp-options';
+import type { FloodSwampOptions } from '../wetlands/flood-swamp-options';
 
 /**
  * The options of a swamp that are not its size or its randomness: one key per

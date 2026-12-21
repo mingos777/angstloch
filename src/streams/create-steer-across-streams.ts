@@ -47,7 +47,7 @@ export interface Winding {
  * Makes a function that keeps a road off the water of `streams`, except
  * where it crosses a stream, given its centerline as grown and its width. A
  * road that keeps clear of the water and its verge (the water grown by half
- * the road's width and a tile) is left as it is. Any other is planned by
+ * the road's width and `margin` tiles) is left as it is. Any other is planned by
  * `planCrossings` and laid again through its plan: from its start, which
  * may move along the border, over each crossing in a straight line at an
  * angle from `angle`, in degrees, to the stream, to its end. Between the
@@ -64,6 +64,7 @@ export function createSteerAcrossStreams(
   streams: StreamLayout,
   random: Random,
   angle: Range,
+  margin: number,
   winding?: Winding,
   onPlan?: (plan: CrossingPlan) => void,
 ): (points: Point[], width: number) => Point[] {
@@ -306,14 +307,14 @@ export function createSteerAcrossStreams(
     // a lane of the noise for every road, apart from those it was grown on
     const lane = 100.5 + roads * 7.31;
     ++roads;
-    const verge = terrain.verge(Math.floor(width / 2) + 1);
+    const verge = terrain.verge(Math.floor(width / 2) + margin);
     if (
       terrain.centers.length === 0 ||
       points.every((tile) => verge[key(tile)] !== 1)
     ) {
       return points;
     }
-    const plan = planCrossings(terrain, points, width, random, angle);
+    const plan = planCrossings(terrain, points, width, random, angle, margin);
     if (!plan) {
       return points;
     }

@@ -17,7 +17,7 @@ Each generator is a ready-made composition of steps.
 
 - [Mazes](generators/maze.md): `generateMaze`, perfect and braid mazes, with rooms and templates.
 - [Caves](generators/cave.md): `generateCave`, from a cellular automaton, and `generateNoiseCave`, from noise.
-- [Forests](generators/forest.md): `generateForest`, trees, clearings, roads, streams and rivers.
+- [Forests](generators/forest.md): `generateForest`, trees, clearings, roads, streams and rivers, riparian forests.
 - [Mines](generators/mine.md): `generateMine`, in four layouts, with caverns and rooms.
 - [Dungeons](generators/dungeon.md): `generateRoomDungeon`, room-first, and `generateDigDungeon`, grown out of a first room.
 - [Swamps](generators/swamp.md): `generateSwamp`, trees, pools of deep and shallow water, reeds and mud.
@@ -40,6 +40,7 @@ Forests:
 Swamps:
 
 - [`floodSwamp`](steps/flood-swamp.md): floods the ground by noise into deep and shallow water, reeds and mud, with trees left standing in the water.
+- [`floodBanks`](steps/flood-banks.md): lays mud on the banks of the streams, a riparian forest, with a ragged edge and the trees left standing.
 
 Mines:
 

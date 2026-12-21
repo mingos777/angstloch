@@ -182,6 +182,28 @@ describe('generateForest', () => {
     expect(grid.get(bridge?.x ?? -1, bridge?.y ?? -1)).toBe(Tile.Bridge);
   });
 
+  it('floods the banks of the streams with banks', () => {
+    // given
+    const options = { streams: {}, banks: {} };
+
+    // when
+    const { grid } = forest(options);
+
+    // then
+    expect(count(grid, Tile.Mud)).toBeGreaterThan(0);
+  });
+
+  it('floods no banks without streams', () => {
+    // given
+    const options = { banks: {} };
+
+    // when
+    const { grid } = forest(options);
+
+    // then
+    expect(grid.toString()).toBe(forest().grid.toString());
+  });
+
   it('makes the clearings that were asked for', () => {
     // given
     const clearings = [
@@ -278,6 +300,7 @@ describe('generateForest', () => {
     // given
     const options = {
       streams: LEVEL,
+      banks: {},
       roads: UPRIGHT,
       clearings: { clearings: [{ radiusX: { min: 4, max: 4 }, path: true }] },
       templates: { templates: [RUIN] },
@@ -290,6 +313,7 @@ describe('generateForest', () => {
     expect(names).toEqual([
       'plantTrees',
       'layStreams',
+      'floodBanks',
       'layRoads',
       'placeClearings',
       'placeTemplates',

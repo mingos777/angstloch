@@ -11,9 +11,9 @@ import type { PlacedClearing } from './placed-clearing';
 
 /**
  * Generates a forest, a ready-made composition of steps: noise decides where
- * the trees grow (`plantTrees`), then come the streams, the roads, the
- * clearings, the templates, the paths to clearings and the footbridges, as
- * far as their options are given. Each step clears the trees from its own
+ * the trees grow (`plantTrees`), then come the streams, their flooded banks,
+ * the roads, the clearings, the templates, the paths to clearings and the
+ * footbridges, as far as their options are given. Each step clears the trees from its own
  * verge. The map is built again, up to 3 times in all, when a step throws,
  * which is what happens to a template that finds no place. For other
  * compositions, run the steps with `pipeline`.

@@ -9,6 +9,9 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `generateTown` preset: walled towns.
 - `generateSwamp` preset: swamps, with streams.
 - `floodSwamp` step: swamps of water, reeds and mud, with standing and dead trees.
+- `floodBanks` step: riparian forests, mud on the banks of streams, with optional pools.
+- `layRoads` option `streamMargin`: the least gap between a road and a stream.
+- `generateForest` key `banks`: riparian forests.
 - `Tile.Mud`, `Tile.Reeds` and `Tile.DeadTree`.
 - `RoomTemplate` field `buildOn`: tiles a template may stand on in `placeTemplates`.
 - `layStreets` step: the streets and blocks of a town.

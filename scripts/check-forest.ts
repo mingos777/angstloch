@@ -6,6 +6,7 @@
  * - `--from 1 --to 200`: the seeds to check (1 to 200 by default),
  * - `--seeds 6,9,14`: these seeds instead,
  * - `--tributaries 2`: the number of tributaries (2 by default),
+ * - `--stream-margin 1`: the `streamMargin` of the roads (1 by default),
  * - `--show`: print the map of every seed that has an artifact, with the
  *   road as it was grown drawn as `o` where it differs from the laid road.
  *
@@ -35,6 +36,8 @@ const PAST = 3;
 const END_SPAN = 6;
 /** How many tiles may be missing from an end before it counts as square. */
 const SQUARE = 2;
+/** How many tiles beyond the margin and the road's width from a bridge a road tile is still part of the crossing, for `inMargin`. */
+const MARGIN_SLACK = 4;
 
 function flag(name: string): string | undefined {
   const at = process.argv.indexOf(`--${name}`);
@@ -74,8 +77,13 @@ function options(): ForestStepOptions {
       branchWidth: { min: 1, max: 1 },
       branchAngle: { min: 20, max: 70 },
       bridgeAngle: { min: 75, max: 90 },
+      streamMargin: margin(),
     },
   };
+}
+
+function margin(): number {
+  return Number(flag('stream-margin') ?? 1);
 }
 
 const isWater = (tile: Tile) =>
@@ -141,6 +149,60 @@ function wetness(
     bitten += tile === Tile.ShallowWater || tile === Tile.DeepWater ? 1 : 0;
   }
   return { along, bitten };
+}
+
+/**
+ * How many tiles of a road on land come nearer the water of a stream than
+ * the margin allows, a straight line of `streamMargin` tiles between them,
+ * away from the bridges: a tile within the margin, its width and
+ * `MARGIN_SLACK` tiles of a bridge tile is part of the crossing and is
+ * skipped. The verge rounds off diagonals, so a tile counts only when it is
+ * no farther from the water than the margin, measured from tile to tile.
+ */
+function inMargin(
+  grid: Grid,
+  points: Point[],
+  width: number,
+  stream: number,
+): number {
+  const near = (
+    x: number,
+    y: number,
+    reach: number,
+    is: (tile: Tile) => boolean,
+  ) => {
+    const r = Math.ceil(reach);
+    for (let dy = -r; dy <= r; ++dy) {
+      for (let dx = -r; dx <= r; ++dx) {
+        if (
+          Math.hypot(dx, dy) <= reach &&
+          grid.inBounds(x + dx, y + dy) &&
+          is(grid.get(x + dx, y + dy))
+        ) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+  let count = 0;
+  for (const at of cover(grid, points, width)) {
+    const x = at % grid.width;
+    const y = Math.floor(at / grid.width);
+    if (
+      !isWater(grid.get(x, y)) &&
+      near(
+        x,
+        y,
+        stream,
+        (tile) => tile === Tile.ShallowWater || tile === Tile.DeepWater,
+      ) &&
+      !near(x, y, stream + width + MARGIN_SLACK, (tile) => tile === Tile.Bridge)
+    ) {
+      ++count;
+    }
+  }
+  return count;
 }
 
 /** Whether a road runs along the edge of the map for `EDGE_RUN` tiles or more. */
@@ -253,6 +315,7 @@ interface Score {
   grownEdge: boolean;
   along: number;
   bitten: number;
+  inMargin: number;
   footbridges: number;
   longFootbridges: number;
   squareRoadEnds: number;
@@ -300,6 +363,11 @@ function score(seed: number): {
       grownEdge: grown.some((points) => alongEdge(grid, points)),
       along: wet.reduce((sum, { along }) => sum + along, 0),
       bitten: wet.reduce((sum, { bitten }) => sum + bitten, 0),
+      inMargin: roads.reduce(
+        (sum, { points, width }) =>
+          sum + inMargin(grid, points, width, margin()),
+        0,
+      ),
       footbridges: feet.length,
       longFootbridges: feet.filter((tiles) => span(tiles) > widest + 3).length,
       squareRoadEnds: roads
@@ -360,6 +428,10 @@ const CHECKS: { name: string; failed: (score: Score) => boolean }[] = [
   },
   { name: 'road runs along water', failed: (s) => s.along > 0 },
   { name: 'road tiles given back to water', failed: (s) => s.bitten > 0 },
+  {
+    name: 'road within the stream margin away from bridges',
+    failed: (s) => s.inMargin > 0,
+  },
   { name: 'long footbridge', failed: (s) => s.longFootbridges > 0 },
   { name: 'square road end', failed: (s) => s.squareRoadEnds > 0 },
   { name: 'square stream end', failed: (s) => s.squareStreamEnds > 0 },
@@ -369,7 +441,7 @@ const seeds = seedList();
 const scored = seeds.map(score);
 const scores = scored.map(({ score }) => score);
 console.log(
-  `${String(seeds.length)} seeds, tributaries ${flag('tributaries') ?? '2'}, ${String(
+  `${String(seeds.length)} seeds, tributaries ${flag('tributaries') ?? '2'}, stream margin ${String(margin())}, ${String(
     scores.reduce((sum, s) => sum + s.footbridges, 0),
   )} footbridges in all\n`,
 );
