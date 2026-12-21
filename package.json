@@ -54,7 +54,8 @@
     "check:package": "node -e \"import('vite').then(({ runnerImport }) => runnerImport('./scripts/check-package.ts'))\" --",
     "check:docs": "node -e \"import('vite').then(({ runnerImport }) => runnerImport('./scripts/check-docs.ts'))\" --",
     "docs:maps": "node -e \"import('vite').then(({ runnerImport }) => runnerImport('./scripts/docs-maps.ts'))\" --",
-    "check:dungeon": "node -e \"import('vite').then(({ runnerImport }) => runnerImport('./scripts/check-dungeon.ts'))\" --"
+    "check:dungeon": "node -e \"import('vite').then(({ runnerImport }) => runnerImport('./scripts/check-dungeon.ts'))\" --",
+    "check:swamp": "node -e \"import('vite').then(({ runnerImport }) => runnerImport('./scripts/check-swamp.ts'))\" --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

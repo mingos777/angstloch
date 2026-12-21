@@ -286,6 +286,35 @@ const FOREST = [
   'layFootbridges',
 ];
 
+/** A swamp: trees, then the flood over them. */
+const SWAMP: CardSpec[] = ['plantTrees', 'floodSwamp'];
+
+/** A swamp with a stream laid before the flood, and footbridges across it. */
+const SWAMP_STREAM: CardSpec[] = [
+  'plantTrees',
+  'layStreams',
+  'floodSwamp',
+  'layFootbridges',
+];
+
+/** A swamp with huts in the mud and on stilts in the shallow water. */
+const SWAMP_HUTS: CardSpec[] = [
+  ...SWAMP,
+  [
+    'placeTemplates',
+    {
+      kind: 'hut',
+      countMin: '2',
+      countMax: '3',
+      margin: '0',
+      clearing: false,
+      buildOnMud: true,
+      buildOnShallow: true,
+      buildOnReeds: true,
+    },
+  ],
+];
+
 /** The streets of a town on grass. */
 const TOWN_STREETS: CardSpec[] = ['layStreets'];
 
@@ -1345,6 +1374,15 @@ function setGrassCards(specs: readonly CardSpec[]): void {
   setCards(specs);
 }
 
+document.querySelector('#load-swamp')?.addEventListener('click', () => {
+  setGrassCards(SWAMP);
+});
+document.querySelector('#load-swamp-stream')?.addEventListener('click', () => {
+  setGrassCards(SWAMP_STREAM);
+});
+document.querySelector('#load-swamp-huts')?.addEventListener('click', () => {
+  setGrassCards(SWAMP_HUTS);
+});
 document.querySelector('#load-town-streets')?.addEventListener('click', () => {
   setGrassCards(TOWN_STREETS);
 });

@@ -4,7 +4,7 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 ## Next up
 
-A design for the shore (see More generators, Shore and beach) is in progress in `designs/shore.md`.
+A design for the shore (see More generators, Shore and beach) is in progress in `designs/shore.md`, and one for the riparian forest (`floodBanks`, see Ponds, lakes and swamps) in `designs/riparian-forest.md`.
 
 ## Backlog
 
@@ -101,7 +101,10 @@ All optional; each needs a design talk.
 
 ### Ponds, lakes and swamps
 
-Streams and rivers are done. What is left is standing water, which the stream code now allows: a pond or lake centered on a stream tile (the design already has `at: 'stream'`), possibly with the stream flowing through it or ending in it, and swamps. The earlier idea of pools in clearings (a smaller ragged oval clipped to keep a bank of ground) still fits. A pool must not cut the map in two, which `buildFootbridges` already guards for streams. Fords are open. Needs a design talk.
+Streams and rivers are done. What is left is standing water, which the stream code now allows: a pond or lake centered on a stream tile (the design already has `at: 'stream'`), possibly with the stream flowing through it or ending in it, and swamps, which are done (`floodSwamp` and `generateSwamp`, in `docs/generators/swamp.md`); ponds and lakes, swampy or clear, with optional reeds, are meant to reuse the bands of `floodSwamp`. The earlier idea of pools in clearings (a smaller ragged oval clipped to keep a bank of ground) still fits. A pool must not cut the map in two, which `buildFootbridges` already guards for streams. Fords are open. Needs a design talk.
+
+- **Riparian forest**: a swamp round the streams of a forest, `floodBanks`; designed in `designs/riparian-forest.md`.
+- **Fords in swamps**: not wanted for now. `npm run check:swamp` found the deep water of a swamp at its defaults (`deepLevel: -0.55`, 6% of the map deep) cutting the land on none of 200 seeds, with or without a stream; wetter swamps are cut more and more often: `deepLevel: -0.45` (12% deep) on 10 seeds with up to 4% of the land apart, `-0.35` (19% deep) on a quarter of the seeds with up to a fifth apart, and 1 octave (20% deep) on a sixth with up to nearly half apart. Fords would turn the narrowest deep crossings shallow until the land is one piece.
 
 ### Mazes and rooms
 

@@ -18,8 +18,9 @@ const ATTEMPTS = 200;
  * A template with a `clearing` is centered on a free clearing of `clearings`,
  * or goes to a random spot with a clearing of its own when none has room, and
  * any other template goes to a random spot. A copy is only placed where none of its
- * cells, other than `Unused` ones, lies on a tile that `blocked` marks (roads
- * and water) or on a cell of another template. Each copy is placed with the
+ * cells, other than `Unused` ones, lies on a tile that the mask of its
+ * template in `blocked` marks (roads and water, but the tiles of its
+ * `buildOn`) or on a cell of another template. Each copy is placed with the
  * `chance` of its template, and a clearing holds one template at most.
  * Throws a `TemplatePlacementError` for a copy that finds no place.
  */
@@ -29,14 +30,19 @@ export function placeForestTemplates(
   clearings: readonly Clearing[],
   width: number,
   height: number,
-  blocked: Uint8Array,
+  blocked: readonly Uint8Array[],
 ): ForestFootprint[] {
   const footprints: ForestFootprint[] = [];
   const taken = new Uint8Array(width * height);
   const used = new Set<number>();
 
-  /** Whether the variant, with its box's corner at a spot, keeps clear of every blocked tile and every other template. */
-  const fits = (variant: TemplateVariant, x: number, y: number): boolean => {
+  /** Whether the variant, with its box's corner at a spot, keeps clear of every tile blocked for its template and every other template. */
+  const fits = (
+    variant: TemplateVariant,
+    x: number,
+    y: number,
+    blocks: Uint8Array,
+  ): boolean => {
     if (
       x < 0 ||
       y < 0 ||
@@ -48,7 +54,7 @@ export function placeForestTemplates(
     return variant.cells.every((row, dy) =>
       row.every((cell, dx) => {
         const at = (y + dy) * width + x + dx;
-        return cell === TemplateCell.Unused || (!blocked[at] && !taken[at]);
+        return cell === TemplateCell.Unused || (!blocks[at] && !taken[at]);
       }),
     );
   };
@@ -64,10 +70,11 @@ export function placeForestTemplates(
         continue;
       }
       const variants = shuffle(random, createTemplateVariants(template));
+      const blocks = blocked[index] as Uint8Array;
       // a template that needs a clearing makes its own when none is free
       const found = template.clearing
-        ? (onClearing(variants) ?? anywhere(variants, true))
-        : anywhere(variants, false);
+        ? (onClearing(variants, blocks) ?? anywhere(variants, true, blocks))
+        : anywhere(variants, false, blocks);
       if (!found) {
         throw new TemplatePlacementError(index, template.name, 'no free spot');
       }
@@ -99,7 +106,10 @@ export function placeForestTemplates(
   return footprints;
 
   /** The first free clearing, in random order, that a variant fits on with its box centered on the clearing. */
-  function onClearing(variants: readonly TemplateVariant[]) {
+  function onClearing(
+    variants: readonly TemplateVariant[],
+    blocks: Uint8Array,
+  ) {
     const order = shuffle(
       random,
       clearings.map((_, i) => i).filter((i) => !used.has(i)),
@@ -109,7 +119,7 @@ export function placeForestTemplates(
       for (const variant of variants) {
         const x = cx - Math.floor(variant.width / 2);
         const y = cy - Math.floor(variant.height / 2);
-        if (fits(variant, x, y)) {
+        if (fits(variant, x, y, blocks)) {
           used.add(clearing);
           return { variant, x, y, clearing, own: false };
         }
@@ -119,7 +129,11 @@ export function placeForestTemplates(
   }
 
   /** A random spot that a random variant fits on, which is the spot of the clearing the template makes for itself when `own` says so. */
-  function anywhere(variants: readonly TemplateVariant[], own: boolean) {
+  function anywhere(
+    variants: readonly TemplateVariant[],
+    own: boolean,
+    blocks: Uint8Array,
+  ) {
     for (let attempt = 0; attempt < ATTEMPTS; ++attempt) {
       const variant = variants[attempt % variants.length] as TemplateVariant;
       if (variant.width > width || variant.height > height) {
@@ -127,7 +141,7 @@ export function placeForestTemplates(
       }
       const x = randomInt(random, 0, width - variant.width);
       const y = randomInt(random, 0, height - variant.height);
-      if (fits(variant, x, y)) {
+      if (fits(variant, x, y, blocks)) {
         return { variant, x, y, clearing: undefined, own };
       }
     }

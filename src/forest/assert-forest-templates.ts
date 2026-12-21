@@ -1,6 +1,7 @@
 import { assertFraction } from '../core/assert-fraction';
 import { assertWholeNumber } from '../core/assert-whole-number';
 import { assertRange } from '../core/assert-range';
+import { assertTile } from '../core/assert-tile';
 import type { RoomTemplate } from '../rooms/templates/room-template';
 import { TemplateCell } from '../rooms/templates/template-cell';
 
@@ -16,7 +17,7 @@ const EXITS: readonly number[] = [
  * Throws a `RangeError` naming the template unless every template can be
  * placed in a forest: a rectangular design of known cells, without exits
  * (there are no corridors in a forest to join them), with a valid `count`,
- * `chance`, `margin` and `rotate`, and without `positions` and `areas`, and
+ * `chance`, `margin`, `rotate` and `buildOn`, and without `positions` and `areas`, and
  * without the town's `placement` and `setback`.
  */
 export function assertForestTemplates(
@@ -63,6 +64,9 @@ export function assertForestTemplates(
     if (template.chance !== undefined) {
       assertFraction(`${label}: chance`, template.chance);
     }
+    template.buildOn?.forEach((tile, i) => {
+      assertTile(`${label}: buildOn[${String(i)}]`, tile);
+    });
     if (template.positions !== undefined || template.areas !== undefined) {
       fail('positions and areas are not supported in a forest');
     }

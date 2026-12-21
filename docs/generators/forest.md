@@ -342,7 +342,7 @@ A `minimum` that is not a whole number of at least 0, a `width`, `tributaryWidth
 
 ## Templates in forests
 
-Put a ruin, a camp or a boss arena in the forest with `templates: { templates }`, the options of [`placeTemplates`](../steps/place-templates.md): a list of the same [`RoomTemplate`](../room-templates.md) objects as the dungeons take. A forest has no tunnels, so a template has no exits: it is a design of `Floor`, `Wall` and `Unused` cells. A template with an `Exit`, `Door` or `OptionalExit` cell, or with `positions` or `areas`, throws a `RangeError`, as does an invalid `count`, `chance`, `margin` or `rotate`.
+Put a ruin, a camp or a boss arena in the forest with `templates: { templates }`, the options of [`placeTemplates`](../steps/place-templates.md): a list of the same [`RoomTemplate`](../room-templates.md) objects as the dungeons take. A forest has no tunnels, so a template has no exits: it is a design of `Floor`, `Wall` and `Unused` cells. A template with an `Exit`, `Door` or `OptionalExit` cell, or with `positions` or `areas`, throws a `RangeError`, as does an invalid `count`, `chance`, `margin`, `rotate` or `buildOn`. A template's `buildOn` lets it stand on tiles other than free ground, such as mud or shallow water (see [`placeTemplates`](../steps/place-templates.md)).
 
 ```ts
 import { TemplateCell, generateForest, type RoomTemplate } from 'angstloch';

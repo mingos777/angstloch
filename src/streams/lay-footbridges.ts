@@ -17,7 +17,8 @@ import { rebuildStreamMap } from './rebuild-stream-map';
  * walkable land is one piece, then as many more as `minimum` asks for. Only a
  * stream at least 2 tiles wide cuts the land, and a footbridge never lies on
  * the edge of the map. A water tile that holds `bridgeTile` already, the
- * bridge of a road, counts as land. It stamps `bridgeTile` and adds `bridges`
+ * bridge of a road, counts as land, and deep water off the streams, such as
+ * the pools of a swamp, does not: no footbridge ends on it. It stamps `bridgeTile` and adds `bridges`
  * again, with the footbridges and the bridges of roads, which replaces the
  * list of `layRoads`.
  *
@@ -46,7 +47,15 @@ export function layFootbridges(
           ? 1
           : 0,
       );
-      const foot = buildFootbridges(layout, crossed, random, minimum);
+      // deep water off the streams, such as the pools of a swamp, where
+      // no footbridge may end
+      const sunken = Uint8Array.from(water, (wet, at) =>
+        wet !== 1 &&
+        grid.get(at % width, Math.floor(at / width)) === Tile.DeepWater
+          ? 1
+          : 0,
+      );
+      const foot = buildFootbridges(layout, crossed, random, minimum, sunken);
       const surface = Uint8Array.from(
         foot,
         (tile, at) => tile | (crossed[at] ?? 0),

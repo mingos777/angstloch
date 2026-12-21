@@ -20,6 +20,7 @@ import {
   placeMineRooms,
   placeTemplates,
   plantTrees,
+  floodSwamp,
   placeScatteredRooms,
   placeCellBlocks,
   digSewers,
@@ -28,6 +29,7 @@ import {
   placeBuildings,
   placeSquares,
   layTownWall,
+  Tile,
 } from '../src';
 import type {
   AnyStep,
@@ -86,6 +88,7 @@ function withOptions<O>(
 
 const POSITIVE = { min: '1' };
 const FRACTION = { min: '0', max: '1', step: '0.05' };
+const LEVEL = { min: '-1', max: '1', step: '0.05' };
 
 /** The choices of a `LayoutSymmetry`. */
 const SYMMETRIES = [
@@ -95,6 +98,20 @@ const SYMMETRIES = [
   ['both', 'both'],
   ['rotational', 'rotational'],
 ] as const;
+
+/** The `buildOn` of a template from the checkboxes of its card, left out when none is checked. */
+function buildOn(v: Values): { buildOn?: Tile[] } {
+  const tiles = (
+    [
+      ['buildOnMud', Tile.Mud],
+      ['buildOnShallow', Tile.ShallowWater],
+      ['buildOnReeds', Tile.Reeds],
+    ] as const
+  )
+    .filter(([key]) => v.flag(key))
+    .map(([, tile]) => tile);
+  return tiles.length > 0 ? { buildOn: tiles } : {};
+}
 
 /** The fields that `digCellularCave` and `digNoiseCave` share. */
 function caveFields(): Field[] {
@@ -202,6 +219,49 @@ export const STEP_DEFS: StepDef[] = [
         lacunarity: v.number('lacunarity'),
         density: v.range('density'),
         tile: v.tile('tile'),
+      }),
+  },
+  {
+    name: 'floodSwamp',
+    summary: 'noise floods the ground into water, reeds and mud',
+    fields: [
+      number('scaleX', 'Scale x', 40, POSITIVE),
+      number('scaleY', 'Scale y', 40, POSITIVE),
+      number('rotation', 'Rotation', 0, { step: '5' }),
+      number('octaves', 'Octaves', 3, POSITIVE),
+      number('persistence', 'Persistence', 0.5, FRACTION),
+      number('lacunarity', 'Lacunarity', 2, { min: '0.1', step: '0.1' }),
+      number('deepLevel', 'Deep level', -0.55, LEVEL),
+      number('reedLevel', 'Reed level', -0.35, LEVEL),
+      number('waterLevel', 'Water level', -0.15, LEVEL),
+      number('mudLevel', 'Mud level', 0.15, LEVEL),
+      number('mudPatchLevel', 'Mud patch level (-1: none)', -0.35, LEVEL),
+      number('mudPatchScaleX', 'Mud patch scale x', 25, POSITIVE),
+      number('mudPatchScaleY', 'Mud patch scale y', 25, POSITIVE),
+      number('reedDensity', 'Reed density', 0.2, FRACTION),
+      number('standingTrees', 'Standing trees', 0.5, FRACTION),
+      number('deadTrees', 'Dead trees', 0.3, FRACTION),
+    ],
+    make: (v) =>
+      withOptions(floodSwamp, {
+        scaleX: v.number('scaleX'),
+        scaleY: v.number('scaleY'),
+        rotation: v.number('rotation'),
+        octaves: v.number('octaves'),
+        persistence: v.number('persistence'),
+        lacunarity: v.number('lacunarity'),
+        deepLevel: v.number('deepLevel'),
+        reedLevel: v.number('reedLevel'),
+        waterLevel: v.number('waterLevel'),
+        mudLevel: v.number('mudLevel'),
+        mudPatches: {
+          level: v.number('mudPatchLevel'),
+          scaleX: v.number('mudPatchScaleX'),
+          scaleY: v.number('mudPatchScaleY'),
+        },
+        reedDensity: v.number('reedDensity'),
+        standingTrees: v.number('standingTrees'),
+        deadTrees: v.number('deadTrees'),
       }),
   },
   {
@@ -495,11 +555,15 @@ export const STEP_DEFS: StepDef[] = [
         ['ruin', 'ruin'],
         ['camp', 'camp'],
         ['arena', 'arena'],
+        ['hut', 'hut'],
       ]),
       ...pair('count', 'Count', 1, 1, { min: '0' }),
       number('chance', 'Chance', 1, FRACTION),
       number('margin', 'Margin', 3, { min: '0' }),
       check('clearing', 'Needs a clearing', true),
+      check('buildOnMud', 'Build on mud', false),
+      check('buildOnShallow', 'Build on shallow water', false),
+      check('buildOnReeds', 'Build on reeds', false),
       select('distance', 'Distance', 'chebyshev', [
         ['chebyshev', 'chebyshev'],
         ['manhattan', 'manhattan'],
@@ -515,6 +579,7 @@ export const STEP_DEFS: StepDef[] = [
             chance: v.number('chance'),
             margin: v.number('margin'),
             clearing: v.flag('clearing'),
+            ...buildOn(v),
           },
         ],
         distance: v.verge().distance,

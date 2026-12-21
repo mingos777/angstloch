@@ -33,6 +33,9 @@ const COLORS = {
   [Tile.ShallowWater]: '#4a8fd8',
   [Tile.DeepWater]: '#1f4a9c',
   [Tile.Bridge]: '#8a5a2a',
+  [Tile.Mud]: '#231c16',
+  [Tile.Reeds]: '#3f7f3f',
+  [Tile.DeadTree]: '#6b6258',
 };
 
 const SIMPLE_EXIT_COLOR = '#4a7fc8';
@@ -47,6 +50,9 @@ const GLYPHS = {
   [Tile.Bridge]: { glyph: '#', color: Color.Yellow },
   [Tile.ShallowWater]: { glyph: '≈', color: Color.BrightBlue },
   [Tile.DeepWater]: { glyph: '≈', color: Color.Blue },
+  [Tile.Mud]: { glyph: ',', color: Color.BrightBlack },
+  [Tile.Reeds]: { glyph: '"', color: Color.Green },
+  [Tile.DeadTree]: { glyph: 'T', color: Color.White },
 };
 
 const EXIT_GLYPH = { glyph: '.', color: Color.BrightBlue };

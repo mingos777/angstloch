@@ -6,6 +6,7 @@ import {
   generateMine,
   generateNoiseCave,
   generateRoomDungeon,
+  generateSwamp,
   generateTown,
 } from '../src';
 
@@ -18,5 +19,6 @@ export const DOC_GENERATORS = {
   generateMine,
   generateNoiseCave,
   generateRoomDungeon,
+  generateSwamp,
   generateTown,
 } as const;

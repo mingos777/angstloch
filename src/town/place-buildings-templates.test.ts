@@ -311,6 +311,7 @@ describe('placeBuildings with templates', () => {
       { chance: 0.5 },
       { margin: 1 },
       { positionAccuracy: 1 },
+      { buildOn: [Tile.Mud] },
     ]) {
       // given
       const options = { templates: [{ ...HALL, ...field }] };

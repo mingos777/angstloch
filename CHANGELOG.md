@@ -7,11 +7,19 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 ### Added
 
 - `generateTown` preset: walled towns.
+- `generateSwamp` preset: swamps, with streams.
+- `floodSwamp` step: swamps of water, reeds and mud, with standing and dead trees.
+- `Tile.Mud`, `Tile.Reeds` and `Tile.DeadTree`.
+- `RoomTemplate` field `buildOn`: tiles a template may stand on in `placeTemplates`.
 - `layStreets` step: the streets and blocks of a town.
 - `placeSquares` step: market squares, the `'square'` room kind.
 - `layTownWall` step: town walls with gates; `openExits` opens them with `at: 'gates'`.
 - `placeBuildings` step: buildings along roads, and special buildings from templates; `'buildingRoom'` room kind and `'building'` group.
 - `RoomTemplate` fields `placement` and `setback`, for towns.
+
+### Fixed
+
+- `layFootbridges` no longer ends a footbridge on deep water that no stream laid.
 
 ## 1.0.0 - 2026-11-11
 

@@ -90,6 +90,23 @@ const largePieces = (
 
 const total = (tiles: Uint8Array) => tiles.reduce((sum, tile) => sum + tile, 0);
 
+/** Deep water on the tile above the stream's water in every column but those from `from` to `to`, as a pool along its bank. */
+function poolAbove(water: Uint8Array, from = WIDTH, to = WIDTH): Uint8Array {
+  const sunken = new Uint8Array(WIDTH * HEIGHT);
+  for (let x = 0; x < WIDTH; ++x) {
+    if (x >= from && x <= to) {
+      continue;
+    }
+    for (let y = 1; y < HEIGHT; ++y) {
+      if (water[y * WIDTH + x] === 1) {
+        sunken[(y - 1) * WIDTH + x] = 1;
+        break;
+      }
+    }
+  }
+  return sunken;
+}
+
 describe('buildFootbridges', () => {
   it('lays a footbridge across a stream that cuts the land in two', () => {
     // given
@@ -114,6 +131,37 @@ describe('buildFootbridges', () => {
 
     // then
     expect(pieces(streams.water, foot)).toBe(1);
+  });
+
+  it('ends no footbridge on deep water off the stream', () => {
+    // given
+    const streams = lay(LEVEL);
+    const sunken = poolAbove(streams.water, 60, 70);
+
+    // when
+    const foot = buildFootbridges(streams, undefined, mulberry32(2), 0, sunken);
+
+    // then
+    const columns = [...foot.keys()]
+      .filter((at) => foot[at])
+      .map((at) => at % WIDTH);
+    expect(columns.length).toBeGreaterThan(0);
+    for (const x of columns) {
+      expect(x).toBeGreaterThanOrEqual(60);
+      expect(x).toBeLessThanOrEqual(70);
+    }
+  });
+
+  it('lays no footbridge where every bank on one side is deep water', () => {
+    // given
+    const streams = lay(LEVEL);
+    const sunken = poolAbove(streams.water);
+
+    // when
+    const foot = buildFootbridges(streams, undefined, mulberry32(2), 0, sunken);
+
+    // then
+    expect(total(foot)).toBe(0);
   });
 
   it('lays none where a road already crosses the stream', () => {

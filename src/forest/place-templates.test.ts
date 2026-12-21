@@ -75,6 +75,15 @@ function boxTiles(
   );
 }
 
+/** A map of mud all over, which is neither the base tile nor prunable. */
+function muddy() {
+  const state = base();
+  for (let at = 0; at < 80 * 60; ++at) {
+    state.grid.set(at % 80, Math.floor(at / 80), Tile.Mud);
+  }
+  return state;
+}
+
 describe('placeTemplates', () => {
   it('centers a template on its clearing', () => {
     // given
@@ -297,6 +306,77 @@ describe('placeTemplates', () => {
       expect(tiles).not.toContain(Tile.ShallowWater);
       expect(tiles).not.toContain(Tile.DeepWater);
     }
+  });
+
+  it('places a template on a tile of its buildOn', () => {
+    // given
+    const state = muddy();
+    const step = placeTemplates({
+      templates: [{ ...RUIN, clearing: false, buildOn: [Tile.Mud] }],
+    });
+
+    // when
+    const { templates } = step(state, { random: mulberry32(1) });
+
+    // then
+    expect(templates).toHaveLength(1);
+  });
+
+  it('places no template on a tile outside its buildOn', () => {
+    // given
+    const state = muddy();
+    const step = placeTemplates({
+      templates: [{ ...RUIN, clearing: false, buildOn: [Tile.Reeds] }],
+    });
+
+    // when
+    const place = () => step(state, { random: mulberry32(1) });
+
+    // then
+    expect(place).toThrow(TemplatePlacementError);
+  });
+
+  it('lets only the template that lists a tile stand on it', () => {
+    // given
+    const state = muddy();
+    const step = placeTemplates({
+      templates: [
+        { ...RUIN, clearing: false, buildOn: [Tile.Mud] },
+        { ...RUIN, clearing: false },
+      ],
+    });
+
+    // when
+    const place = () => step(state, { random: mulberry32(1) });
+
+    // then
+    expect(place).toThrow(/#1/);
+  });
+
+  it('places no template on a reserved tile of its buildOn', () => {
+    // given
+    const state = muddy();
+    state.reserved.fill(Reserve.Solid);
+    const step = placeTemplates({
+      templates: [{ ...RUIN, clearing: false, buildOn: [Tile.Mud] }],
+    });
+
+    // when
+    const place = () => step(state, { random: mulberry32(1) });
+
+    // then
+    expect(place).toThrow(TemplatePlacementError);
+  });
+
+  it('throws a RangeError for a buildOn that is not a tile', () => {
+    // given
+    const template = { ...RUIN, buildOn: [Tile.Mud, 99 as Tile] };
+
+    // when
+    const make = () => placeTemplates({ templates: [template] });
+
+    // then
+    expect(make).toThrow(/buildOn\[1\]/);
   });
 
   it('makes a clearing of its own when the only clearing is on a road', () => {

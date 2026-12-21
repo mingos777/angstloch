@@ -70,6 +70,8 @@ export const TILES = [
   ['0', 'wall'],
   ['1', 'floor'],
   ['3', 'grass'],
+  ['11', 'dead tree'],
+  ['9', 'mud'],
 ] as const;
 
 /** The three fields of a `Verge`. */

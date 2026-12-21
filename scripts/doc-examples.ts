@@ -4,6 +4,10 @@ import { FOREST_TEMPLATES } from '../demo/forest-templates';
 import type { DocExample } from './doc-example';
 
 const ruin = FOREST_TEMPLATES.ruin;
+const hut = FOREST_TEMPLATES.hut;
+if (!hut) {
+  throw new Error('The playground has no hut template.');
+}
 if (!ruin) {
   throw new Error('The playground has no ruin template.');
 }
@@ -92,6 +96,29 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
   'dig-veins': {
     ...HALF_ROCK,
     steps: [{ name: 'placeScatteredRooms' }, { name: 'digVeins' }],
+  },
+  'flood-swamp': {
+    ...GRASS,
+    steps: [{ name: 'plantTrees' }, { name: 'floodSwamp' }],
+  },
+  'flood-swamp-huts': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'floodSwamp' },
+      {
+        name: 'placeTemplates',
+        options: {
+          templates: [
+            {
+              ...hut,
+              count: { min: 3, max: 3 },
+              buildOn: [Tile.Mud, Tile.ShallowWater, Tile.Reeds],
+            },
+          ],
+        },
+      },
+    ],
   },
   'lay-clearing-paths': {
     ...HALF_GRASS,
@@ -242,6 +269,11 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     options: { ...PAGE, streams: {}, roads: {} },
   },
   'generate-maze': { generator: 'generateMaze', options: { ...MAZE } },
+  'generate-swamp': { generator: 'generateSwamp', options: { ...PAGE } },
+  'generate-swamp-stream': {
+    generator: 'generateSwamp',
+    options: { ...PAGE, streams: {} },
+  },
   'generate-town': { generator: 'generateTown', options: { ...PAGE } },
   'generate-town-open': {
     generator: 'generateTown',

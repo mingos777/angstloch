@@ -18,17 +18,20 @@ Positions are plain `{ x, y }` objects (`Point`). `x` grows to the right and `y`
 
 The numeric values of `Tile` are part of the public contract and never change; new kinds may be added.
 
-| Tile                | Value | Meaning                                                                                                                           |
-| ------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Tile.Wall`         | 0     | Solid rock.                                                                                                                       |
-| `Tile.Floor`        | 1     | Passable floor.                                                                                                                   |
-| `Tile.Door`         | 2     | A potential door placement. What to put there is yours.                                                                           |
-| `Tile.Grass`        | 3     | Open ground of an outdoor map.                                                                                                    |
-| `Tile.Tree`         | 4     | A tree. Whether it blocks movement or sight is yours.                                                                             |
-| `Tile.Road`         | 5     | A road or a path. They differ only in how wide they are.                                                                          |
-| `Tile.ShallowWater` | 6     | The banks of a stream: water that can be waded, at the cost of getting wet.                                                       |
-| `Tile.DeepWater`    | 7     | The middle of a wide stream, where the current or the depth needs a swimmer. A game may treat both kinds of water as plain water. |
-| `Tile.Bridge`       | 8     | A road where it crosses water.                                                                                                    |
+| Tile                | Value | Meaning                                                                                                                                                   |
+| ------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tile.Wall`         | 0     | Solid rock.                                                                                                                                               |
+| `Tile.Floor`        | 1     | Passable floor.                                                                                                                                           |
+| `Tile.Door`         | 2     | A potential door placement. What to put there is yours.                                                                                                   |
+| `Tile.Grass`        | 3     | Open ground of an outdoor map.                                                                                                                            |
+| `Tile.Tree`         | 4     | A tree. Whether it blocks movement or sight is yours.                                                                                                     |
+| `Tile.Road`         | 5     | A road or a path. They differ only in how wide they are.                                                                                                  |
+| `Tile.ShallowWater` | 6     | The banks of a stream and the shallows of a swamp: water that can be waded, at the cost of getting wet.                                                   |
+| `Tile.DeepWater`    | 7     | The middle of a wide stream or the pools of a swamp, where the current or the depth needs a swimmer. A game may treat both kinds of water as plain water. |
+| `Tile.Bridge`       | 8     | A road where it crosses water.                                                                                                                            |
+| `Tile.Mud`          | 9     | Wet ground round the water of a swamp. Whether it slows a walker is yours.                                                                                |
+| `Tile.Reeds`        | 10    | Shallow water with reeds in it. Whether the reeds block sight is yours.                                                                                   |
+| `Tile.DeadTree`     | 11    | A dead trunk, standing in the water or on dry ground.                                                                                                     |
 
 ## Options
 

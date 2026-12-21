@@ -49,6 +49,8 @@ interface Crossing {
  * there. None lies on the edge of the map, and none is longer than its
  * stream is wide by more than `MARGIN` tiles; pieces of land that no such
  * footbridge can join stay apart. `crossed` marks the tiles of the roads.
+ * `sunken` marks deep water off the streams, such as the pools of a swamp:
+ * it is not land, and no footbridge ends on it.
  * Returns one byte per tile, row by row, 1 where a footbridge lies.
  */
 export function buildFootbridges(
@@ -56,6 +58,7 @@ export function buildFootbridges(
   crossed: Uint8Array | undefined,
   random: Random,
   minimum: number,
+  sunken?: Uint8Array,
 ): Uint8Array {
   const { mapWidth, mapHeight } = streams.map;
   const { water } = streams;
@@ -133,7 +136,11 @@ export function buildFootbridges(
     const tiles = traceTiles(from, to)
       .slice(1, -1)
       .filter((tile) => wet(key(tile)));
-    return length > longest || tiles.length === 0 || tiles.some(onEdge)
+    return length > longest ||
+      tiles.length === 0 ||
+      tiles.some(onEdge) ||
+      sunken?.[key(from)] === 1 ||
+      sunken?.[key(to)] === 1
       ? undefined
       : { from, to, tiles, length };
   };
@@ -142,7 +149,8 @@ export function buildFootbridges(
   const label = () => {
     const labels = new Int32Array(water.length).fill(-1);
     const sizes: number[] = [];
-    const land = (at: number) => cutting[at] !== 1 || !wet(at);
+    const land = (at: number) =>
+      (cutting[at] !== 1 || !wet(at)) && sunken?.[at] !== 1;
     for (let start = 0; start < water.length; ++start) {
       if (labels[start] !== -1 || !land(start)) {
         continue;

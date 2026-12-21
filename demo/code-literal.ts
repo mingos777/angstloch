@@ -64,14 +64,18 @@ export function codeLiteral(
     return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
   }
   if (typeof value === 'number') {
-    const name = key === 'tile' ? tileName(value) : undefined;
+    const name =
+      key === 'tile' || key === 'buildOn' ? tileName(value) : undefined;
     return name ? `Tile.${name}` : String(value);
   }
   if (typeof value !== 'object' || value === null) {
     return String(value);
   }
   const entries = Array.isArray(value)
-    ? value.map((item) => codeLiteral(item, depth + 1, used))
+    ? value.map((item) =>
+        // the items of a list of tiles are tiles too
+        codeLiteral(item, depth + 1, used, key === 'buildOn' ? key : undefined),
+      )
     : Object.entries(value)
         .filter(([, item]) => item !== undefined)
         .map(

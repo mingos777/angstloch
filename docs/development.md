@@ -15,6 +15,7 @@ npm run check:package  # build, pack and install the package, typecheck and run 
 npm run docs:maps      # write the example maps of the docs (-- --check lists the stale ones)
 npm run check:forest   # road and stream artifacts of forests over many seeds
 npm run check:dungeon  # failures, time and look of dungeons over many seeds
+npm run check:swamp    # how often deep water cuts the land of swamps apart, over many seeds
 ```
 
 The [playground](playground.md) shows every generator and step on screen.

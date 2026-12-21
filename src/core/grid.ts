@@ -11,6 +11,9 @@ const SYMBOLS: Record<Tile, string> = {
   [Tile.ShallowWater]: '~',
   [Tile.DeepWater]: '≈',
   [Tile.Bridge]: '%',
+  [Tile.Mud]: ',',
+  [Tile.Reeds]: '|',
+  [Tile.DeadTree]: 't',
 };
 
 /** A rectangular grid of tiles, stored row by row in a flat typed array. */

@@ -25,7 +25,8 @@ import { templateTile } from './template-tile';
  *
  * A template goes only where none of its cells, other than `Unused` ones, lies
  * on a tile that something has been stamped on (road, water, another template),
- * so run it after the steps that lay those, and after `plantTrees`. A copy
+ * but the unreserved tiles its `buildOn` lists, so run it after the steps that
+ * lay those, and after `plantTrees`. A copy
  * that finds no spot throws a `TemplatePlacementError`, which `pipeline` answers
  * with a new map. Throws a `RangeError` at once for a bad template, and for one
  * bigger than the map, which `pipeline` finds out before the first attempt.
@@ -58,8 +59,19 @@ export function placeTemplates(
       const { width, height } = state.grid;
       // a tile is free to build on if it is untouched ground or ground cover,
       // and nothing has reserved it
-      const blocked = Uint8Array.from({ length: width * height }, (_, at) =>
+      const notFree = Uint8Array.from({ length: width * height }, (_, at) =>
         isFree(state, at % width, Math.floor(at / width)) ? 0 : 1,
+      );
+      // a template may also stand on the unreserved tiles of its buildOn
+      const blocked = templates.map(({ buildOn = [] }) =>
+        buildOn.length === 0
+          ? notFree
+          : notFree.map((mark, at) => {
+              const tile = state.grid.get(at % width, Math.floor(at / width));
+              const allowed =
+                state.reserved[at] === Reserve.None && buildOn.includes(tile);
+              return mark && !allowed ? 1 : 0;
+            }),
       );
       const footprints = placeForestTemplates(
         random,

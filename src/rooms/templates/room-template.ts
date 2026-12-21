@@ -2,6 +2,7 @@ import type { Area } from '../../core/area';
 import type { Position } from '../../core/position';
 import type { Range } from '../../core/range';
 import type { Rotation } from '../../core/rotation';
+import type { Tile } from '../../core/tile';
 import type { TemplateCell } from './template-cell';
 
 /** A player-made room: a rectangular design that is placed in a dungeon as it is. */
@@ -32,4 +33,6 @@ export interface RoomTemplate {
   chance?: number;
   /** Forests only, ignored by the dungeons and rejected in towns: how many tiles beyond the box of a template with a clearing of its own the trees take to thicken from none to their full density, a whole number of at least 0. The chance of a tree grows in equal steps, as for the `falloff` of a forest, so there is no bare rectangle. A template on a clearing of the forest has no margin. Defaults to 0. */
   margin?: number;
+  /** Forests only (`placeTemplates`), ignored by the dungeons and rejected in towns: the tiles besides free ground (the base tile and ground cover) that the template may stand on, such as `[Tile.Mud]` for a hut in the mud of a swamp, or `[Tile.ShallowWater, Tile.Reeds]` for one on stilts. A tile that a step reserved stays out of bounds. Defaults to none. */
+  buildOn?: Tile[];
 }

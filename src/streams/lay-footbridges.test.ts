@@ -4,6 +4,7 @@ import { Tile } from '../core/tile';
 import { plantTrees } from '../forest/plant-trees';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
+import { step } from '../pipeline/step';
 import { mulberry32 } from '../test-helpers/mulberry32';
 import { layFootbridges } from './lay-footbridges';
 import type { LayFootbridgesOptions } from './lay-footbridges-options';
@@ -87,6 +88,40 @@ function pieces(grid: Grid): number {
 }
 
 describe('layFootbridges', () => {
+  it('ends no footbridge on deep water off the stream', () => {
+    // given: a pool of deep water along the bank above the stream, but for
+    // a gap from column 30 to 40
+    const pool = step('pool', {}, ({ grid }) => {
+      for (let x = 0; x < grid.width; ++x) {
+        if (x >= 30 && x <= 40) {
+          continue;
+        }
+        for (let y = 1; y < grid.height; ++y) {
+          if (grid.get(x, y) === Tile.ShallowWater) {
+            grid.set(x, y - 1, Tile.DeepWater);
+            break;
+          }
+        }
+      }
+      return {};
+    });
+    const steps = [solid, layStreams(LEVEL), pool, layFootbridges()] as const;
+
+    // when
+    const { grid } = pipeline(base, steps, { random: mulberry32(1) });
+
+    // then
+    for (let y = 0; y < grid.height; ++y) {
+      for (let x = 0; x < grid.width; ++x) {
+        if (grid.get(x, y) === Tile.Bridge) {
+          expect(x).toBeGreaterThanOrEqual(30);
+          expect(x).toBeLessThanOrEqual(40);
+        }
+      }
+    }
+    expect(count(grid, Tile.Bridge)).toBeGreaterThan(0);
+  });
+
   it('lays a footbridge across a stream that no road crosses', () => {
     // given
     const streams = { ...LEVEL, width: { min: 2, max: 2 } };

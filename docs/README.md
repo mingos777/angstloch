@@ -20,6 +20,7 @@ Each generator is a ready-made composition of steps.
 - [Forests](generators/forest.md): `generateForest`, trees, clearings, roads, streams and rivers.
 - [Mines](generators/mine.md): `generateMine`, in four layouts, with caverns and rooms.
 - [Dungeons](generators/dungeon.md): `generateRoomDungeon`, room-first, and `generateDigDungeon`, grown out of a first room.
+- [Swamps](generators/swamp.md): `generateSwamp`, trees, pools of deep and shallow water, reeds and mud.
 - [Towns](generators/town.md): `generateTown`, a walled town with gates, a market square, streets and houses.
 
 ## Steps
@@ -35,6 +36,10 @@ Forests:
 - [`placeTemplates`](steps/place-templates.md): stamps templates in clearings or on free spots.
 - [`layClearingPaths`](steps/lay-clearing-paths.md): lays paths from the roads to the clearings that ask for one.
 - [`layFootbridges`](steps/lay-footbridges.md): joins the land that streams cut apart.
+
+Swamps:
+
+- [`floodSwamp`](steps/flood-swamp.md): floods the ground by noise into deep and shallow water, reeds and mud, with trees left standing in the water.
 
 Mines:
 

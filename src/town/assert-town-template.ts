@@ -14,6 +14,7 @@ const FOREIGN = [
   'clearing',
   'chance',
   'margin',
+  'buildOn',
 ] as const;
 
 /**

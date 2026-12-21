@@ -114,6 +114,9 @@ export type { LayStreetsOptions } from './town/lay-streets-options';
 export type { Street } from './town/street';
 export type { StreetEnd } from './town/street-end';
 export type { TownSide } from './rooms/town-side';
+export { generateSwamp } from './swamp/generate-swamp';
+export type { SwampOptions, SwampStepOptions } from './swamp/swamp-options';
+export type { SwampResult } from './swamp/swamp-result';
 export { generateTown } from './town/generate-town';
 export type { TownOptions, TownStepOptions } from './town/town-options';
 export type { TownResult } from './town/town-result';
@@ -193,6 +196,11 @@ export type { StepSpec } from './pipeline/step';
 export type { StepContext } from './pipeline/step-context';
 export { plantTrees } from './forest/plant-trees';
 export type { PlantTreesOptions } from './forest/plant-trees-options';
+export { floodSwamp } from './swamp/flood-swamp';
+export type {
+  FloodSwampOptions,
+  MudPatches,
+} from './swamp/flood-swamp-options';
 export { pruneVerge } from './roads/prune-verge';
 export type { Verge } from './roads/verge';
 export { layStreams } from './streams/lay-streams';
