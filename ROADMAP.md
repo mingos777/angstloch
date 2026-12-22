@@ -60,6 +60,7 @@ Wanted, not designed yet. Each needs a design talk. Prison and sewers, needed by
 - **Graveyard**: grave plots on a lattice, paths from `src/roads/`, a fence or wall, crypts and chapels from room templates, trees from the forest noise.
 - **Ruins**: a decayed dungeon, town or building. Whether it is a generator of its own or an option on the existing ones is open (see the open questions below).
 - **Farmland or countryside**: a patchwork of fields split by hedges and lanes, with farmhouses from templates. The natural surround of the village.
+- **Orchard and vineyard**: rows of fruit trees or vines, with passages between the rows, as a map of its own or as fields of the farmland. Needed by the user's own game. The rows may share the code of `placeGraves` (rows measured from the paths, see `designs/graveyard.md`), or want straight rows of their own; `layHedges` (from the same design) could close the plots in.
 - **Mountains, ravines and canyons**: noise ridges and cliffs with passes and trails. `layRidges` (rock as `Tile.Stone`, never cutting the ground apart) may be most of it, with denser, thicker ridges; a cliff tile is decided if it needs one.
 - **Shore and beach**: an area spanning the entire side of the map covered with water, with an optional beach strand. Could give rise to generators like piers or ports.
 
