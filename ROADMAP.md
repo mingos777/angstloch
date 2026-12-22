@@ -6,6 +6,8 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 A design for the shore (see More generators, Shore and beach) is ready to build in `designs/shore.md`.
 
+A design for the graveyard (see More generators, Graveyard), with avenues and hedges for towns too, is ready to build in `designs/graveyard.md`.
+
 ## Backlog
 
 Roughly in the order the user wants them. Each needs a design talk before it is built.
