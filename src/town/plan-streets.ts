@@ -1086,8 +1086,10 @@ function mainStreets(
   const outer: [TownSide, TownSide] = spineHorizontal
     ? ['top', 'bottom']
     : ['left', 'right'];
-  return halves.flatMap((half, index) => {
-    const side = outer[index] as TownSide;
+  return halves.flatMap((half) => {
+    // a spine along an edge of the region leaves one half, on either side of it
+    const isFirst = spineHorizontal ? half.y === region.y : half.x === region.x;
+    const side = outer[isFirst ? 0 : 1];
     if (!crossing || !has(side)) {
       return [half];
     }

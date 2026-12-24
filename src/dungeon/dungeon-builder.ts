@@ -978,7 +978,7 @@ export function createDungeonBuilder(
       for (const direction of wallsToward(room, nearest)) {
         const slots = slotsOf(room, direction, true).sort(
           (p, q) =>
-            Number(q.joins) - Number(p.joins) ||
+            Number(q.joins ?? false) - Number(p.joins ?? false) ||
             manhattan(p.outside, nearest) - manhattan(q.outside, nearest),
         );
         for (const slot of slots) {

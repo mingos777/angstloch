@@ -703,6 +703,30 @@ describe('planStreets', () => {
       ).toBe(true);
     });
 
+    it('starts the other main street at the gate of its own side when the spine runs along the far edge', () => {
+      // given
+      const settings = { ...DEFAULTS, laneWidth: { min: 2, max: 2 } };
+      const gates: PlanGate[] = [
+        { side: 'left', at: 2, width: 3 },
+        { side: 'top', at: 20, width: 2 },
+        { side: 'bottom', at: 50, width: 4 },
+      ];
+
+      // when
+      const { streets } = planStreets(WIDTH, HEIGHT, mulberry32(1), settings, {
+        ...WALLED,
+        gates,
+        wallStreet: true,
+      });
+
+      // then
+      const mains = streets.filter(({ rank }) => rank === 'main');
+      expect(mains.map(({ area }) => area)).toEqual([
+        { x: 2, y: 2, width: 76, height: 3 },
+        { x: 50, y: 5, width: 4, height: 33 },
+      ]);
+    });
+
     it('reports no street end on a walled side', () => {
       // given
       const layout = {};

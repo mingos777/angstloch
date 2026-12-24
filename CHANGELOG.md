@@ -33,6 +33,7 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `layFootbridges` no longer ends a footbridge on deep water that no stream laid.
 - Lattice steps no longer fail in an `area` as long as an even side of the map.
 - `digVeins`, `digCorridors` and the cave presets no longer overflow the stack on very large caverns.
+- `digCorridors` prefers opening a room straight onto a corridor beside it, as intended.
 
 ## 1.0.0 - 2026-11-11
 
