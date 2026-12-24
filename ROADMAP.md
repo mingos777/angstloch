@@ -8,6 +8,8 @@ A design for the shore (see More generators, Shore and beach) is ready to build 
 
 A design for plots, pieces of ground that steps mark for later steps to fill, is in progress in `designs/plots.md`.
 
+A design for the orchard and the vineyard, two steps to build after the plots, is in progress in `designs/orchard.md`.
+
 ## Backlog
 
 Roughly in the order the user wants them. Each needs a design talk before it is built.
