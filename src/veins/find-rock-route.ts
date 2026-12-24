@@ -1,73 +1,8 @@
+import { MinHeap } from '../core/min-heap';
 import type { Point } from '../core/point';
 
 /** How much a tile off the straight line between the ends adds to its cost, so that routes of equal length run straight and not in an L. */
 const STRAIGHTNESS = 0.001;
-
-/** A queue that hands out the entry with the lowest priority first. */
-class PriorityQueue {
-  private readonly priorities: number[] = [];
-  private readonly items: number[] = [];
-
-  get size(): number {
-    return this.items.length;
-  }
-
-  push(item: number, priority: number): void {
-    let at = this.items.length;
-    this.items.push(item);
-    this.priorities.push(priority);
-    while (at > 0) {
-      const parent = (at - 1) >> 1;
-      if ((this.priorities[parent] ?? 0) <= priority) {
-        break;
-      }
-      this.swap(at, parent);
-      at = parent;
-    }
-  }
-
-  pop(): number | undefined {
-    const top = this.items[0];
-    const lastItem = this.items.pop();
-    const lastPriority = this.priorities.pop();
-    if (this.items.length > 0 && lastItem !== undefined) {
-      this.items[0] = lastItem;
-      this.priorities[0] = lastPriority ?? 0;
-      let at = 0;
-      for (;;) {
-        const left = 2 * at + 1;
-        const right = left + 1;
-        let smallest = at;
-        if (
-          left < this.items.length &&
-          (this.priorities[left] ?? 0) < (this.priorities[smallest] ?? 0)
-        ) {
-          smallest = left;
-        }
-        if (
-          right < this.items.length &&
-          (this.priorities[right] ?? 0) < (this.priorities[smallest] ?? 0)
-        ) {
-          smallest = right;
-        }
-        if (smallest === at) {
-          break;
-        }
-        this.swap(at, smallest);
-        at = smallest;
-      }
-    }
-    return top;
-  }
-
-  private swap(a: number, b: number): void {
-    [this.items[a], this.items[b]] = [this.items[b] ?? 0, this.items[a] ?? 0];
-    [this.priorities[a], this.priorities[b]] = [
-      this.priorities[b] ?? 0,
-      this.priorities[a] ?? 0,
-    ];
-  }
-}
 
 /**
  * Finds the shortest route over free tiles from one tile to another, both
@@ -102,7 +37,7 @@ export function findRockRoute(
   const cost = new Float64Array(width * height).fill(Infinity);
   const cameFrom = new Int32Array(width * height).fill(-1);
   const done = new Uint8Array(width * height);
-  const queue = new PriorityQueue();
+  const queue = new MinHeap<number>();
   const lineX = to.x - from.x;
   const lineY = to.y - from.y;
   const priority = (index: number, steps: number) => {
@@ -113,7 +48,7 @@ export function findRockRoute(
     return steps + toGoal + STRAIGHTNESS * offLine;
   };
   cost[start] = 0;
-  queue.push(start, priority(start, 0));
+  queue.push(priority(start, 0), start);
   while (queue.size > 0) {
     const index = queue.pop();
     if (index === undefined || done[index] === 1) {
@@ -147,7 +82,7 @@ export function findRockRoute(
       }
       cost[next] = steps;
       cameFrom[next] = index;
-      queue.push(next, priority(next, steps));
+      queue.push(priority(next, steps), next);
     }
   }
   if (done[goal] !== 1) {

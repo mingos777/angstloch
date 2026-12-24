@@ -558,6 +558,8 @@ export const STEP_DEFS: StepDef[] = [
     fields: [
       ...pair('frontage', 'Frontage', 5, 8, { min: '3' }),
       ...pair('depth', 'Depth', 4, 7, { min: '3' }),
+      number('fill', 'Fill (chance a plot is built on)', 1, FRACTION),
+      number('margin', 'Margin (tiles from the map edge)', 1, { min: '0' }),
       number('joined', 'Joined', 0.7, FRACTION),
       number('setbackChance', 'Setback chance', 0.15, FRACTION),
       number('backDoors', 'Back door chance', 0.25, FRACTION),
@@ -582,6 +584,8 @@ export const STEP_DEFS: StepDef[] = [
       withOptions(placeBuildings, {
         frontage: v.range('frontage'),
         depth: v.range('depth'),
+        fill: v.number('fill'),
+        margin: v.number('margin'),
         joined: v.number('joined'),
         setbackChance: v.number('setbackChance'),
         backDoors: v.number('backDoors'),

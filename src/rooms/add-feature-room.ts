@@ -1,20 +1,9 @@
 import type { Area } from '../core/area';
+import { boundsOf } from '../core/bounds-of';
 import type { Point } from '../core/point';
 import type { FeatureRooms } from './feature-rooms';
 import type { RoomKind } from './room-kind';
 import { TemplateCell } from './templates/template-cell';
-
-/** The smallest rectangle that holds the tiles, of which there must be at least one. */
-function boundsOf(tiles: readonly Point[]): Area {
-  let [x, y, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const tile of tiles) {
-    x = Math.min(x, tile.x);
-    y = Math.min(y, tile.y);
-    right = Math.max(right, tile.x);
-    bottom = Math.max(bottom, tile.y);
-  }
-  return { x, y, width: right - x + 1, height: bottom - y + 1 };
-}
 
 /**
  * Appends a hall, a cavern, a part of a sewer or a square to the rooms of

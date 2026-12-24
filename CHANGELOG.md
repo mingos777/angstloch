@@ -21,10 +21,18 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `RoomTemplate` fields `placement` and `setback`, for towns.
 - Tile options take tiles of the game's own, 128 to 255; `TileValue` type.
 - `layRidges` step: broken ridges of rock, for hills, that never cut the ground apart.
+- `placeBuildings` option `fill`: the chance a plot gets a building, leaving empty plots.
+- `placeBuildings` option `margin`: the tiles kept between buildings and the map edge; no door opens onto the edge.
+
+### Changed
+
+- `layRoads` and `digVeins` are faster, with the same maps.
 
 ### Fixed
 
 - `layFootbridges` no longer ends a footbridge on deep water that no stream laid.
+- Lattice steps no longer fail in an `area` as long as an even side of the map.
+- `digVeins`, `digCorridors` and the cave presets no longer overflow the stack on very large caverns.
 
 ## 1.0.0 - 2026-11-11
 

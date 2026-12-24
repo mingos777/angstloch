@@ -1,3 +1,4 @@
+import { boundsOf } from '../core/bounds-of';
 import { pickRandom } from '../core/pick-random';
 import type { Point } from '../core/point';
 import type { LayoutSymmetry } from '../core/layout-symmetry';
@@ -78,11 +79,10 @@ interface VeinEnds {
 
 /** The middle of the box around some tiles. */
 function middleOf(tiles: readonly Point[]): Point {
-  const xs = tiles.map(({ x }) => x);
-  const ys = tiles.map(({ y }) => y);
+  const { x, y, width, height } = boundsOf(tiles);
   return {
-    x: Math.floor((Math.min(...xs) + Math.max(...xs)) / 2),
-    y: Math.floor((Math.min(...ys) + Math.max(...ys)) / 2),
+    x: x + Math.floor((width - 1) / 2),
+    y: y + Math.floor((height - 1) / 2),
   };
 }
 
@@ -147,15 +147,27 @@ export function growVeinNetwork(
     }
   }
 
-  const portsOf = (node: number): PiecePort[] => {
+  // the ports of the nodes on the map as it is, kept until it changes
+  const knownPorts = new Map<number, readonly PiecePort[]>();
+  /** Brings `outside` and the known ports up to date when the map has changed. */
+  const refresh = (): void => {
+    if (stale) {
+      outside = findOutsideRock(grid);
+      knownPorts.clear();
+      stale = false;
+    }
+  };
+  const portsOf = (node: number): readonly PiecePort[] => {
     if (anyRock) {
       return findPiecePorts(grid, reserved, nodes[node] ?? [], everywhere);
     }
-    if (stale) {
-      outside = findOutsideRock(grid);
-      stale = false;
+    refresh();
+    let ports = knownPorts.get(node);
+    if (!ports) {
+      ports = findPiecePorts(grid, reserved, nodes[node] ?? [], outside);
+      knownPorts.set(node, ports);
     }
-    return findPiecePorts(grid, reserved, nodes[node] ?? [], outside);
+    return ports;
   };
   const networkNodes = (): number[] => [...joined];
   /** The ports of the nodes, apart from the junctions that are there already, unless that leaves none. */
@@ -166,8 +178,8 @@ export function growVeinNetwork(
     const apart = targets.filter((target) =>
       junctions.every(
         (junction) =>
-          Math.hypot(target.x - junction.x, target.y - junction.y) >=
-          JUNCTION_GAP,
+          (target.x - junction.x) ** 2 + (target.y - junction.y) ** 2 >=
+          JUNCTION_GAP ** 2,
       ),
     );
     return apart.length > 0 && !anyRock ? apart : targets;
@@ -476,10 +488,7 @@ export function growVeinNetwork(
 
   /** Whether a junction can be dug at a spot: free rock with room for a vein round it, that a vein can reach. */
   const fits = (spot: Point): boolean => {
-    if (stale) {
-      outside = findOutsideRock(grid);
-      stale = false;
-    }
+    refresh();
     for (let dy = -JUNCTION_CLEARANCE; dy <= JUNCTION_CLEARANCE; ++dy) {
       for (let dx = -JUNCTION_CLEARANCE; dx <= JUNCTION_CLEARANCE; ++dx) {
         const [x, y] = [spot.x + dx, spot.y + dy];

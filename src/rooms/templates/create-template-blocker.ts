@@ -1,4 +1,5 @@
 import { DIRECTIONS } from '../../core/directions';
+import { createTileBlocker } from '../create-tile-blocker';
 import type { Room } from '../room';
 import { TemplateCell } from './template-cell';
 import type { TemplatePlacement } from './template-placement';
@@ -40,20 +41,5 @@ export function createTemplateBlocker(
       }
     }
   }
-  return (room) => {
-    for (let y = room.y - spacing; y < room.y + room.height + spacing; y++) {
-      for (let x = room.x - spacing; x < room.x + room.width + spacing; x++) {
-        if (
-          x >= 0 &&
-          y >= 0 &&
-          x < width &&
-          y < height &&
-          taken[y * width + x]
-        ) {
-          return true;
-        }
-      }
-    }
-    return false;
-  };
+  return createTileBlocker(taken, width, height, spacing);
 }

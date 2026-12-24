@@ -10,6 +10,10 @@ export interface PlaceBuildingsOptions {
   depth?: Range;
   /** The chance, from 0 to 1, that the next building along a road shares its side wall with the one before: 0 leaves every building free-standing, a tile apart, and 1 makes unbroken rows where there is room. Defaults to 0.7. */
   joined?: number;
+  /** The chance, from 0 to 1, that a plot gets a building: a building that fits is left out by the chance `1 - fill`, and its footprint stays as it was, an empty plot that breaks a row. Templates are always placed. Defaults to 1, every plot built on. */
+  fill?: number;
+  /** The tiles kept free between the outer walls of a building, templates included, and the edge of the map, a whole number of at least 0. The edge of the step's `area` does not count. Defaults to 1. */
+  margin?: number;
   /** The chance, from 0 to 1, that a building stands a tile back from the road, with ground in front of its door. Defaults to 0.15. */
   setbackChance?: number;
   /** The chance, from 0 to 1, that a building gets a back door, in the wall opposite its front, onto open ground. A building whose yard would be cut off gets a door into it whatever this says. Defaults to 0.25. */

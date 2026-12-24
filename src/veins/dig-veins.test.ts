@@ -761,4 +761,18 @@ describe('digVeins dead ends', () => {
     // then
     expect(ends.length).toBeGreaterThan(0);
   });
+
+  it('joins a piece of more tiles than a call can take arguments', () => {
+    // given
+    const map = emptyMap({ width: 450, height: 410, tile: Tile.Wall });
+    const floor = floorBlocks([5, 5, 400, 400], [425, 200, 10, 10]);
+
+    // when
+    const { grid } = pipeline(map, [floor, digVeins({ density: 0 })], {
+      random: mulberry32(1),
+    });
+
+    // then
+    expect(findPieces(grid)).toHaveLength(1);
+  });
 });

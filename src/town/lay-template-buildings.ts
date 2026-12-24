@@ -48,7 +48,8 @@ interface Spot {
  * included, of every other building, of the town walls and their gates
  * (`townWall`), and of every road but on its front, at or past the street
  * it faces, so it never stands on a street nor beside one, but may take as
- * much of a block as it needs. Every other `Exit` and `Door` that leads
+ * much of a block as it needs. No cell lies on a tile `inMargin`, by the
+ * edge of the map. Every other `Exit` and `Door` that leads
  * outside needs open ground or a road beyond it. The variant (`rotate`,
  * `mirror`) and the spot are picked at random among those that fit.
  *
@@ -71,6 +72,7 @@ export function layTemplateBuildings(
   townWall: Uint8Array,
   first: number,
   squares: readonly Area[] = [],
+  inMargin: (x: number, y: number) => boolean = () => false,
 ): LaidBuilding[] {
   const { grid } = state;
   const { width, height } = grid;
@@ -165,7 +167,7 @@ export function layTemplateBuildings(
           continue;
         }
         const [tx, ty] = [x + dx, y + dy];
-        if (!isOpen(tx, ty) || reach(tx, ty) >= street) {
+        if (!isOpen(tx, ty) || inMargin(tx, ty) || reach(tx, ty) >= street) {
           return false;
         }
         // the tiles round it
@@ -334,6 +336,9 @@ export function layTemplateBuildings(
       for (let dx = 0; dx < variant.width; ++dx) {
         if (variant.cells[dy]?.[dx] === TemplateCell.Unused) {
           continue;
+        }
+        if (inMargin(x + dx, y + dy)) {
+          return undefined;
         }
         for (let ny = y + dy - 1; ny <= y + dy + 1; ++ny) {
           for (let nx = x + dx - 1; nx <= x + dx + 1; ++nx) {

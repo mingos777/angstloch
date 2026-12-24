@@ -10,6 +10,7 @@ import type { PlacementArea } from '../placement-area';
 import type { Position } from '../../core/position';
 import type { Random } from '../../core/random';
 import { randomInt } from '../../core/random-int';
+import { shuffle } from '../../core/shuffle';
 import type { RoomTemplate } from './room-template';
 import type { TemplatePlacement } from './template-placement';
 import { TemplatePlacementError } from './template-placement-error';
@@ -178,13 +179,4 @@ function aim(
   return area.lattice
     ? { x: x - (x % 2 === 0 ? 0 : 1), y: y - (y % 2 === 0 ? 0 : 1) }
     : { x, y };
-}
-
-function shuffle<T>(random: Random, items: T[]): T[] {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = randomInt(random, 0, i);
-    [result[i], result[j]] = [result[j] as T, result[i] as T];
-  }
-  return result;
 }

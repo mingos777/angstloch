@@ -277,9 +277,7 @@ export function planCrossings(
             y: tile.y + (index - SLIDE) * along.y,
           })).filter(
             (candidate) =>
-              clear(candidate) &&
-              pieceOf(candidate) === pieceOf(tile) &&
-              traceTiles(candidate, other).every(clear),
+              clear(candidate) && pieceOf(candidate) === pieceOf(tile),
           )
         : [];
     let best = { tile, rate: leg(tile), extra: 0 };
@@ -295,7 +293,11 @@ export function planCrossings(
         (Math.abs(candidate.x - tile.x) + Math.abs(candidate.y - tile.y)) /
           SLIDE_COST;
       const rate = leg(candidate);
-      if (rate / TURN_RATE + extra < bestCost) {
+      // the walk along the way is dear, so only a better tile is worth it
+      if (
+        rate / TURN_RATE + extra < bestCost &&
+        traceTiles(candidate, other).every(clear)
+      ) {
         best = { tile: candidate, rate, extra };
         bestCost = rate / TURN_RATE + extra;
       }

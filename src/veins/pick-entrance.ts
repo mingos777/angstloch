@@ -29,7 +29,10 @@ export function pickEntrance(
     const length = Math.hypot(dx, dy);
     const reach = (tile: Point) =>
       ((tile.x - from.x) * dx + (tile.y - from.y) * dy) / length;
-    const furthest = Math.max(...boundary.map(reach));
+    const furthest = boundary.reduce(
+      (most, tile) => Math.max(most, reach(tile)),
+      -Infinity,
+    );
     candidates = boundary.filter(
       (tile) => reach(tile) >= furthest - ENTRANCE_BAND,
     );

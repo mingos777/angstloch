@@ -1,3 +1,4 @@
+import { DIRECTIONS } from '../core/directions';
 import type { Grid } from '../core/grid';
 import type { Point } from '../core/point';
 import { Tile } from '../core/tile';
@@ -9,13 +10,6 @@ export interface ConnectedParts {
   /** Merges the parts of two passable tiles. */
   join(a: Point, b: Point): void;
 }
-
-const NEIGHBORS: readonly Point[] = [
-  { x: 0, y: -1 },
-  { x: 1, y: 0 },
-  { x: 0, y: 1 },
-  { x: -1, y: 0 },
-];
 
 /** Finds the parts of the grid made of floor and door tiles, which touch along tile edges. */
 export function createConnectedParts(grid: Grid): ConnectedParts {
@@ -32,8 +26,8 @@ export function createConnectedParts(grid: Grid): ConnectedParts {
       parents.push(label);
       labels[y * width + x] = label;
       const queue: Point[] = [{ x, y }];
-      for (let tile = queue.shift(); tile; tile = queue.shift()) {
-        for (const step of NEIGHBORS) {
+      for (const tile of queue) {
+        for (const step of DIRECTIONS) {
           const next = { x: tile.x + step.x, y: tile.y + step.y };
           if (
             grid.get(next.x, next.y) !== Tile.Wall &&

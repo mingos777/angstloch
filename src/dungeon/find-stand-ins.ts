@@ -1,4 +1,5 @@
 import type { Area } from '../core/area';
+import { boundsOf } from '../core/bounds-of';
 import { DIRECTIONS } from '../core/directions';
 import type { Point } from '../core/point';
 import type { MapState } from '../pipeline/map-state';
@@ -144,9 +145,9 @@ export function findStandIns(
     for (const key of ways.keys()) {
       corners.delete(key);
     }
-    const floor = boxOf(tiles);
+    const floor = boundsOf(tiles);
     floors.push(floor);
-    const box = boxOf([
+    const box = boundsOf([
       ...tiles,
       ...[...ways.keys(), ...corners].map((key) => ({
         x: key % width,
@@ -239,16 +240,4 @@ function findHoles(
     holes[at] = piece[at] === 0 && reached[at] === 0 ? 1 : 0;
   }
   return holes;
-}
-
-function boxOf(tiles: readonly Point[]): Area {
-  const xs = tiles.map(({ x }) => x);
-  const ys = tiles.map(({ y }) => y);
-  const [x, y] = [Math.min(...xs), Math.min(...ys)];
-  return {
-    x,
-    y,
-    width: Math.max(...xs) - x + 1,
-    height: Math.max(...ys) - y + 1,
-  };
 }

@@ -250,6 +250,13 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'placeBuildings', options: { templates: [townHall, pavilion] } },
     ],
   },
+  'place-buildings-fill': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'placeBuildings', options: { fill: 0.6 } },
+    ],
+  },
   'place-buildings-village': {
     ...GRASS,
     steps: [

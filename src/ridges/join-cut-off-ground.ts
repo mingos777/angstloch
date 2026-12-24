@@ -47,17 +47,18 @@ function clearPath(
   const inPocket = new Uint8Array(size);
   const cost = new Int32Array(size).fill(-1);
   const from = new Int32Array(size).fill(-1);
-  // a deque for the walk where a step costs 0 or 1, roomy on both ends
-  const deque = new Int32Array(size * 8 + 1);
-  let head = size * 4;
-  let tail = size * 4;
+  // the tiles to go on from: those a free step reached come first, the last
+  // of them on top, then the others in the order they were reached
+  const free: number[] = [];
+  const queue: number[] = [];
+  let head = 0;
   for (const at of tiles) {
     inPocket[at] = 1;
     cost[at] = 0;
-    deque[tail++] = at;
+    queue.push(at);
   }
-  while (head < tail) {
-    const at = deque[head++] ?? 0;
+  while (free.length > 0 || head < queue.length) {
+    const at = free.pop() ?? queue[head++] ?? 0;
     if (!rock[at] && !inPocket[at]) {
       // open ground of the same piece outside the pocket: clear the way here
       for (let back = at; back !== -1; back = from[back] ?? -1) {
@@ -85,9 +86,9 @@ function clearPath(
       cost[next] = total;
       from[next] = at;
       if (step === 0) {
-        deque[--head] = next;
+        free.push(next);
       } else {
-        deque[tail++] = next;
+        queue.push(next);
       }
     }
   }

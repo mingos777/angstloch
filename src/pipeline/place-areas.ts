@@ -8,6 +8,11 @@ import { pickAreaSize } from './pick-area-size';
 import { placeArea } from './place-area';
 import type { PlaceAreaSettings } from './place-area-settings';
 
+/** The largest odd size that fits a side of the map. */
+function largestOdd(limit: number): number {
+  return limit % 2 === 1 ? limit : limit - 1;
+}
+
 /**
  * Picks the boxes a feature step builds in, one for each copy: `count` is drawn
  * from its range, and each box gets a size from `area` (the size of the map for
@@ -41,13 +46,22 @@ export function placeAreas(
   const copies = randomInt(random, count.min, count.max);
   const boxes: Area[] = [];
   for (let copy = 0; copy < copies; ++copy) {
-    const size = {
+    const drawn = {
       width: pickAreaSize(random, area.width, width, lattice),
       height: pickAreaSize(random, area.height, height, lattice),
     };
+    const wholeMap = drawn.width >= width && drawn.height >= height;
+    // the odd size of a side as long as an even side of the map is a tile too long
+    const size =
+      lattice && !wholeMap
+        ? {
+            width: Math.min(drawn.width, largestOdd(width)),
+            height: Math.min(drawn.height, largestOdd(height)),
+          }
+        : drawn;
     const box = placeArea(state, random, size, area, boxes, settings);
     if (!box) {
-      if (size.width >= width && size.height >= height) {
+      if (wholeMap) {
         throw new Error(
           `The whole ${String(width)} by ${String(height)} map, the only spot for an area as big as the map, is not accepted (copy ${String(copy + 1)} of ${String(copies)}). Make the area smaller than the map, so that it has other spots to try.`,
         );

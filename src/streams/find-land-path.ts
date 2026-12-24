@@ -1,3 +1,4 @@
+import { MinHeap } from '../core/min-heap';
 import type { Point } from '../core/point';
 
 const STEPS = [
@@ -48,51 +49,11 @@ export function findLandPath(
   const done = new Uint8Array(blocked.length);
   cost[start] = 0;
   came[start] = start;
-  // a binary heap of tiles, by their cost so far and the guess of the rest
-  const heap: { at: number; rank: number }[] = [
-    { at: start, rank: guess(start) },
-  ];
-  const push = (item: { at: number; rank: number }) => {
-    heap.push(item);
-    for (let index = heap.length - 1; index > 0;) {
-      const parent = (index - 1) >> 1;
-      if ((heap[parent]?.rank ?? 0) <= item.rank) {
-        break;
-      }
-      heap[index] = heap[parent] as { at: number; rank: number };
-      heap[parent] = item;
-      index = parent;
-    }
-  };
-  const pop = () => {
-    const top = heap[0];
-    const last = heap.pop();
-    if (heap.length > 0 && last) {
-      heap[0] = last;
-      for (let index = 0; ;) {
-        const left = 2 * index + 1;
-        const right = left + 1;
-        let least = index;
-        if ((heap[left]?.rank ?? Infinity) < (heap[least]?.rank ?? Infinity)) {
-          least = left;
-        }
-        if ((heap[right]?.rank ?? Infinity) < (heap[least]?.rank ?? Infinity)) {
-          least = right;
-        }
-        if (least === index) {
-          break;
-        }
-        const swap = heap[least] as { at: number; rank: number };
-        heap[least] = heap[index] as { at: number; rank: number };
-        heap[index] = swap;
-        index = least;
-      }
-    }
-    return top;
-  };
+  // the tiles to go on from, by their cost so far and the guess of the rest
+  const heap = new MinHeap<number>();
+  heap.push(guess(start), start);
 
-  for (let item = pop(); item && !done[goal]; item = pop()) {
-    const { at } = item;
+  for (let at = heap.pop(); at !== undefined && !done[goal]; at = heap.pop()) {
     if (done[at]) {
       continue;
     }
@@ -114,7 +75,7 @@ export function findLandPath(
       if (through < (cost[next] ?? Infinity)) {
         cost[next] = through;
         came[next] = at;
-        push({ at: next, rank: through + guess(next) });
+        heap.push(through + guess(next), next);
       }
     }
   }

@@ -31,7 +31,12 @@ export function findGroundPockets(
   }
   const byPiece = new Map<number, GroundPocket[]>();
   for (const pocket of byLabel.values()) {
-    byPiece.set(pocket.piece, [...(byPiece.get(pocket.piece) ?? []), pocket]);
+    const pockets = byPiece.get(pocket.piece);
+    if (pockets) {
+      pockets.push(pocket);
+    } else {
+      byPiece.set(pocket.piece, [pocket]);
+    }
   }
   const split: GroundPocket[] = [];
   for (const pockets of byPiece.values()) {

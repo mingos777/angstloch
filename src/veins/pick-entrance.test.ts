@@ -139,4 +139,21 @@ describe('pickEntrance', () => {
     // then
     expect(boundary).toContainEqual(tile);
   });
+
+  it('takes a boundary of more tiles than a call can take arguments', () => {
+    // given
+    const long = outline(0, 0, 100_000, 3);
+
+    // when
+    const pick = pickEntrance(
+      mulberry32(1),
+      long,
+      { x: 50_000, y: 1 },
+      { x: 200_000, y: 1 },
+      [],
+    );
+
+    // then
+    expect(pick.x).toBeGreaterThanOrEqual(99_999 - ENTRANCE_BAND);
+  });
 });

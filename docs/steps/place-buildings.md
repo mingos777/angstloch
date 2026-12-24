@@ -33,27 +33,40 @@ const village = pipeline(
 const houses = village.roomGroups.filter(({ kind }) => kind === 'building');
 ```
 
-| Option          | Default              | Meaning                                                                                                                                                                                                                  |
-| --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `frontage`      | `{ min: 5, max: 8 }` | The width of a building along the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                     |
-| `depth`         | `{ min: 4, max: 7 }` | The depth of a building away from the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                 |
-| `joined`        | `0.7`                | The chance, from 0 to 1, that the next building along a road shares its side wall with the one before. 0 leaves every building free-standing, a tile apart; 1 makes unbroken rows where there is room.                   |
-| `setbackChance` | `0.15`               | The chance, from 0 to 1, that a building stands a tile back from the road, with a tile of ground in front of its door.                                                                                                   |
-| `backDoors`     | `0.25`               | The chance, from 0 to 1, that a building gets a back door, in the wall opposite its front, onto open ground. A building whose yard would be cut off gets a door into it whatever this says (see [Yards](#yards)).        |
-| `walls`         | `'gap'`              | What a building does where it reaches a town wall of [`layTownWall`](lay-town-wall.md): `'gap'` keeps a tile clear of it, `'merge'` uses it as the building's own wall (see [By a town wall](#by-a-town-wall)).          |
-| `roomSize`      | `{ min: 2, max: 4 }` | The size of a room, as the sides of its floor in whole tiles, 1 or more: a room is split by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min` (see [Interiors](#interiors)). |
-| `doorChance`    | `0.5`                | The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors.       |
-| `templates`     | none                 | [Room templates](../room-templates.md) for special buildings, such as a town hall, a church or a guildhall, placed before every other building (see [Templates](#templates)).                                            |
-| `area`          | the whole map        | The part of the map to build in (see [areas](../composing.md#areas)). A smaller area goes on a random spot that may cover anything, since it holds the roads it builds along.                                            |
-| `count`         | `{ min: 1, max: 1 }` | How many areas to build in, a `Range` of whole numbers, 0 or more.                                                                                                                                                       |
+| Option          | Default              | Meaning                                                                                                                                                                                                                                   |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontage`      | `{ min: 5, max: 8 }` | The width of a building along the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                      |
+| `depth`         | `{ min: 4, max: 7 }` | The depth of a building away from the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                  |
+| `fill`          | `1`                  | The chance, from 0 to 1, that a plot gets a building. A building that fits is left out by the chance `1 - fill`, and its plot stays as it was (see [Empty plots](#empty-plots)). Templates are always placed.                             |
+| `margin`        | `1`                  | The tiles of ground kept between the outer walls of a building, templates included, and the edge of the map, a whole number of at least 0. The edge of the `area` does not count (see [By the edge of the map](#by-the-edge-of-the-map)). |
+| `joined`        | `0.7`                | The chance, from 0 to 1, that the next building along a road shares its side wall with the one before. 0 leaves every building free-standing, a tile apart; 1 makes unbroken rows where there is room.                                    |
+| `setbackChance` | `0.15`               | The chance, from 0 to 1, that a building stands a tile back from the road, with a tile of ground in front of its door.                                                                                                                    |
+| `backDoors`     | `0.25`               | The chance, from 0 to 1, that a building gets a back door, in the wall opposite its front, onto open ground. A building whose yard would be cut off gets a door into it whatever this says (see [Yards](#yards)).                         |
+| `walls`         | `'gap'`              | What a building does where it reaches a town wall of [`layTownWall`](lay-town-wall.md): `'gap'` keeps a tile clear of it, `'merge'` uses it as the building's own wall (see [By a town wall](#by-a-town-wall)).                           |
+| `roomSize`      | `{ min: 2, max: 4 }` | The size of a room, as the sides of its floor in whole tiles, 1 or more: a room is split by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min` (see [Interiors](#interiors)).                  |
+| `doorChance`    | `0.5`                | The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors.                        |
+| `templates`     | none                 | [Room templates](../room-templates.md) for special buildings, such as a town hall, a church or a guildhall, placed before every other building (see [Templates](#templates)).                                                             |
+| `area`          | the whole map        | The part of the map to build in (see [areas](../composing.md#areas)). A smaller area goes on a random spot that may cover anything, since it holds the roads it builds along.                                                             |
+| `count`         | `{ min: 1, max: 1 }` | How many areas to build in, a `Range` of whole numbers, 0 or more.                                                                                                                                                                        |
 
 - **Frontage.** The frontage is every free tile with a `Road` tile right beyond it, up, down, left or right, in straight runs: a row of tiles below a road, say. The runs are walked from their start, the longest first, and get buildings one after the other.
 - **Rows.** A building starts where the last one ended: on its side wall, sharing it, by the chance `joined`, or a tile past it otherwise. Its width and depth are drawn on their own, and a building may stand a tile back, so a row of joined houses is not one long rectangle. A building that does not fit as wide as drawn is tried narrower, down to `frontage.min`; where none fits, the walk moves on a tile.
+- **Empty plots.** By the chance `1 - fill`, a building that fits is left out. See [Empty plots](#empty-plots).
 - **Along slanted roads.** Where no building fits at the start of the run, one is tried with its door right there, on the road or a tile back from it, and the rest of it wherever it fits. That is how buildings stand along a road that runs at a slant, as the roads of `layRoads` do: they are mostly set back, with a tile of ground between the door and the road.
-- **Room.** A building covers free tiles only (untouched ground or ground cover, so it clears trees), and keeps a tile clear of every other building but the one it is joined to, so the player can walk round a free-standing building. When a road runs behind it as well, as in a block of a town, it reaches at most half way to that road, less a tile, so the buildings that face the other road have room too, with a tile of ground between the two.
+- **Room.** A building covers free tiles only (untouched ground or ground cover, so it clears trees), and keeps a tile clear of every other building but the one it is joined to, so the player can walk round a free-standing building. When a road runs behind it as well, as in a block of a town, it reaches at most half way to that road, less a tile, so the buildings that face the other road have room too, with a tile of ground between the two. It keeps `margin` tiles clear of the edge of the map (see [By the edge of the map](#by-the-edge-of-the-map)).
 - **Doors.** The front door is always a `Door`, in the front wall but never at its corners, with the road right beyond it, or a tile of ground and then the road.
 - **Reserved.** Every tile of a building, walls, floors and doors, is reserved `Solid`, so no later step digs through it.
 - **Adds** `rooms`, `roomShapes`, `roomExits` and `roomGroups`, appended to those of the steps before it with ids that follow on. Every room of a building is a room of kind `'buildingRoom'`, its box its floor, its shape that floor in the ring of walls round it, outer and inner, with its doors and openings. An outer door is an exit of the room inside it; the opening of an inner wall is one exit of both rooms beside it, its `rooms` holding both ids, a door or not as it was drawn. Each building adds a [`'building'` group](../rooms.md#roomgroup), with its footprint, its rooms, its outer doors and the side its front is on.
+
+## Empty plots
+
+With `fill` below 1, the walk still finds each building as above, its width, depth and setback drawn, and then leaves it out by the chance `1 - fill`. Its footprint is an empty plot: nothing is stamped or reserved there, the ground stays as it was (grass, or the trees of a village), and it is not reported in the extras. The next building stands a tile past the plot, free-standing, so an empty plot breaks a row of joined houses on both sides. An empty plot is the size of a building, never a sliver, and `fill: 0.6` builds about 60% of the buildings that `fill: 1` would. At 1, the default, no chance is drawn, and every plot gets its building. Templates are placed before the walk and are never left out.
+
+## By the edge of the map
+
+- **Margin.** No tile of a building, ordinary or from a template, lies within `margin` tiles of the edge of the map, on any side. Where the free ground behind a building ends at the margin, the building reaches right up to it: the margin is the gap, and no further tile is kept. So `margin: 1`, the default, leaves exactly one tile of ground between a building and the edge, and `margin: 0` lets its walls stand on the edge. The tiles of the margin stay as they were, and are not reserved.
+- **Areas.** Only the edge of the map counts. A building in a smaller `area` may reach right up to the edge of the area, where that is not the edge of the map.
+- **No door onto the edge.** The outermost row and column of the map are taken as ground the player does not walk on, but where they are `Road`. No back door, and no door of the yard rule, opens onto them (a door with two tiles of ground or more behind it, the last on the edge, is fine), and a piece of ground made of edge tiles alone, such as the strip that `margin: 1` leaves behind a row of houses, is no yard and gets no door (see [Yards](#yards)).
 
 ## By a town wall
 
@@ -76,7 +89,7 @@ Special buildings, a town hall, a church, a guildhall, are [room templates](../r
 
   The variant (`rotate`, `mirror`) and the spot are picked at random among those that fit, and a square is one in the step's area, of the rooms of kind `'square'`.
 
-- **Room.** Every cell but the `Unused` ones goes on a free tile (or a tile of the square, in it), and keeps a tile clear, diagonals included, of every other building, of the town walls and their gates, and of every road but on its front, at or past the street or the square it faces. So it never stands on a street or right beside one, but it may take as much of a block as it needs, more than a house, which stops half way to a road behind it.
+- **Room.** Every cell but the `Unused` ones goes on a free tile (or a tile of the square, in it), and keeps a tile clear, diagonals included, of every other building, of the town walls and their gates, and of every road but on its front, at or past the street or the square it faces. So it never stands on a street or right beside one, but it may take as much of a block as it needs, more than a house, which stops half way to a road behind it. It keeps `margin` tiles clear of the edge of the map, as every building does.
 - **Doors.** Every other `Exit` and `Door` that leads outside needs open ground or a road beyond it. `Door` cells are always doors, and `Exit` cells are doors by `doorChance`, or plain openings of `Floor`. `OptionalExit` cells stay wall, unless the yard rule needs one (see [Yards](#yards)) or `backDoors` picks one, and then they are doors. A template's other walls are never opened, and it is not split by inner walls.
 - **Results.** Each copy is one room of kind `'buildingRoom'` whose box is the template's box, walls included, with `template`, `templateName`, `rotation` and `mirrored`, as the templated rooms of the dungeons have, its shape the cells as placed, and its exits its outer doors, the entrance first. It is a `'building'` group of its own, whose `front` is the side of its entrance.
 - **No spot.** A copy that finds no spot throws a `TemplatePlacementError`, and [`pipeline`](../composing.md#pipeline) builds the map again, then throws: the settings need changing (more streets, a larger square, fewer copies, a smaller setback). A template bigger than the map in every variant throws a `permanent` one, at once.
@@ -90,8 +103,8 @@ Once every building stands, before the back doors, each building is split into r
 
 The ground behind the buildings is their yards, and everything stays reachable from the roads:
 
-- **Back doors.** Once every building stands, each gets a back door by the chance `backDoors`: a `Door` in the wall opposite its front, but at the corners, onto open ground.
-- **Nothing cut off.** Then every piece of open ground that no road reaches any more, such as a yard closed in on all sides by rows of joined houses, gets a door from a building whose floor a road does reach (through its front door), in that building's back wall where one fits, else in a side wall. This repeats until no such piece is left, so every building, and every piece of ground beside a building, is reached from the roads. Ground is joined along edges, and every tile but `Wall` counts as open, so a piece across water or trees is not cut off.
+- **Back doors.** Once every building stands, each gets a back door by the chance `backDoors`: a `Door` in the wall opposite its front, but at the corners, onto open ground off the edge of the map.
+- **Nothing cut off.** Then every piece of open ground that no road reaches any more, such as a yard closed in on all sides by rows of joined houses, gets a door from a building whose floor a road does reach (through its front door), in that building's back wall where one fits, else in a side wall. This repeats until no such piece is left, so every building, and every piece of ground beside a building, is reached from the roads, but the tiles on the edge of the map, which are not walked (see [By the edge of the map](#by-the-edge-of-the-map)). Ground is joined along edges, and every tile but `Wall` counts as open, so a piece across water or trees is not cut off.
 - A piece that touches the buildings only at their corners would stay cut off, since a door never goes in a corner; with the layout above it does not come up.
 - Rows are never broken up for it: a door through a house is always enough, since the house is reached by its front door.
 
@@ -118,31 +131,81 @@ const result = pipeline(
 ```
 
 ```text
-""""""""""""""""""""=#####"""""""""""""""===######""""""""""=######"""""""""""""
-""""""""""""""""""""=#...#"""""""""""""""===#....#""""""""""=#....#"""""""""""""
-""""""""""""""""""""=#...#"""""""""""""""===+....#""""""""""=#....#"""""""""""""
-""""""""""""""""""""=+...#"""""""""""""""===#....#""""""""""=+....#"""""""""""""
-#####"""""""""""""""=#####"""""""""""""""===######""""""""""=#....#"""""""""""""
-#...#""""""""#####""=""""""""""""#+####""===""""""""""######=######"""""""""""""
-#...#"########...#""=#####"""#####....#""===####+######....#="""""""""""""""""""
-##+##"#...#..#...#""=#...#+###...#....#""===#..#..#...#....#="""""""""""""""""""
-#...#"#......###.#""=#...#...#...##+###""===#..#..#...###.##=########"######+#""
-#...#"#...#..#...#""=#...#...#...#....#""===#..#..#...#....#=#...#..#"#...#..#""
-#+###"#...#..#...#""=#...#+###...#....#""===#.....#...#....#=#...+..#"#...+..#""
-""""""#+######+###""=##+##"""##+#####+#""===#+#####+###+####=##+#####"#+######""
+""""""""""""""""""""=""""""""""""""""""""===""""""""""""""""="""""""""""""""""""
+""""""""""""""""""""="""""""""""""""####"===""""""""""""""""="""""""""""""""""""
+""""""""""""""""""""="""""""""""""""#..+"===""""""""""""""""="""""""""""""""""""
+""""""""""""""""""""="""""""""""""""#..#"===""""""""""""""""="""""""""""""""""""
+""""""""""""""""""""="""""""""""""""#..#"===""""""""######""="""""""""""""""""""
+""""""""#####"""""""=""""""""######"####"===""""""""#....#""=########"""######""
+"########...######""=""""#####....#""""""===#######"#....#""=#...#..#+###....#""
+"#..#...#...#....#""=#####...#....#"#####===#..#..#"####+#""=#...#..#...#....#""
+"#..#...#+###....#""=#...#...##.###"#...#===#..#..#"#....#""=###+##.#...###.##""
+"#..#...#...#....#""=#...#...#....#"#...#===#.....#"#....#""=#...#..#...#....#""
+"#......#...###+##""=#+###...#....#"###+#===#..#..#"###+##""=#...+..##+##....#""
+"#+######+###"""""""=""""##+#####+#""""""===##+####"""""""""=#####+##"""####+#""
 ================================================================================
 ================================================================================
 ================================================================================
-##+########+#""=#+####"#+#####+####+#===#+######"""""""""""==####+##+######+####
-#....#...#..#""=#....#"#...#...#....#===#...#..##+#######+#==#..+..#..#..#..#..#
-#....#......#""=#....#"#...#...#....#===#...#..#...#..#...#==#..#..#..#..#..+..#
-####+########""=######"#...##.###.###===#.####+#...#..+...#==#.###+#.....#..#..#
-#....#"""""""""="""""""#####...#....#===#...#..#.###..#...#==#..#..#..#..#..#..#
-#....#"""######=#####""""""#...#....#===#......#...########==#..#..##########+##
-######"""#....+=#...#""""""##########===########...#"""""""==#######""""""""""""
-"""""""""#....#=+...#""""""""""""""""==="""""""#####"""""""=="""""""""""""""""""
-"""""""""#....#=#...#""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
-"""""""""######=#####""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"#####+##+####"=#+####"#+#####+####+#===###+####+#####+##""==#+#####+###+#####""
+"#...+..#....#"=#....#"#...#...#....#===#...#..#..#..#..#""==#..#..#...#..#..#""
+"#...#..#....#"=#....#"#...#...#....#===#...#..#..#.....#""==#..#..#...#..#..#""
+"###+#########"=######"#...#.####.###===#####..+..#.##.##""==#..+..#...#+###+#""
+"""""""""""""""="""""""#####...#....#===""""#######..#..#""==#..#..#...#..#..#""
+"""""""""""""""="""""""""""#...#....#===""""""""""#..#..#""==###########.....#""
+"""""""""""""""="""""""""""##########===""""""""""#######""==""""""""""#######""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+```
+
+<!-- /map -->
+
+a town with empty plots, at `fill: 0.6`:
+
+<!-- map: place-buildings-fill -->
+
+```ts
+import {
+  emptyMap,
+  pipeline,
+  Tile,
+  layStreets,
+  placeBuildings,
+} from 'angstloch';
+
+const result = pipeline(
+  emptyMap({ width: 80, height: 25, tile: Tile.Grass }),
+  [layStreets(), placeBuildings({ fill: 0.6 })],
+  { random: mulberry32(1) },
+);
+```
+
+```text
+""""""""""""""""""""=""""""""""""""""""""===""""""""""""""""="""""""""""""""""""
+""""""""""""""""""""=######""""""""""""""===""""""""""######="""""""""""""""""""
+""""""""""""""""""""=#....#""""""""""""""===""""""""""#....#="""""""""""""""""""
+""""""""""""""""""""=#....+""""""""""""""===""""""""""#....#="""""""""""""""""""
+""""""""""""""""""""=+....#""""""""""""""===""""""""""##+###="""""""""""""""""""
+""""""""""""""""""""=######""""""""""""""===""""""""""#....+="""""""""""""""""""
+"######""""""""#####=""""""""""""""""""""===##+####"""#....#="""""""""""""""""""
+"#....########"#...#="""""""""""""#####""===#.....#"""#....#="""""""""""""""""""
+"#....#..#...#"#...#=#######""""""#...#""===#..#..#"""######=#####""""""""#####"
+"#....#..#...#"#...#=#.....#""""""#...#""===#..#..#"""""""""=#...#""""""""#...#"
+"#....#......#"#...#=#.....#""""""###+#""===####+##"""""""""=#...#""""""""#...#"
+"###+##+######"##+##=###+###"""""""""""""===""""""""""""""""=#+###""""""""##+##"
+================================================================================
+================================================================================
+================================================================================
+"####+##+#####"=#######""""""###+#"""===###+#"##+###"""""""==""""""###+##"#+###"
+"#..#..#..#..#"=#..+..#""""""#...#"""===#...#"#....#"""""""==""""""#....#"#...#"
+"#..+..#..+..#"=#..#..#""""""#...#"""===#...#"#....#"""""""==""""""#....#"#...#"
+"#..#..#..#..#"=+..#..+""""""#.###"""===#####"#....#"""""""==""""""#....#"#...#"
+"#######..#..#"=#######""""""#...#"""===""""""#....#"""""""==""""""######"#...#"
+"""""""#+#####"="""""""""""""#...#"""===""""""######"""""""=="""""""""""""#####"
+"""""""""""""""="""""""""""""#####"""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
 ```
 
 <!-- /map -->
@@ -175,28 +238,28 @@ const result = pipeline(
 ```text
 ""T"""""""""""""=======T"""""T"T""""""""""""""""""""""""""""T"""""T"T"""""T""""T
 """"""""""""####+#======="""""""T""######T"""""T""""""T"""""""""T"""T"T""""""T""
-T"""""""""""#....#"======="""""""""#....#""""T""T"""""""""""""T""""""T""""""""T"
-""""""""""""#....#""========"""T"""#....#T"###+#""T"T""""""""""T"""T""""""""TTT"
-""""""""""""###+##""""========"""""####+#""#...#"""T"""""""""""""""""""T"""T""T"
-"""""""""""""T"""""""""============""""""""#...#TT"""T"TT""""""""""""""""T""""""
-""""""""""""""""""#####+#==================#+###""""""T""""""""""""T""""T""T"T"T
-""""""""""""""""""#..+..#""=================="""""""""T"""#######"""""""""""""T"
-""""""T""""""""T"T#..#..#"T###+#==============="""""##+##"#.....#""""""""T"""T""
-"""""""""T"""""""T#..#..#""#...#""T"""""========""""#...#T#.....#"""""""T""""T"T
-"""""""""""T#####"#######""#...#""T"""""""======="""#...#"#.....#""###+##TT"""""
-""""""T"""""#...#""""T"""""#####""""""""""""=======T#...#"#.....#""#....#""""T"T
+T"""""""""""#....#"======="""""""""#....#""#####T"""""""""""""T""""""T""""""""T"
+""""""""""""#....#""========"""T"""#....#T"#...#""T"T""""""""""T"""T""""""""TTT"
+""""""""""""##.###""""========"""""####+#""#...#"""T"""""""""""""""""""T"""T""T"
+""""""""""""#....#"""""============""""""""#...#TT"""T"TT""""""""""""""""T""""""
+""""""""""""#....#""##+##==================#+###""""""T""""""""""""T""""T""T"T"T
+""""""""""""######""#...#""=================="""""""""T"""#######"""""""""""""T"
+""""""T""""""""T"T""#...#"T#+###==============="""""##+##"#.....#""""""""T"""T""
+"""""""""T"""""""T""#...#""#...#""T"""""========""""#...#T#.....#""######""""T"T
+"""""""""""T##+##"""#####""#...#""T"""""""======="""#...#"#.....#""#....#TT"""""
+""""""T"""""#...#""""T"""""###+#""""""""""""=======T#...#"#.....#""#....#""""T"T
 ""TT""""""""#...#"######"""""""T"""""""T"""""=======##+##"###+###""#....#"T"""T"
-"T""""""""""#...#"#....#"""#####""T"""""""""""===================""#....#"""T"""
-######"""""T#...#"#....#"""#...#""""""""TT"""TT"===================#+####""T"T""
-#....#""T"""#+###"#+####"""#...#""""""""TT"""TT""====================T""""######
-#....#TT""""=========""""""#...#"""====="T"T"""""""T""T"""==========="T"""#....#
-#....#""""===####+##==="""T##+##====T""====TT""""T""T"""===#+###======""""#....#
-#....#""===""#..#..#""===="""====#+###"T"===="""T""""""==""#...#""====="""###.##
-##+###==="TTT#..#..#"""""=====T""#...#"""=""===T"""T"==="T"#...#""=====""T#....#
-=======###+#T#.....#"""""#+#####"#...#"""=""T"========"""""#...#"""======"#....#
-T""""""#...#"#######"""""#..#..#"#+###"T"="""T""""T"TT"""""##+##""""======##+###
-"""""""#...#"T""""""""TT"#..+..#""""T"T""="""""T""""T"""T"""""""""""======""""""
-"""""""#+###"""""T""T""""####+##""""""""==""T""""T""""""""""""""""""""======="T"
+"#####""""""#...#"#....#""""""""""T"""""""""""===================""#....#"""T"""
+"#...#"""""T#...#"#....#"""###+#""""""""TT"""TT"===================#+####""T"T""
+"#...#""T"""#+###"#+####"""#...#""""""""TT"""TT""====================T""""""T"""
+"#+###TT""""=========""""""#...#"""====="T"T"""""""T""T"""==========="T"""""""""
+"#...#""""===####+##==="""T##+##====T""====TT""""T""T"""===##+##======""""""""""
+"#...#""===""#..#..#""===="""===="#+###T"===="""T""""""==""#...#""====="""###+#"
+"#+###==="TTT#..#..#"""""=====T"""#...#""=""===T"""T"==="T"#...#""=====""T#...#"
+=======#+###T#..+..#"""""##+#####"#...#""=""T"========"""""#...#"""======"#...#"
+T""""""#...#"#+#####"""""#...#..#"#...#T"="""T""""T"TT"""""#...#""""======#...#"
+"""""""#...#"T""""""""TT"#......#"#...#""="""""T""""T"""T""#+###""""======##+##"
+"""""""#####"""""T""T""""########"#####"==""T""""T""""""""""""""""""""======="T"
 """"T"""""""T""TT""""T"""""""""""""""""=="T""""""T"""""""""""""""""""""========"
 ```
 
@@ -244,29 +307,29 @@ const result = pipeline(
 ```
 
 ```text
-"""""""""""""#######=####"""""""""""#####===######"""""#####=#####""""""""""""""
-"""""""""""""#..#..+=+..#"""""""""""#...#===+....#"""""#...+=#...#""""""""""""""
-"""""""""""""#.....#=#..#"""""""""""#...#===#....#"""""#...#=#...#""""""""""""""
-"""""""""""""#..#..#=#..#"""""""""""#...#===#....#"""""#...#=+...#""""""""""""""
-"""""""""""""#######=#..#"""""""""""#...+===######"""""#####=#...#""""""""""""""
-""""""""""""""""""""=####"""""""""""#####===""""""""""""""""=#####"#######""""""
-"""""""#######""""""=""""""""""""""""""""===""""""""""""""""=""""""#.....#""""""
-"""""""#..#..#######=#######"""""""""""""==="""""""#########=#######..#..#######
-########..+..#.....#=#..#..###########"""===########...#...#=#.....##+####.....#
-#...#..#..#..#..#..#=#..#..#.....#...#"""===#..#...#...#...#=#.....#..+..#..#..#
-#......####+##..#..#=#.....#.....#...#"""===#......#...#...#=#.....#..#..#..#..#
-###+####"""""#+#####=#+#######+###+###"""===######+#+####+##=###+#######+#####+#
+""""""""""""""""""""=""""""""""""""""""""===""""""""""""""""="""""""""""""""""""
+""""""""""""""""""""=####""""""""""""""""===####""""""""""""="""""""""""""""""""
+""""""""""""""""""""=+..#""""""""""""""""===#..#""""""""""""="""""""""""""""""""
+""""""""""""""""""""=#..#""""""""""""""""===+..#""""""""""""="""""""""""""""""""
+""""""""""""""""""""=#..#""""""""""""""""===#..+""""""""""""="""""""""""""""""""
+""""""""""""""#+####=#..#""""""""""""""""===####""""""""""""=#######"""""######"
+"####+##""""""#....#=####""""""####+##"""==="""""""######"""=#..#..#"""""#....#"
+"#..#..#####+##....#=""""""""""#.....#"""===########....#"""=#..#..##+####....#"
+"#.....#..#...####.#=#+#########..#..#"""===#......#....#"""=##.##.#..#..###+##"
+"#..#..#......#....#=#.....#...#..#..#"""===#...#..#....#"""=#..+..#..+..#....#"
+"####+##..#...#....#=#.....#...#..#..#"""===#...#..#....#"""=#..#..#..#..#....#"
+"""""""##+#######+##=###+###+###+#####"""===#####+###+###"""=#####+#####+###+##"
 ================================================================================
 ================================================================================
 ================================================================================
-######+#"""""""="""""###+###+##+#####===###+##+#######+##""=="""###+###"##+####"
-#..#...##+###""=##+###...#...#...#..#===#....#...#......#""=="""#.....#"#..#..#"
-#..+...#....#""=#....#...#...#...#..#===#....#...#..#...#""=="""#.....#"#..+..#"
-########....#""=#....#...#...#...#..#===######...#..#...#""=="""#.....#"#..#..#"
-"""""""#....#""=####.#...#####......#==="""""#####+######""=="""##...##"#######"
-"""""""#....#""=#....###+#"""########==="""""""""""""""""""==""""#####""""""""""
-"""""""######""=#....#"""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
-"""""""""""""""=######"""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+""""""##+##""""="""""###+###+##+#####===#+#######+##"""""""=="""###+###"##+####"
+"##+###...#""""=##+###...#...#......#===#...#......#+####""=="""#.....#"#..#..#"
+"#....#...#""""=#....#...#...#..#...#===#...#...#..#....#""=="""#.....#"#..+..#"
+"#....#...#""""=#....#...#...#..#...#===#...#...#..#....#""=="""#.....#"#..#..#"
+"#....#...#""""=##+###...#####..#...#===############.####""=="""##...##"#######"
+"##########""""=#....#####"""########==="""""""""""#....#""==""""#####""""""""""
+"""""""""""""""=#....#"""""""""""""""==="""""""""""#....#""=="""""""""""""""""""
+"""""""""""""""=######"""""""""""""""==="""""""""""######""=="""""""""""""""""""
 """""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
 """""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
 ```
@@ -325,31 +388,31 @@ const result = pipeline(
 ```
 
 ```text
-""""""#######="####"#####"===""""""""""""""""""""""=="""""""""""="""""""""""""""
-""""""#..#..#="#..#"#...+"===""""""""""""""""""""""=="""""""""""="""""""""""""""
-""""""#..#..#="+..#"#...#"===######""""""""""""""""=="""""""""""="""""""""""""""
-""""""+..+..+="#..#"+...#"===#....#""""""""""####+#=="""""""""""="""""""""""""""
-""""""#..#..#="#..+"#...#"===#....#""""""""""#....#==#####""""""="""""#######"""
-""""""#######="####"#####"===##.########"#####....#==#...#######=######..#..#"""
-""""""+..#..#=""""""""""""===#....#....#"#...#....#==#...#.....#=#....#..#..#"""
-""""""#..#..+=####""""####===#....#....#"#...####+#==#...#..#..#=#....#.....#"""
-""""""#..+..#=#..#""""#..#===###+####+##"##+##"""""==#+######+##=##+###+#####"""
-""""""#######=#..#""""#..#======================================================
-"""""""""""""=#+##""""#..+======================================================
-#######"###+#=+..#""""####======================================================
-#..#..#"#...#=#..+""""""""=====#+#======""""##+########+#""="""""""""""""###+###
-#..+..#"#...#=####""""""""=====+.+======###+#....#......#""=####+###+###"#.....#
-##+####"###+#=""""""""""""=====#+#======#...#....#...#..#""=#..#...#...#"#.....#
-========================================#...####.########""=#......#...#"#.....#
-========================================##+##....#"""""""""=#..#...##+##"#######
-========================================""""#....#""""#####=#..#...#...#""""""""
-##+##"""#####+#"""=#+###"""###+###"""===""""######""""#...#=########...#""""""""
-#...###+#..#..#"""=#...#"""#.....#"""===""""""""""""""+...#="""""""#####""""""""
-#...#...#..#..#"""=#...#"""#.....#"""===#####"""""""""#...+=####""""""""""""""""
-#...#...#..+..#"""=#...#"""#######"""===#...#"""""""""#...#=#..#""""""""""""""""
-#...#...#..#..#"""=#...#"""""""""""""===+...#"""""""""#...#=+..#""""""""""""""""
-###+###########"""=#####"""""""""""""===#...#"""""""""#####=#..#""""""""""""""""
-""""""""""""""""""=""""""""""""""""""===#####""""""""""""""=####""""""""""""""""
+"""""""""""""=""""""""""""===""""""""""""""""""""""=="""""""""""="""""""""""""""
+"""""""#####"=####"""#####===""""""""""""""""""""""=="""""""""""="""""""""""""""
+"""""""#...#"=#..#"""#...#===######""""""""""""""""=="""""""""""="""""""""""""""
+"""""""#...#"=#..#"""#...#===#....#""""""""""######=="""""""""""="""""""""""""""
+"""""""#...#"=#..#"""#...+===#....#""""""""""#....#==######+#"""=""""########"""
+"""""""#...+"=+..#"""#...#===###+#######"#####....#==#..#...#"""=##+##..#...#"""
+"""""""######=####"""#...#===#....#....#"#...#....#==#......#"""=#...#..+...#"""
+"""""""#....+=#..#"""#####===#....#....#"#...####+#==##+#####"""=#...#..#...#"""
+"""""""#....#=#..#""""""""===###+####+##"##+##"""""=="""""""""""=###+######+#"""
+"""""""#....#=+..#""#####"======================================================
+"#####"######=####""#...+"======================================================
+"#...#"""""""=""""""#...#"======================================================
+"#...#"""""""=""""""#...#"=====#+#======""""##+########+#""="""""""""""""###+##"
+"#...#"""""""=""""""#...#"=====+.+======###+#....#...#..#""=####+###+###"#....#"
+"##+##"""""""=""""""#####"=====#+#======#...#....#...+..#""=#..#...#...#"#....#"
+========================================#...####+########""=#..+...#...#"#....#"
+========================================#+###....#"""""""""=#..#...#+###"####+#"
+========================================""""#....#"""""####=#..#...#...#""""""""
+"""""#####+#####+#=#####+#"###+###"""===""""####+#"""""#..#=########...#""""""""
+"###+#..#..#.....#=#..+..#"#.....#"""==="""""""""""""""#..+="""""""#####""""""""
+"#...#..#..#..#..#=#..#..#"#.....#"""==="""""""""""""""#..#=""""""""""""""""""""
+"#...#..#..#######=#######"#######"""==="""""""""""""""####=""""""""""""""""""""
+"#...#..+..#""""""=""""""""""""""""""==="""""""""""""""""""=""""""""""""""""""""
+"###########""""""=""""""""""""""""""==="""""""""""""""""""=""""""""""""""""""""
+""""""""""""""""""=""""""""""""""""""==="""""""""""""""""""=""""""""""""""""""""
 ```
 
 <!-- /map -->

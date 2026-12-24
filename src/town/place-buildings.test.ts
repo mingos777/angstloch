@@ -59,6 +59,10 @@ const grown = (box: Area): Area => ({
   height: box.height + 2,
 });
 
+/** The tiles between a box and the nearest edge of the 80 by 40 map. */
+const edgeGap = ({ x, y, width, height }: Area): number =>
+  Math.min(x, y, 80 - x - width, 40 - y - height);
+
 /** The tile one step out of the front of a building from its door. */
 function outside(grid: Grid, building: BuildingGroup, steps: number): Tile {
   const door = building.doors[0] ?? { x: -1, y: -1 };
@@ -596,6 +600,182 @@ describe('placeBuildings', () => {
       ),
     );
     expect(onSquare.length).toBeGreaterThan(0);
+  });
+
+  it('makes the same map at fill 1 as without it', () => {
+    // given
+    const options = { fill: 1 };
+
+    // when
+    const { grid } = town(options);
+
+    // then
+    expect(grid.toString()).toBe(town().grid.toString());
+  });
+
+  it('leaves every plot as it was at fill 0', () => {
+    // given
+    const options = { fill: 0 };
+
+    // when
+    const { grid, buildings } = town(options);
+
+    // then
+    const streets = pipeline(grassMap(), [layStreets()], {
+      random: mulberry32(1),
+    });
+    expect(buildings).toEqual([]);
+    expect(grid.toString()).toBe(streets.grid.toString());
+  });
+
+  it('builds fewer buildings at a lower fill', () => {
+    // given
+    const count = (fill: number) =>
+      SEEDS.reduce(
+        (sum, seed) => sum + town({ fill }, seed).buildings.length,
+        0,
+      );
+
+    // when
+    const full = count(1);
+    const half = count(0.5);
+
+    // then
+    expect(half).toBeLessThan(full * 0.75);
+    expect(half).toBeGreaterThan(full * 0.25);
+  });
+
+  it('breaks rows of joined buildings at empty plots', () => {
+    // given
+    const joinedShare = (fill: number) => {
+      let joined = 0;
+      let all = 0;
+      for (const seed of SEEDS) {
+        const { buildings } = town({ fill, joined: 1 }, seed);
+        all += buildings.length;
+        joined += buildings.filter((a) =>
+          buildings.some((b) => a !== b && overlap(a.footprint, b.footprint)),
+        ).length;
+      }
+      return joined / all;
+    };
+
+    // when
+    const full = joinedShare(1);
+    const half = joinedShare(0.5);
+
+    // then
+    expect(half).toBeLessThan(full);
+  });
+
+  it('throws a RangeError for a fill above 1', () => {
+    // given
+    const options = { fill: 1.1 };
+
+    // when
+    const make = () => placeBuildings(options);
+
+    // then
+    expect(make).toThrow(RangeError);
+  });
+
+  it('keeps a tile clear of the edge of the map by default', () => {
+    for (const seed of SEEDS) {
+      // given
+      const options = {};
+
+      // when
+      const { buildings } = town(options, seed);
+
+      // then
+      for (const { footprint } of buildings) {
+        expect(edgeGap(footprint), `seed ${String(seed)}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('keeps margin tiles clear of the edge of the map', () => {
+    for (const seed of SEEDS) {
+      // given
+      const options = { margin: 3 };
+
+      // when
+      const { buildings } = town(options, seed);
+
+      // then
+      for (const { footprint } of buildings) {
+        expect(edgeGap(footprint), `seed ${String(seed)}`).toBeGreaterThan(2);
+      }
+    }
+  });
+
+  it('lets buildings stand on the edge of the map at margin 0', () => {
+    // given
+    const options = { margin: 0 };
+
+    // when
+    const onEdge = SEEDS.flatMap(
+      (seed) => town(options, seed).buildings,
+    ).filter(({ footprint }) => edgeGap(footprint) === 0);
+
+    // then
+    expect(onEdge.length).toBeGreaterThan(0);
+  });
+
+  it('keeps no margin by the edges of an area away from the edge of the map, building right up to them', () => {
+    // given
+    const area = {
+      width: { min: 40, max: 40 },
+      height: { min: 20, max: 20 },
+      gravity: { toward: 'center' as const, strength: 1 },
+    };
+
+    const box = { x: 20, y: 10, width: 40, height: 20 };
+
+    // when
+    const { buildings } = town({ area, margin: 1 });
+
+    // then
+    const gaps = buildings.map(({ footprint }) =>
+      Math.min(
+        footprint.x - box.x,
+        footprint.y - box.y,
+        box.x + box.width - footprint.x - footprint.width,
+        box.y + box.height - footprint.y - footprint.height,
+      ),
+    );
+    expect(Math.min(...gaps)).toBe(0);
+  });
+
+  it('opens no door onto the edge of the map', () => {
+    for (const seed of SEEDS) {
+      for (const options of [{ backDoors: 1, joined: 0 }, { joined: 1 }]) {
+        // when
+        const { grid } = town(options, seed);
+
+        // then
+        for (const [x, y] of tilesOf({ x: 0, y: 0, width: 80, height: 40 })) {
+          if (grid.get(x, y) === Tile.Door) {
+            const gap = Math.min(x, y, 79 - x, 39 - y);
+            expect(
+              gap,
+              `seed ${String(seed)} at ${String(x)},${String(y)}`,
+            ).not.toBe(1);
+          }
+        }
+      }
+    }
+  });
+
+  it('throws a RangeError for a fractional margin', () => {
+    // given
+    const options = { margin: 1.5 };
+
+    // when
+    const make = () => placeBuildings(options);
+
+    // then
+    expect(make).toThrow(RangeError);
   });
 
   it('builds nothing without roads', () => {

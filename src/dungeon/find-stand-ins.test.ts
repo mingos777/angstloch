@@ -249,4 +249,19 @@ describe('findStandIns', () => {
     // then
     expect(holes.every((hole) => hole === 0)).toBe(true);
   });
+
+  it('takes a piece of more tiles than a call can take arguments', () => {
+    // given
+    const state = mapOf([
+      '#'.repeat(402),
+      ...Array.from({ length: 400 }, () => `#${'.'.repeat(400)}#`),
+      '#'.repeat(402),
+    ]);
+
+    // when
+    const { floors } = findStandIns(state, []);
+
+    // then
+    expect(floors).toEqual([{ x: 1, y: 1, width: 400, height: 400 }]);
+  });
 });

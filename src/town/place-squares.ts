@@ -83,8 +83,8 @@ export function placeSquares(
             if (state.reserved[ty * state.grid.width + tx] === Reserve.None) {
               stampTile(state, tx, ty, Tile.Road);
               reserveTile(state, tx, ty, Reserve.Solid);
+              tiles.push({ x: tx, y: ty });
             }
-            tiles.push({ x: tx, y: ty });
           }
         }
         addFeatureRoom(added, 'square', undefined, tiles, {

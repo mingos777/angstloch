@@ -3,6 +3,9 @@ import { Tile } from '../core/tile';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
 import { Reserve } from '../pipeline/reserve';
+import { reserveTile } from '../pipeline/reserve-tile';
+import { stampTile } from '../pipeline/stamp-tile';
+import { step } from '../pipeline/step';
 import { isFeatureRoom } from '../rooms/is-feature-room';
 import { TemplateCell } from '../rooms/templates/template-cell';
 import { mulberry32 } from '../test-helpers/mulberry32';
@@ -162,5 +165,27 @@ describe('placeSquares', () => {
 
     // then
     expect(make).toThrow(RangeError);
+  });
+
+  it('leaves the tiles that were reserved before out of the shape', () => {
+    // given
+    const wall = step('wall', {}, (state) => {
+      for (let x = 0; x < state.grid.width; ++x) {
+        stampTile(state, x, 20, Tile.Wall);
+        reserveTile(state, x, 20, Reserve.Solid);
+      }
+      return {};
+    });
+    const square = placeSquares({ height: { min: 40, max: 40 } });
+
+    // when
+    const { roomShapes } = pipeline(grassMap(), [wall, square], {
+      random: mulberry32(1),
+    });
+
+    // then
+    const cells = roomShapes[0]?.cells;
+    expect(cells?.[19]?.every((c) => c === TemplateCell.Floor)).toBe(true);
+    expect(cells?.[20]?.every((c) => c === TemplateCell.Unused)).toBe(true);
   });
 });

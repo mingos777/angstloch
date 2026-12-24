@@ -718,4 +718,18 @@ describe('placeAreas', () => {
       expect(accepted).toEqual(plain);
     });
   });
+
+  it('keeps a lattice box as long as an even side of the map on the map', () => {
+    // given
+    const state = emptyMap({ width: 40, height: 30, tile: Tile.Wall })();
+    const area = { height: { min: 9, max: 9 } };
+
+    // when
+    const [box] = placeAreas(state, mulberry32(1), area, ONE, {
+      lattice: true,
+    });
+
+    // then
+    expect(box).toMatchObject({ x: 0, width: 39, height: 9 });
+  });
 });
