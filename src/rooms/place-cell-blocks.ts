@@ -51,7 +51,7 @@ export function placeCellBlocks(
   const {
     blocks = { min: 1, max: 1 },
     area = {},
-    count = { min: 1, max: 1 },
+    count,
     placement = 'free',
   } = options;
   const settings: CellBlockSettings = {
@@ -91,6 +91,7 @@ export function placeCellBlocks(
       const roomExits = [...(state.roomExits ?? [])];
       const roomGroups = [...(state.roomGroups ?? [])];
       for (const box of placeAreas(state, random, area, count, {
+        step: 'placeCellBlocks',
         lattice: placement === 'lattice',
       })) {
         const laid = buildInArea(state, box, (scratch) =>

@@ -156,19 +156,20 @@ const result = generateGraveyard({
 
 ## `GraveyardResult`
 
-| Field        | Description                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `grid`       | The graveyard.                                                                                                                               |
-| `wall`       | The [`TownWall`](../steps/lay-town-wall.md#result), with its gates. Absent with `wall: false`.                                               |
-| `streets`    | Every path, the main paths and the lanes, under the name the steps give them (see [`Street`](../steps/lay-streets.md#result)).               |
-| `blocks`     | The blocks between the paths, as rectangles.                                                                                                 |
-| `streetEnds` | Where the paths leave the map: off the open sides, and through the gates with `paths.throughGates`.                                          |
-| `avenues`    | One `Avenue` for each path that got trees (see [`layAvenues`](../steps/lay-avenues.md)).                                                     |
-| `hedges`     | One [`Hedge`](../steps/lay-hedges.md#result) for each block that got hedges, with its sections and openings.                                 |
-| `exits`      | The middle tile of the outer face of every opened gate. Empty without a wall, or with `gates: false`.                                        |
-| `rooms`      | The tombs, of kind `'tomb'`, and the templates, of kind `'room'`. Each is a [`Room`](../rooms.md#room) whose `exits` index into `roomExits`. |
-| `roomShapes` | The shapes of the rooms, in the same order.                                                                                                  |
-| `roomExits`  | The doors of the tombs and the templates, each an [`Exit`](../rooms.md#exit).                                                                |
-| `graves`     | The position of every grave, those inside the tombs first.                                                                                   |
-| `attempts`   | How many times the graveyard was built, 1 or more: a map is built again when a step throws, up to 3 in all.                                  |
-| `failures`   | One entry per failed attempt, with the step that threw and what it threw, also when a later attempt succeeded.                               |
+| Field        | Description                                                                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `grid`       | The graveyard.                                                                                                                                                                            |
+| `wall`       | The [`TownWall`](../steps/lay-town-wall.md#result), with its gates. Absent with `wall: false`.                                                                                            |
+| `streets`    | Every path, the main paths and the lanes, under the name the steps give them (see [`Street`](../steps/lay-streets.md#result)).                                                            |
+| `blocks`     | The blocks between the paths, as rectangles.                                                                                                                                              |
+| `streetEnds` | Where the paths leave the map: off the open sides, and through the gates with `paths.throughGates`.                                                                                       |
+| `plots`      | The ground the steps marked, each a [`Plot`](../composing.md#plots): every block (`'block'`), the ground inside the hedges (`'garden'`). They are listed whatever was laid on them later. |
+| `avenues`    | One `Avenue` for each path that got trees (see [`layAvenues`](../steps/lay-avenues.md)).                                                                                                  |
+| `hedges`     | One [`Hedge`](../steps/lay-hedges.md#result) for each block that got hedges, with its sections and openings.                                                                              |
+| `exits`      | The middle tile of the outer face of every opened gate. Empty without a wall, or with `gates: false`.                                                                                     |
+| `rooms`      | The tombs, of kind `'tomb'`, and the templates, of kind `'room'`. Each is a [`Room`](../rooms.md#room) whose `exits` index into `roomExits`.                                              |
+| `roomShapes` | The shapes of the rooms, in the same order.                                                                                                                                               |
+| `roomExits`  | The doors of the tombs and the templates, each an [`Exit`](../rooms.md#exit).                                                                                                             |
+| `graves`     | The position of every grave, those inside the tombs first.                                                                                                                                |
+| `attempts`   | How many times the graveyard was built, 1 or more: a map is built again when a step throws, up to 3 in all.                                                                               |
+| `failures`   | One entry per failed attempt, with the step that threw and what it threw, also when a later attempt succeeded.                                                                            |

@@ -93,7 +93,7 @@ export function placeGraves(
     templates = [],
     doorChance = 0.5,
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   assertWholeNumber('gap', gap, 1);
   assertWholeNumber('passage', passage, 1);
@@ -126,7 +126,10 @@ export function placeGraves(
         y: Math.floor(at / width),
       });
       // the graves lie along paths, so an area may cover anything
-      const boxes = placeAreas(state, random, area, count, { overlap: true });
+      const boxes = placeAreas(state, random, area, count, {
+        overlap: true,
+        step: 'placeGraves',
+      });
 
       const isClear = createClearCheck(state, hedges);
       const placed: PlacedRooms = {

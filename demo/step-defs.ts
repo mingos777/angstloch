@@ -147,7 +147,7 @@ function caveOptions(v: Values) {
     minRegionSize: v.number('minRegionSize'),
     largestOnly: v.flag('largestOnly'),
     area: v.area(),
-    count: v.range('count'),
+    count: v.optionalRange('count'),
     placement: v.text('placement') as CavePlacement,
     ...(v.text('placement') === 'overlap'
       ? { overlapShare: v.range('overlapShare') }
@@ -198,7 +198,7 @@ function roomPlacementOptions(v: Values) {
     symmetry: v.text('symmetry') as LayoutSymmetry,
     symmetryChance: v.number('symmetryChance'),
     area: v.area(),
-    count: v.range('count'),
+    count: v.optionalRange('count'),
   };
 }
 
@@ -215,6 +215,7 @@ export const STEP_DEFS: StepDef[] = [
       number('lacunarity', 'Lacunarity', 1, { min: '0.1', step: '0.1' }),
       ...pair('density', 'Density', 0, 0.25, FRACTION),
       select('tile', 'Planted tile', '4', TILES),
+      ...areaFields(),
     ],
     make: (v) =>
       withOptions(plantTrees, {
@@ -226,6 +227,8 @@ export const STEP_DEFS: StepDef[] = [
         lacunarity: v.number('lacunarity'),
         density: v.range('density'),
         tile: v.tile('tile'),
+        area: v.area(),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -498,7 +501,7 @@ export const STEP_DEFS: StepDef[] = [
         gateWidth: v.range('gateWidth'),
         tile: v.tile('tile'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -515,7 +518,7 @@ export const STEP_DEFS: StepDef[] = [
         width: v.range('width'),
         height: v.range('height'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -554,7 +557,7 @@ export const STEP_DEFS: StepDef[] = [
         throughGates: v.flag('throughGates'),
         wallStreet: v.flag('wallStreet'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -585,7 +588,7 @@ export const STEP_DEFS: StepDef[] = [
         'templates',
         'Templates (JSON, as the template editor exports them, for town buildings)',
       ),
-      ...areaFields(),
+      ...areaFields({ plots: false }),
     ],
     make: (v) =>
       withOptions(placeBuildings, {
@@ -602,7 +605,7 @@ export const STEP_DEFS: StepDef[] = [
         doorChance: v.number('doorChance'),
         templates: v.json('templates') as RoomTemplate[] | undefined,
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -679,7 +682,7 @@ export const STEP_DEFS: StepDef[] = [
         'Templates (JSON, as the template editor exports them, for town buildings)',
       ),
       number('doorChance', 'Door chance (template exits)', 0.5, FRACTION),
-      ...areaFields(false),
+      ...areaFields({ copies: false }),
     ],
     make: (v) =>
       withOptions(placeTombs, {
@@ -742,7 +745,7 @@ export const STEP_DEFS: StepDef[] = [
         templates: v.json('templates') as RoomTemplate[] | undefined,
         doorChance: v.number('doorChance'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -876,7 +879,7 @@ export const STEP_DEFS: StepDef[] = [
         aditSpread: v.number('aditSpread'),
         crosscuts: v.number('crosscuts'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -933,7 +936,7 @@ export const STEP_DEFS: StepDef[] = [
         pillarRagged: v.number('pillarRagged'),
         pillarJitter: v.number('pillarJitter'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -965,7 +968,7 @@ export const STEP_DEFS: StepDef[] = [
         veinWidth: v.range('veinWidth'),
         veinWindiness: v.number('veinWindiness'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -1076,7 +1079,7 @@ export const STEP_DEFS: StepDef[] = [
       number('doorChance', 'Door chance', 1, FRACTION),
       number('keepClearX', 'Keep clear x (blank: none)', '', { min: '0' }),
       number('keepClearY', 'Keep clear y (blank: none)', '', { min: '0' }),
-      ...areaFields(false),
+      ...areaFields({ copies: false }),
     ],
     make: (v) => {
       const x = v.optional('keepClearX');
@@ -1126,7 +1129,7 @@ export const STEP_DEFS: StepDef[] = [
         patternChance: v.number('patternChance'),
         start: x === undefined || y === undefined ? undefined : { x, y },
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       });
     },
   },
@@ -1201,7 +1204,7 @@ export const STEP_DEFS: StepDef[] = [
           },
         }),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -1248,7 +1251,7 @@ export const STEP_DEFS: StepDef[] = [
         outfalls: v.range('outfalls'),
         pierceBorder: v.flag('pierceBorder'),
         area: v.area(),
-        count: v.range('count'),
+        count: v.optionalRange('count'),
       }),
   },
   {
@@ -1287,7 +1290,7 @@ export const STEP_DEFS: StepDef[] = [
         1,
         FRACTION,
       ),
-      ...areaFields(false),
+      ...areaFields({ copies: false }),
     ],
     make: (v) =>
       withOptions(digCatacombs, {

@@ -18,7 +18,7 @@ export interface DugHall {
 }
 
 /**
- * Digs a mine layout once in every area that `placeAreas` picks, and returns
+ * Digs a mine layout once in every area that `placeAreas` picks for the `step`, and returns
  * the passages of the state, if any, followed by the new ones, and the box of
  * every area with the halls dug there, each its box and its floor tiles. `lay` gets the
  * scratch state of the box (see `buildInArea`), the noise that all copies
@@ -30,7 +30,8 @@ export function digInAreas(
   state: MapState & { passages?: MinePassage[] },
   random: Random,
   area: AreaSpec,
-  count: Range,
+  count: Range | undefined,
+  step: string,
   lay: (
     scratch: MapState,
     noise: NoiseFunction,
@@ -40,7 +41,7 @@ export function digInAreas(
   const passages = [...(state.passages ?? [])];
   const areas: { box: Area; halls: DugHall[] }[] = [];
   const noise = createSimplexNoise(random);
-  for (const box of placeAreas(state, random, area, count)) {
+  for (const box of placeAreas(state, random, area, count, { step })) {
     const laid = buildInArea(state, box, (scratch) =>
       lay(scratch, noise, 0.5 + passages.length * LANE_SPACING),
     );

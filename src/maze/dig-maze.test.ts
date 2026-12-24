@@ -611,4 +611,16 @@ describe('digMaze', () => {
     // then
     expect(act).toThrow(new RegExp(name));
   });
+
+  it('throws a RangeError for a start with area.plots', () => {
+    // given
+    const maze = digMaze({ start: { x: 1, y: 1 }, area: { plots: ['block'] } });
+
+    // when
+    const call = () =>
+      pipeline(emptyMap({ width: 21, height: 21, tile: Tile.Wall }), [maze]);
+
+    // then
+    expect(call).toThrow(RangeError);
+  });
 });

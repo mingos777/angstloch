@@ -113,7 +113,9 @@ export function digCatacombs(
       const roomGroups = [...(state.roomGroups ?? [])];
       // a corridor must be able to reach every block from its approach
       const approaches = findBlockApproaches(state, roomGroups);
-      for (const box of placeAreas(state, random, area, { min: 1, max: 1 })) {
+      for (const box of placeAreas(state, random, area, undefined, {
+        step: 'digCatacombs',
+      })) {
         // in the coordinates of the map, and back
         const shift = <T extends Point>(local: T, by = 1): T => ({
           ...local,

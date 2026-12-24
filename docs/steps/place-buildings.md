@@ -37,7 +37,7 @@ const houses = village.roomGroups.filter(({ kind }) => kind === 'building');
 | --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `frontage`      | `{ min: 5, max: 8 }` | The width of a building along the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                      |
 | `depth`         | `{ min: 4, max: 7 }` | The depth of a building away from the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                  |
-| `fill`          | `1`                  | The chance, from 0 to 1, that a plot gets a building. A building that fits is left out by the chance `1 - fill`, and its plot stays as it was (see [Empty plots](#empty-plots)). Templates are always placed.                             |
+| `fill`          | `1`                  | The chance, from 0 to 1, that a lot gets a building. A building that fits is left out by the chance `1 - fill`, and its lot stays as it was (see [Empty lots](#empty-lots)). Templates are always placed.                                 |
 | `margin`        | `1`                  | The tiles of ground kept between the outer walls of a building, templates included, and the edge of the map, a whole number of at least 0. The edge of the `area` does not count (see [By the edge of the map](#by-the-edge-of-the-map)). |
 | `joined`        | `0.7`                | The chance, from 0 to 1, that the next building along a road shares its side wall with the one before. 0 leaves every building free-standing, a tile apart; 1 makes unbroken rows where there is room.                                    |
 | `setbackChance` | `0.15`               | The chance, from 0 to 1, that a building stands a tile back from the road, with a tile of ground in front of its door.                                                                                                                    |
@@ -47,21 +47,28 @@ const houses = village.roomGroups.filter(({ kind }) => kind === 'building');
 | `roomSize`      | `{ min: 2, max: 4 }` | The size of a room, as the sides of its floor in whole tiles, 1 or more: a room is split by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min` (see [Interiors](#interiors)).                  |
 | `doorChance`    | `0.5`                | The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors.                        |
 | `templates`     | none                 | [Room templates](../room-templates.md) for special buildings, such as a town hall, a church or a guildhall, placed before every other building (see [Templates](#templates)).                                                             |
-| `area`          | the whole map        | The part of the map to build in (see [areas](../composing.md#areas)). A smaller area goes on a random spot that may cover anything, since it holds the roads it builds along.                                                             |
+| `area`          | the whole map        | The part of the map to build in (see [areas](../composing.md#areas)). A smaller area goes on a random spot that may cover anything, since it holds the roads it builds along. It cannot be `plots`, which hold no road.                   |
 | `count`         | `{ min: 1, max: 1 }` | How many areas to build in, a `Range` of whole numbers, 0 or more.                                                                                                                                                                        |
 
 - **Frontage.** The frontage is every free tile with a `Road` tile right beyond it, up, down, left or right, in straight runs: a row of tiles below a road, say. The runs are walked from their start, the longest first, and get buildings one after the other.
 - **Rows.** A building starts where the last one ended: on its side wall, sharing it, by the chance `joined`, or a tile past it otherwise. Its width and depth are drawn on their own, and a building may stand a tile back, so a row of joined houses is not one long rectangle. A building that does not fit as wide as drawn is tried narrower, down to `frontage.min`; where none fits, the walk moves on a tile.
-- **Empty plots.** By the chance `1 - fill`, a building that fits is left out. See [Empty plots](#empty-plots).
+- **Empty lots.** By the chance `1 - fill`, a building that fits is left out. See [Empty lots](#empty-lots).
 - **Along slanted roads.** Where no building fits at the start of the run, one is tried with its door right there, on the road or a tile back from it, and the rest of it wherever it fits. That is how buildings stand along a road that runs at a slant, as the roads of `layRoads` do: they are mostly set back, with a tile of ground between the door and the road.
 - **Room.** A building covers free tiles only (untouched ground or ground cover, so it clears trees), and keeps a tile clear of every other building but the one it is joined to, so the player can walk round a free-standing building. When a road runs behind it as well, as in a block of a town, it reaches at most half way to that road, less a tile, so the buildings that face the other road have room too, with a tile of ground between the two. It keeps `margin` tiles clear of the edge of the map (see [By the edge of the map](#by-the-edge-of-the-map)).
 - **Doors.** The front door is always a `Door`, in the front wall but never at its corners, with the road right beyond it, or a tile of ground and then the road.
 - **Reserved.** Every tile of a building, walls, floors and doors, is reserved `Solid`, so no later step digs through it.
-- **Adds** `rooms`, `roomShapes`, `roomExits` and `roomGroups`, appended to those of the steps before it with ids that follow on. Every room of a building is a room of kind `'buildingRoom'`, its box its floor, its shape that floor in the ring of walls round it, outer and inner, with its doors and openings. An outer door is an exit of the room inside it; the opening of an inner wall is one exit of both rooms beside it, its `rooms` holding both ids, a door or not as it was drawn. Each building adds a [`'building'` group](../rooms.md#roomgroup), with its footprint, its rooms, its outer doors and the side its front is on.
+- **Adds** `rooms`, `roomShapes`, `roomExits`, `roomGroups` and `plots` (the [empty lots](#empty-lots)), appended to those of the steps before it, with ids that follow on. Every room of a building is a room of kind `'buildingRoom'`, its box its floor, its shape that floor in the ring of walls round it, outer and inner, with its doors and openings. An outer door is an exit of the room inside it; the opening of an inner wall is one exit of both rooms beside it, its `rooms` holding both ids, a door or not as it was drawn. Each building adds a [`'building'` group](../rooms.md#roomgroup), with its footprint, its rooms, its outer doors and the side its front is on.
 
-## Empty plots
+## Empty lots
 
-With `fill` below 1, the walk still finds each building as above, its width, depth and setback drawn, and then leaves it out by the chance `1 - fill`. Its footprint is an empty plot: nothing is stamped or reserved there, the ground stays as it was (grass, or the trees of a village), and it is not reported in the extras. The next building stands a tile past the plot, free-standing, so an empty plot breaks a row of joined houses on both sides. An empty plot is the size of a building, never a sliver, and `fill: 0.6` builds about 60% of the buildings that `fill: 1` would. At 1, the default, no chance is drawn, and every plot gets its building. Templates are placed before the walk and are never left out.
+With `fill` below 1, the walk still finds each building as above, its width, depth and setback drawn, and then leaves it out by the chance `1 - fill`. Its ground is an empty lot: nothing is stamped or reserved there, and it stays as it was (grass, or the trees of a village). The next building stands a tile past where the building would have ended, free-standing, so an empty lot breaks a row of joined houses on both sides. `fill: 0.6` builds about 60% of the buildings that `fill: 1` would. At 1, the default, no chance is drawn, and every lot gets its building. Templates are placed before the walk and are never left out.
+
+Every empty lot is a [plot](../composing.md#plots) of kind `'lot'`, for a later step to build in, such as a hedge round each with `layTownWall({ area: { plots: ['lot'] }, inset: 0, tile: Tile.Tree })` (see the last of the [example maps](#example-maps)). It is measured once every building stands:
+
+- **Its front** is where the building left out would have had its own, as wide, less a wall it would have shared with its neighbor.
+- **Its depth** is more than a building's: it grows back from the road over the free ground behind, a row at a time, while the whole row is free. Two lots back to back meet half way. In a town it ends at the houses or the street behind it, but along a road through open country it may reach the edge of the map.
+- **Never a sliver.** Where a building on a crossing street took some of the ground, the lot ends short of it, and is not marked at all when fewer than `depth.min` rows are left (or as many as the building left out had, when that is less). Lots never overlap.
+- **In a hedged garden** a lot stays inside the hedge, and clear of the other openings. It lies on a `'garden'` plot of [`layHedges`](lay-hedges.md), and a step that claims one closes the other.
 
 ## By the edge of the map
 
@@ -173,7 +180,7 @@ const result = pipeline(
 
 <!-- /map -->
 
-a town with empty plots, at `fill: 0.6`:
+a town with empty lots, at `fill: 0.6`:
 
 <!-- map: place-buildings-fill -->
 
@@ -426,6 +433,68 @@ const result = pipeline(
 "#...#..+..#""""""=""""""""""""""""""==="""""""""""""""""""=""""""""""""""""""""
 "###########""""""=""""""""""""""""""==="""""""""""""""""""=""""""""""""""""""""
 """"""""""""""""""=""""""""""""""""""==="""""""""""""""""""=""""""""""""""""""""
+```
+
+<!-- /map -->
+
+and such a town with a hedge round every empty lot, a gate in each side:
+
+<!-- map: place-buildings-lots -->
+
+```ts
+import {
+  emptyMap,
+  pipeline,
+  Tile,
+  layStreets,
+  placeBuildings,
+  layTownWall,
+  openExits,
+} from 'angstloch';
+
+const result = pipeline(
+  emptyMap({ width: 80, height: 25, tile: Tile.Grass }),
+  [
+    layStreets(),
+    placeBuildings({ fill: 0.6 }),
+    layTownWall({
+      area: { plots: ['lot'] },
+      inset: 0,
+      gateWidth: { min: 1, max: 1 },
+      tile: Tile.Tree,
+    }),
+    openExits({ at: 'gates', count: { min: 99, max: 99 } }),
+  ],
+  { random: mulberry32(1) },
+);
+```
+
+```text
+""""""""""""""""""""="""""""TT=TT""""""""===""""""""""""""""="""""TTT=TTT"""""""
+""""""""""""""""""""=######"T"""TTTT=TTTT===""""""""""######=TT=TTT"""""T"""""""
+""""""""""""""""""""=#....#"T"""TT""""""T===""""""""""#....#=T"""TT"""""T"""""""
+""""""""""""""""""""=#....+"T"""T=""""""====""""""""""#....#=="""=T"""""T"""""""
+""""""""""""""""""""=+....#"T"""TT""""""T===""""""""""##+###=T"""TT"""""="""""""
+""""""""""""""""""""=######"T"""=TTT=TTTT===""""""""""#....+=T"""T="""""T"""""""
+"######""""""""#####="""""""="""T""""""""===##+####"""#....#=TT=TTT"""""T"""""""
+"#....########"#...#="""""""T"""T"#####""===#.....#"""#....#="""""T"""""T"""""""
+"#....#..#...#"#...#=#######T"""T"#...#""===#..#..#"""######=#####T"""""T"#####"
+"#....#..#...#"#...#=#.....#T"""T"#...#""===#..#..#"""""""""=#...#T"""""T"#...#"
+"#....#......#"#...#=#.....#T"""T"###+#""===####+##"""""""""=#...#T"""""T"#...#"
+"###+##+######"##+##=###+###TT=TT""""""""===""""""""""""""""=#+###TTT=TTT"##+##"
+================================================================================
+================================================================================
+================================================================================
+"####+##+#####"=#######TT=TT"###+#"""===###+#"##+###TTT=TTT==TT=TT"###+##"#+###"
+"#..#..#..#..#"=#..+..#T"""T"#...#"""===#...#"#....#T"""""T==T"""T"#....#"#...#"
+"#..+..#..+..#"=#..#..#T"""T"#...#"""===#...#"#....#T"""""T==T"""T"#....#"#...#"
+"#..#..#..#..#"=+..#..+T"""T"#.###"""===#####"#....#="""""T==T"""T"#....#"#...#"
+"#######..#..#"=#######T"""T"#...#"""===""""""#....#T"""""T==T"""="######"#...#"
+"""""""#+#####"=TTT=TTT="""="#...#"""===""""""######T"""""===="""T""""""""#####"
+"""""""""""""""=T"""""TT"""T"#####"""===""""""""""""T"""""T==T"""T""""""""""""""
+"""""""""""""""=T"""""TT"""T"""""""""===""""""""""""T"""""T==T"""T""""""""""""""
+"""""""""""""""=TTT=TTTT"""T"""""""""===""""""""""""T"""""T==T"""T""""""""""""""
+"""""""""""""""="""""""TT=TT"""""""""===""""""""""""TTT=TTT==TT=TT""""""""""""""
 ```
 
 <!-- /map -->

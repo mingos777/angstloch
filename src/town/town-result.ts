@@ -2,6 +2,7 @@ import type { Area } from '../core/area';
 import type { Grid } from '../core/grid';
 import type { Point } from '../core/point';
 import type { PipelineFailure } from '../pipeline/pipeline-failure';
+import type { Plot } from '../pipeline/plot';
 import type { Avenue } from '../planting/avenue';
 import type { Hedge } from '../planting/hedge';
 import type { Exit } from '../rooms/exit';
@@ -23,6 +24,8 @@ export interface TownResult {
   blocks: Area[];
   /** Where the streets leave the map: through the gates, and off the open sides. */
   streetEnds: StreetEnd[];
+  /** The ground the steps marked for later use, by `kind`: every block (`'block'`), the ground inside the hedges (`'garden'`) and the lots left empty with `buildings.fill` below 1 (`'lot'`). A block is listed whatever was built on it. */
+  plots: Plot[];
   /** The rows of trees, one entry for each street that got any. Empty without `avenues`. */
   avenues: Avenue[];
   /** The hedges of the blocks, one entry for each block that got any. Empty without `hedges`. */

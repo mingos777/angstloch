@@ -560,4 +560,18 @@ describe('digNoiseCave', () => {
     // then
     expect(make).toThrow(RangeError);
   });
+
+  it.each(['beside', 'overlap'] as const)(
+    "throws a RangeError for area.plots with placement '%s'",
+    (placement) => {
+      // given
+      const options = { area: { plots: ['block'] }, placement };
+
+      // when
+      const call = () => digNoiseCave(options);
+
+      // then
+      expect(call).toThrow(RangeError);
+    },
+  );
 });

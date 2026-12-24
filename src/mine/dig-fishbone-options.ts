@@ -25,6 +25,6 @@ export interface DigFishboneOptions {
   crosscuts?: number;
   /** The size of the part of the map to dig in. Defaults to the whole map. A smaller area goes on a random free spot, and the mine is closed in by a ring of wall inside it. */
   area?: AreaSpec;
-  /** How many mines to dig, each in an area of its own, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`. */
+  /** How many mines to dig, each in an area of its own, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`, or to every open plot with `area.plots`. */
   count?: Range;
 }

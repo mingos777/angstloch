@@ -67,8 +67,10 @@ import type { Point } from '../core/point';
  * Every tile of a building is reserved `Solid`. Every room is a room of kind
  * `'buildingRoom'` in `rooms`, with its shape in `roomShapes` and its doors
  * in `roomExits`, the front door first, and every building adds a `'building'` group to
- * `roomGroups`, which its room points to with `Room.group`. It appends all
- * four to those of the steps before it, with ids that follow on. Throws a
+ * `roomGroups`, which its room points to with `Room.group`. The ground of a
+ * building left out by `fill`, grown back from the road over the free ground
+ * behind it, is a plot of kind `'lot'` in `plots`. It appends all
+ * five to those of the steps before it, with ids that follow on. Throws a
  * `RangeError` at once for a bad option.
  */
 export function placeBuildings(
@@ -78,7 +80,7 @@ export function placeBuildings(
   PlacedBuildings
 > {
   assertPlaceBuildingsOptions(options);
-  const { area = {}, count = { min: 1, max: 1 } } = options;
+  const { area = {}, count } = options;
   const settings: BuildingSettings = {
     frontage: options.frontage ?? { min: 5, max: 8 },
     depth: options.depth ?? { min: 4, max: 7 },
@@ -103,7 +105,7 @@ export function placeBuildings(
   >(
     'placeBuildings',
     {
-      adds: ['rooms', 'roomShapes', 'roomExits', 'roomGroups'],
+      adds: ['rooms', 'roomShapes', 'roomExits', 'roomGroups', 'plots'],
       validate: (state) => {
         assertAreaSpec(area, count, state.grid.width, state.grid.height);
       },
@@ -113,6 +115,7 @@ export function placeBuildings(
       const roomShapes = [...(state.roomShapes ?? [])];
       const roomExits = [...(state.roomExits ?? [])];
       const roomGroups = [...(state.roomGroups ?? [])];
+      const plots = [...(state.plots ?? [])];
       const hedges = state.hedges ?? [];
       // no roll at all when every hedged block takes buildings
       const built = new Set(
@@ -148,7 +151,7 @@ export function placeBuildings(
           state.grid.height,
         );
         const laid = buildInArea(state, box, (scratch) => {
-          const buildings = layBuildings(
+          const { buildings, lots } = layBuildings(
             scratch,
             random,
             settings,
@@ -166,15 +169,24 @@ export function placeBuildings(
             markHedges(townWall, hedges, box),
             edgeDistance,
           );
-          return buildings;
+          return { buildings, lots };
         });
-        for (const building of laid) {
+        plots.push(
+          ...laid.lots.map((lot) => ({
+            kind: 'lot',
+            area: { ...lot, x: lot.x + box.x, y: lot.y + box.y },
+          })),
+        );
+        for (const building of laid.buildings) {
           const shifted = shiftBuilding(building, box.x, box.y);
           coverSquares(rooms, roomShapes, shifted);
-          addBuilding({ rooms, roomShapes, roomExits, roomGroups }, shifted);
+          addBuilding(
+            { rooms, roomShapes, roomExits, roomGroups, plots },
+            shifted,
+          );
         }
       }
-      return { rooms, roomShapes, roomExits, roomGroups };
+      return { rooms, roomShapes, roomExits, roomGroups, plots };
     },
   );
 }

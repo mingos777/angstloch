@@ -55,7 +55,7 @@ export function digNoiseCave(
     placement = 'free',
     overlapShare = { min: 0, max: 1 },
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   // widened, since the shapes may be added to
   const named: string = shape;
@@ -100,7 +100,15 @@ export function digNoiseCave(
         ...carveCaveInAreas(
           state,
           random,
-          { area, count, minRegionSize, largestOnly, placement, overlapShare },
+          {
+            step: 'digNoiseCave',
+            area,
+            count,
+            minRegionSize,
+            largestOnly,
+            placement,
+            overlapShare,
+          },
           (box) => {
             let grid = createNoiseCaveGrid(random, {
               width: box.width,

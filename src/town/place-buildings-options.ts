@@ -28,7 +28,7 @@ export interface PlaceBuildingsOptions {
   doorChance?: number;
   /** Room templates for special buildings, such as a town hall, a church or a guildhall, placed before every other building, in the order of the list, each copy on the frontage of a street with an entrance (an `Exit` or `Door` that leads outside) facing it. They take their own fields `placement` and `setback`, and the dungeons' and the forest's (`positions`, `areas`, `positionAccuracy`, `clearing`, `chance`, `margin`) are rejected. Defaults to none. */
   templates?: RoomTemplate[];
-  /** The size of the part of the map to build in. Defaults to the whole map. A smaller area goes on a random spot, which may cover anything, such as the roads it builds along. */
+  /** The size of the part of the map to build in. Defaults to the whole map. A smaller area goes on a random spot, which may cover anything, such as the roads it builds along. `plots` cannot be used, since a plot holds no road. */
   area?: AreaSpec;
   /** How many areas to build in, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`. */
   count?: Range;

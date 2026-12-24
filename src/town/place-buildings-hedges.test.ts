@@ -339,4 +339,41 @@ describe('placeBuildings with hedges', () => {
     // then
     expect(make).toThrow(RangeError);
   });
+
+  it('keeps the lots of a hedged block inside its hedge', () => {
+    for (const seed of SEEDS) {
+      // given
+      const buildings = { fill: 0 };
+
+      // when
+      const { hedges, plots } = town(seed, { buildings });
+
+      // then
+      const sections = hedges
+        .filter(({ around }) => around)
+        .flatMap(({ sections: ground }) => ground);
+      const inHedges = (area: Area) =>
+        sections.some(
+          (section) =>
+            area.x >= section.x &&
+            area.y >= section.y &&
+            area.x + area.width <= section.x + section.width &&
+            area.y + area.height <= section.y + section.height,
+        );
+      const blocks = hedges.filter(({ around }) => around);
+      const lots = plots.filter(
+        ({ kind, area }) =>
+          kind === 'lot' &&
+          blocks.some(
+            ({ block }) =>
+              area.x < block.x + block.width &&
+              block.x < area.x + area.width &&
+              area.y < block.y + block.height &&
+              block.y < area.y + area.height,
+          ),
+      );
+      expect(lots.length).toBeGreaterThan(0);
+      expect(lots.every(({ area }) => inHedges(area))).toBe(true);
+    }
+  });
 });

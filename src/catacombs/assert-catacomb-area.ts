@@ -21,7 +21,7 @@ export function assertCatacombArea(
 ): void {
   const { width, height } = state.grid;
   assertWallBase('digCatacombs', state);
-  assertAreaSpec(area, { min: 1, max: 1 }, width, height);
+  assertAreaSpec(area, undefined, width, height);
   const needed =
     2 +
     2 * settings.sideWidth.min +

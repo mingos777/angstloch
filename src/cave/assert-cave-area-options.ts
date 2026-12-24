@@ -34,6 +34,11 @@ export function assertCaveAreaOptions(options: CaveAreaOptions): void {
       "area.x, area.y and area.gravity cannot be used with placement 'beside', which picks its own spot",
     );
   }
+  if (placement !== 'free' && options.area?.plots) {
+    throw new RangeError(
+      `area.plots can only be used with placement 'free', got placement '${placement}'`,
+    );
+  }
   if (options.overlapShare !== undefined) {
     if (placement !== 'overlap') {
       throw new RangeError(

@@ -182,6 +182,7 @@ export { isFree } from './pipeline/is-free';
 export { openReserved } from './pipeline/open-reserved';
 export { pipeline } from './pipeline/pipeline';
 export { placeAreas } from './pipeline/place-areas';
+export type { Plot } from './pipeline/plot';
 export { placeBeside } from './pipeline/place-beside';
 export type {
   AnyStep,

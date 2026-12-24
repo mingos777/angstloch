@@ -57,7 +57,7 @@ export function digSewers(
   options: DigSewersOptions = {},
 ): MapStep<Partial<FeatureRooms>, FeatureRooms> {
   assertDigSewersOptions(options);
-  const { area = {}, count = { min: 1, max: 1 } } = options;
+  const { area = {}, count } = options;
   const settings: SewerSettings = {
     orientation: options.orientation ?? 'any',
     trunkWidth: options.trunkWidth ?? { min: 2, max: 3 },
@@ -90,7 +90,9 @@ export function digSewers(
         roomShapes: [...(state.roomShapes ?? [])],
         roomGroups: [...(state.roomGroups ?? [])],
       };
-      for (const box of placeAreas(state, random, area, count)) {
+      for (const box of placeAreas(state, random, area, count, {
+        step: 'digSewers',
+      })) {
         const laid = buildInArea(state, box, (scratch) =>
           laySewer(
             scratch,

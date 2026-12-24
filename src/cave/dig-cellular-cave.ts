@@ -43,7 +43,7 @@ export function digCellularCave(
     placement = 'free',
     overlapShare = { min: 0, max: 1 },
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   // widened, since the neighborhoods may be added to
   const named: string = neighborhood;
@@ -76,7 +76,15 @@ export function digCellularCave(
       ...carveCaveInAreas(
         state,
         random,
-        { area, count, minRegionSize, largestOnly, placement, overlapShare },
+        {
+          step: 'digCellularCave',
+          area,
+          count,
+          minRegionSize,
+          largestOnly,
+          placement,
+          overlapShare,
+        },
         ({ width, height }) => {
           let grid = createCaveNoise(random, {
             width,

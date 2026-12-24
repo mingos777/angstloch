@@ -35,6 +35,7 @@ export function generateGraveyard(options: GraveyardOptions): GraveyardResult {
     streets: extras.streets ?? [],
     blocks: extras.blocks ?? [],
     streetEnds: extras.streetEnds ?? [],
+    plots: extras.plots ?? [],
     avenues: extras.avenues ?? [],
     hedges: extras.hedges ?? [],
     exits: extras.exits ?? [],

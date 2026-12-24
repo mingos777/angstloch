@@ -38,7 +38,7 @@ const { grid, hedges } = pipeline(
 - **Across a block.** The hedge runs across the longer side, near the middle, and leaves at least 3 tiles of ground on each side of it. Its opening is as wide as `openingWidth` says. A block with no room for that is left whole.
 - **What is there already.** Hedges take free ground only, the base tile or ground cover, so they stop at whatever stands in their way, such as the trees of an avenue, and none stands right in front of a door or a gate.
 - **Buildings.** The hedge is not reserved, but it is no free ground either, so nothing is built over it. [`placeBuildings`](place-buildings.md#hedged-gardens), run after it, puts no rows of houses in a block with a hedge round it, but may set a house behind each opening; its `hedged` says how many of these blocks are left as parks.
-- **Adds** `hedges`, a list of `Hedge`, appended to those of the steps before it.
+- **Adds** `hedges`, a list of `Hedge`, and `plots`, both appended to those of the steps before it. The ground inside a hedge round a block is a [plot](../composing.md#plots) of kind `'garden'`, or two when a hedge cuts it, for a later step to fill. A block with a hedge only across it has none.
 
 A hedge along a single road is [`layAvenues`](lay-avenues.md) with a `spacing` of 0, and one round a whole map is [`layTownWall`](lay-town-wall.md#hedges-and-fences) with a `tile`.
 

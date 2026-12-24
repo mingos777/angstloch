@@ -35,6 +35,6 @@ export interface PlaceGravesOptions {
   doorChance?: number;
   /** The size of the part of the map that takes graves and templates. Defaults to the whole map. A smaller area goes on a random spot, which may cover anything; it cuts the rows off and does not shift them. */
   area?: AreaSpec;
-  /** How many areas take graves and templates, each its own copies, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`. */
+  /** How many areas take graves and templates, each its own copies, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`, or to every open plot with `area.plots`. */
   count?: Range;
 }

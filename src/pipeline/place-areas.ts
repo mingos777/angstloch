@@ -3,6 +3,7 @@ import { randomInt } from '../core/random-int';
 import type { Random } from '../core/random';
 import type { Range } from '../core/range';
 import type { AreaSpec } from './area-spec';
+import { claimPlots } from './claim-plots';
 import type { MapState } from './map-state';
 import { pickAreaSize } from './pick-area-size';
 import { placeArea } from './place-area';
@@ -31,19 +32,27 @@ function largestOdd(limit: number): number {
  * spot drawn, for every step of a slide, and for a box as big as the map, so a
  * step can turn spots down by what they hold. A copy that finds no spot in 100
  * tries (or whose whole map is not accepted) throws an ordinary `Error`, which
- * `pipeline` answers with a new map. Check the options with `assertAreaSpec`
+ * `pipeline` answers with a new map. Without a `count` there is one copy.
+ *
+ * With `area.plots`, the boxes are the open plots of those kinds instead, as
+ * many as `count` says or all of them without one, and they are claimed for
+ * `step` (see `claimPlots`). They are free whatever `overlap` says, and when
+ * there are none there are no boxes. Check the options with `assertAreaSpec`
  * first.
  */
 export function placeAreas(
-  state: Pick<MapState, 'grid' | 'base' | 'prunable' | 'reserved'>,
+  state: Pick<MapState, 'grid' | 'base' | 'prunable' | 'reserved' | 'plots'>,
   random: Random,
   area: AreaSpec,
-  count: Range,
+  count: Range | undefined,
   settings: PlaceAreaSettings = {},
 ): Area[] {
+  if (area.plots) {
+    return claimPlots(state, random, area.plots, count, settings);
+  }
   const { width, height } = state.grid;
   const lattice = settings.lattice ?? false;
-  const copies = randomInt(random, count.min, count.max);
+  const copies = randomInt(random, count?.min ?? 1, count?.max ?? 1);
   const boxes: Area[] = [];
   for (let copy = 0; copy < copies; ++copy) {
     const drawn = {

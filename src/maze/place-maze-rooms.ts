@@ -1,5 +1,4 @@
 import type { Point } from '../core/point';
-import type { Range } from '../core/range';
 import { assertAreaSpec } from '../pipeline/assert-area-spec';
 import { assertWallBase } from '../pipeline/assert-wall-base';
 import { buildInArea } from '../pipeline/build-in-area';
@@ -22,9 +21,6 @@ interface MazeRooms {
   rooms: Room[];
   roomShapes: RoomShape[];
 }
-
-/** The rooms go in one box. */
-const ONE: Range = { min: 1, max: 1 };
 
 /** Whether a placed template has a cell other than `Unused` on a tile. */
 function covers(placement: TemplatePlacement, { x, y }: Point): boolean {
@@ -70,7 +66,7 @@ export function placeMazeRooms(
       adds: ['rooms', 'roomShapes'],
       validate: (state) => {
         assertWallBase('placeMazeRooms', state);
-        assertAreaSpec(area, ONE, state.grid.width, state.grid.height, {
+        assertAreaSpec(area, undefined, state.grid.width, state.grid.height, {
           lattice: true,
         });
       },
@@ -78,8 +74,9 @@ export function placeMazeRooms(
     (state, { random }) => {
       const rooms = [...(state.rooms ?? [])];
       const roomShapes = [...(state.roomShapes ?? [])];
-      for (const box of placeAreas(state, random, area, ONE, {
+      for (const box of placeAreas(state, random, area, undefined, {
         lattice: true,
+        step: 'placeMazeRooms',
       })) {
         const clear = keepClear && {
           x: keepClear.x - box.x,

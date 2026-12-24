@@ -89,8 +89,8 @@ export function vergeFields(clearance: number, falloff: number): Field[] {
   ];
 }
 
-/** The fields of `area` and `count` of a feature step: sizes blank for the size of the map, windows blank for anywhere, gravity (none by default), and how many copies, unless `copies` is false. */
-export function areaFields(copies = true): Field[] {
+/** The fields of `area` and `count` of a feature step: sizes blank for the size of the map, windows blank for anywhere, gravity (none by default), the plots to use instead, unless `plots` is false, and how many copies, unless `copies` is false. */
+export function areaFields({ copies = true, plots = true } = {}): Field[] {
   const size = { min: '1' };
   return [
     number('areaWidthMin', 'Area width min (blank: map)', '', size),
@@ -128,7 +128,26 @@ export function areaFields(copies = true): Field[] {
       max: '1',
       step: '0.1',
     }),
-    ...(copies ? pair('count', 'Copies', 1, 1, { min: '0' }) : []),
+    ...(plots
+      ? [
+          select('areaPlots', 'Area plots (instead of all above)', 'none', [
+            ['none', 'none'],
+            ['block', 'block'],
+            ['lot', 'lot'],
+            ['garden', 'garden'],
+            ['lot,garden', 'lot and garden'],
+          ]),
+        ]
+      : []),
+    ...(copies
+      ? pair(
+          'count',
+          plots ? 'Copies (blank: 1, or every plot)' : 'Copies',
+          1,
+          1,
+          { min: '0' },
+        )
+      : []),
   ];
 }
 
@@ -189,6 +208,8 @@ export class Values {
     const x = this.optionalRange('areaX');
     const y = this.optionalRange('areaY');
     const toward = this.text('areaGravity');
+    // a card without the control, or one kept from before there was one, has none
+    const plots = this.raw.areaPlots ?? 'none';
     return {
       ...(width && { width }),
       ...(height && { height }),
@@ -210,6 +231,7 @@ export class Values {
           strength: this.number('areaGravityStrength'),
         },
       }),
+      ...(plots !== 'none' && { plots: String(plots).split(',') }),
     };
   }
 

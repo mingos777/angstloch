@@ -6,9 +6,7 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 A design for the shore (see More generators, Shore and beach) is ready to build in `designs/shore.md`.
 
-A design for plots, pieces of ground that steps mark for later steps to fill, is in progress in `designs/plots.md`.
-
-A design for the orchard and the vineyard, two steps to build after the plots, is in progress in `designs/orchard.md`.
+A design for the orchard and the vineyard, two steps that build on the plots (see `docs/composing.md`), is in progress in `designs/orchard.md`.
 
 ## Backlog
 
@@ -26,7 +24,7 @@ All of this is optional follow-up to the finished forest.
 - **Glades and pools**, now that the streams exist (see Ponds, lakes and swamps; a pool in a clearing or at a stream tile was the design in mind, and found glades were to be dropped), depending on the clearing code: natural openings in the forest, such as a drained lake bed or a pond, made from the clearing shapes. Pools need a water tile (see Water and lava) and a rule that keeps them from cutting the map in two. A found-glade mode (detecting the openings that the noise already leaves) belongs here. Needs a design talk.
 - **Forest connectivity and regions.** Left out on purpose until the user has seen what forests come out. If wanted, the cave's region and tunnel code would move into a shared directory, with `connect` defaulting to `'none'`, since forests are usually see-through.
 - **To check: tributaries that overlap the main stream.** The user saw a tributary run over the main stream and make a loop, after the move to steps. It is thought to predate the pipeline (not checked), so it likely sits in how `buildStreams` places and grows tributaries (`src/streams/build-streams.ts`). Not wanted, though not a big issue; the user would rather tributaries never did that. Whether it can also happen between two tributaries is unchecked. Not for the session it was reported in; it needs a look and a design talk first.
-- **Areas for the forest steps** (`plantTrees`, `layStreams`, `layRoads`, `placeClearings`, `placeTemplates`), as the underground feature steps have. `plantTrees` comes first, with the plots of `designs/plots.md`.
+- **Areas for the forest steps** (`layStreams`, `layRoads`, `placeClearings`, `placeTemplates`), as `plantTrees` and the underground feature steps have. Clearings as plots would come with it: they are ragged, and a plot is a rectangle.
 - **Rivers in other generators.**
 - **Roads with a wide `streamMargin` on small maps.** A riparian forest wants roads to keep `reach.max` tiles (10 by default) off a stream, but the crossing planner was tuned at a margin of 1. Over 200 seeds of `npm run check:forest` (80 by 50) with no tributaries, margins up to 4 are as clean as 1, but 6 turns a road sharply on 12 seeds and 10 on 33; with 2 tributaries, a margin of 8 gives 25 sharp turns, 21 roads along water and 10 with tiles given back to water (crossings squeezed into the forks where tributaries join, road ends sliding far along the border, a road hugging the inside of a bend after its crossing). On 80 by 25 a margin of 8 or more can leave `planCrossings` no crossing at all, and the road is left as grown, down the floodplain; that is why the riparian example in the forest docs narrows the reach to 6. Its constants (`SLIDE`, `WINDOWS`, `LONGEST`, the bank check) would need a look. Needs a design talk.
 - **Roads and streams that route round rock** (see Hills in `docs/steps/lay-ridges.md`): `layRidges` keeps off roads and streams laid before it, but a road or stream laid after it stamps a pass or a gorge through the rock. Routing round the ridges instead would allow layouts that are not possible otherwise, such as a track forced along a valley. It is the same mechanism as the shore's roads that end at the sand. Needs a design talk.
@@ -111,6 +109,7 @@ All optional; each needs a design talk.
 
 ### Dungeons, follow-ups
 
+- **Empty parts as plots**: a chance for `placePartitionedRooms` to leave parts of its partition without a room, marked as plots for a later step (a cave, a maze). An `area` does most of it already: every one of 40 maps of 80 by 50 at the defaults had a free rectangle of at least 150 tiles. What plots add is an area sized to the gap. It waits until a dungeon needs it.
 - **Known limits** worth fixing: rooms for a maze in a smaller area cannot be made to land in that maze's area (two steps pick their spots on their own); a room whose wall touches a feature directly cannot open straight into it, since a corridor needs a free tile between; a mine of rings fills the map, so `'beside'` caverns fail on most such maps unless `count.min` is 0.
 - **Veins**: best of several routes per vein; halls only 4 tiles apart take one vein at a time through the gap, and wide veins (3) need the whole gap, so a crowded map gets fewer extras.
 - **Corridor-first dungeon**: tunnels laid first (straight, lattice-friendly), rooms sprouted off them where they fit, with doors, and dead ends where none fit. It is kept only if it makes dungeons clearly distinct from `placeScatteredRooms`, `placePartitionedRooms` and `placeClusteredRooms` with `digCorridors`, and from a mine with rooms; otherwise it is dropped. Needs a design talk.

@@ -2,6 +2,7 @@ import type { Area } from '../core/area';
 import type { Grid } from '../core/grid';
 import type { Point } from '../core/point';
 import type { PipelineFailure } from '../pipeline/pipeline-failure';
+import type { Plot } from '../pipeline/plot';
 import type { Avenue } from '../planting/avenue';
 import type { Hedge } from '../planting/hedge';
 import type { Exit } from '../rooms/exit';
@@ -22,6 +23,8 @@ export interface GraveyardResult {
   blocks: Area[];
   /** Where the paths leave the map: off the open sides, and through the gates with `paths.throughGates`. */
   streetEnds: StreetEnd[];
+  /** The ground the steps marked for later use, by `kind`: every block (`'block'`) and the ground inside the hedges (`'garden'`). They are listed whatever was laid on them. */
+  plots: Plot[];
   /** The rows of trees, one entry for each path that got any. Empty with `avenues: false`. */
   avenues: Avenue[];
   /** The hedges of the blocks, one entry for each block that got any. Empty with `hedges: false`. */

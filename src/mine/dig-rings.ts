@@ -33,7 +33,7 @@ export function digRings(
     veinWidth = { min: 1, max: 2 },
     veinWindiness = 0.5,
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   assertRingOptions(options);
 
@@ -54,6 +54,7 @@ export function digRings(
         random,
         area,
         count,
+        'digRings',
         (scratch, noise, lane) => ({
           passages: layRings(scratch.grid, random, noise, {
             density,

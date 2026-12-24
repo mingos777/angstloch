@@ -188,22 +188,23 @@ Both plant `Tile.Tree` unless their `tile` says otherwise; a game that draws hed
 
 ## `TownResult`
 
-| Field        | Description                                                                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `grid`       | The town.                                                                                                                                                                   |
-| `wall`       | The [`TownWall`](../steps/lay-town-wall.md#result), with its gates. Absent with `wall: false`.                                                                              |
-| `streets`    | Every street: the main streets and the lanes, and the streets out through the gates (see [`Street`](../steps/lay-streets.md#result)).                                       |
-| `blocks`     | The blocks between the streets, as rectangles.                                                                                                                              |
-| `streetEnds` | Where the streets leave the map: through the gates, and off the open sides.                                                                                                 |
-| `avenues`    | One [`Avenue`](../steps/lay-avenues.md) for each street that got trees, with where they stand. Empty without `avenues`.                                                     |
-| `hedges`     | One [`Hedge`](../steps/lay-hedges.md#result) for each block that got hedges, with its sections and openings. Empty without `hedges`.                                        |
-| `exits`      | The middle tile of the outer face of every opened gate. Empty without a wall, or with `gates: false`.                                                                       |
-| `rooms`      | The square first, of kind `'square'`, then the rooms of the buildings, of kind `'buildingRoom'`. Each is a [`Room`](../rooms.md#room) whose `exits` index into `roomExits`. |
-| `roomShapes` | The shapes of the rooms, in the same order.                                                                                                                                 |
-| `roomExits`  | The doors of the buildings and the openings of their inner walls, each an [`Exit`](../rooms.md#exit); an opening between two rooms lists both.                              |
-| `roomGroups` | One [`'building'` group](../rooms.md#roomgroup) for each building: its footprint, its rooms, its outer doors and the side its front faces.                                  |
-| `attempts`   | How many times the town was built, 1 or more: a map is built again when a step throws, up to 3 in all.                                                                      |
-| `failures`   | One entry per failed attempt, with the step that threw and what it threw, also when a later attempt succeeded.                                                              |
+| Field        | Description                                                                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `grid`       | The town.                                                                                                                                                                                                                                                    |
+| `wall`       | The [`TownWall`](../steps/lay-town-wall.md#result), with its gates. Absent with `wall: false`.                                                                                                                                                               |
+| `streets`    | Every street: the main streets and the lanes, and the streets out through the gates (see [`Street`](../steps/lay-streets.md#result)).                                                                                                                        |
+| `blocks`     | The blocks between the streets, as rectangles.                                                                                                                                                                                                               |
+| `streetEnds` | Where the streets leave the map: through the gates, and off the open sides.                                                                                                                                                                                  |
+| `plots`      | The ground the steps marked, each a [`Plot`](../composing.md#plots): every block (`'block'`), the ground inside the hedges (`'garden'`), and the lots that `buildings.fill` below 1 leaves empty (`'lot'`). They are listed whatever was laid on them later. |
+| `avenues`    | One [`Avenue`](../steps/lay-avenues.md) for each street that got trees, with where they stand. Empty without `avenues`.                                                                                                                                      |
+| `hedges`     | One [`Hedge`](../steps/lay-hedges.md#result) for each block that got hedges, with its sections and openings. Empty without `hedges`.                                                                                                                         |
+| `exits`      | The middle tile of the outer face of every opened gate. Empty without a wall, or with `gates: false`.                                                                                                                                                        |
+| `rooms`      | The square first, of kind `'square'`, then the rooms of the buildings, of kind `'buildingRoom'`. Each is a [`Room`](../rooms.md#room) whose `exits` index into `roomExits`.                                                                                  |
+| `roomShapes` | The shapes of the rooms, in the same order.                                                                                                                                                                                                                  |
+| `roomExits`  | The doors of the buildings and the openings of their inner walls, each an [`Exit`](../rooms.md#exit); an opening between two rooms lists both.                                                                                                               |
+| `roomGroups` | One [`'building'` group](../rooms.md#roomgroup) for each building: its footprint, its rooms, its outer doors and the side its front faces.                                                                                                                   |
+| `attempts`   | How many times the town was built, 1 or more: a map is built again when a step throws, up to 3 in all.                                                                                                                                                       |
+| `failures`   | One entry per failed attempt, with the step that threw and what it threw, also when a later attempt succeeded.                                                                                                                                               |
 
 ## Villages
 

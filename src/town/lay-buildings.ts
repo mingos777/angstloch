@@ -16,6 +16,8 @@ import type { BuildingSide } from '../rooms/building-side';
 import { TownWallTile } from './town-wall-tile';
 import type { Garden } from './find-gardens';
 import { createEdgeDistance } from './create-edge-distance';
+import { growLots } from './grow-lots';
+import type { EmptyFootprint } from './grow-lots';
 import { layTemplateBuildings } from './lay-template-buildings';
 import type { Rotation } from '../core/rotation';
 import type { RoomTemplate } from '../rooms/templates/room-template';
@@ -118,7 +120,8 @@ interface Fit {
  * building is reserved `Solid`, and none comes within `margin` tiles of the
  * edge of the map (`edgeDistance`, in the coordinates of the area). A building that fits is left out by the
  * chance `1 - fill`: nothing is stamped there, and the next building stands a
- * tile past its footprint, free. The `templates` are placed before all of it,
+ * tile past its footprint, free. Its ground is an empty lot, measured once
+ * every building stands (see `growLots`). The `templates` are placed before all of it,
  * and the other buildings keep their distance from them (see
  * `layTemplateBuildings`). Changes the map in place.
  *
@@ -139,7 +142,7 @@ export function layBuildings(
     state.grid.height,
   ),
   gardens: readonly Garden[] = [],
-): LaidBuilding[] {
+): { buildings: LaidBuilding[]; lots: Area[] } {
   const { grid } = state;
   const { width, height } = grid;
   const inMargin = (x: number, y: number) =>
@@ -212,6 +215,7 @@ export function layBuildings(
     (a, b) => b.end - b.start - (a.end - a.start),
   );
 
+  const empty: EmptyFootprint[] = [];
   for (const run of ordered) {
     const { facing, line, garden } = run;
     const isOpen = garden
@@ -486,9 +490,23 @@ export function layBuildings(
       };
     };
 
+    /** Leaves a building that fits out, but for the wall it would have shared. */
+    const leaveOut = (found: Fit, shared: boolean) => {
+      empty.push({
+        start: found.left + (shared ? 1 : 0),
+        end: found.left + found.width - 1,
+        setback: found.setback,
+        depth: found.depth,
+        at,
+        isOpen,
+      });
+    };
+
     if (garden) {
       const found = fitGarden(garden.back);
-      if (found && !(settings.fill < 1 && random() >= settings.fill)) {
+      if (found && settings.fill < 1 && random() >= settings.fill) {
+        leaveOut(found, false);
+      } else if (found) {
         laid.push(build(found, laid.length));
       }
       continue;
@@ -506,6 +524,7 @@ export function layBuildings(
       }
       // an empty plot: no roll at all when every plot is built on
       if (settings.fill < 1 && random() >= settings.fill) {
+        leaveOut(found, joinTo !== -1);
         joinTo = -1;
         along = found.left + found.width + 1;
         continue;
@@ -517,7 +536,7 @@ export function layBuildings(
       along = joinTo === -1 ? right + 2 : right;
     }
   }
-  return laid;
+  return { buildings: laid, lots: growLots(empty, settings.depth.min) };
 }
 
 /** Marks the tiles of the areas, row by row, on a map of `width` by `height`. */

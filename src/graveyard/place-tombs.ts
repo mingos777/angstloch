@@ -30,8 +30,6 @@ type TombsIn = Partial<PlacedRooms & { hedges: Hedge[]; graves: Point[] }>;
 /** What `placeTombs` adds. */
 type TombsOut = PlacedRooms & { graves: Point[] };
 
-const ONE = { min: 1, max: 1 };
-
 /**
  * A step that places tombs along the paths, which are all the `Road` tiles of
  * the map: small buildings of `Wall` round one room of `Floor`, with a `Door`
@@ -81,7 +79,7 @@ export function placeTombs(
     {
       adds: ['graves', 'rooms', 'roomShapes', 'roomExits'],
       validate: ({ grid }) => {
-        assertAreaSpec(area, ONE, grid.width, grid.height);
+        assertAreaSpec(area, undefined, grid.width, grid.height);
       },
     },
     (state, { random }) => {
@@ -92,8 +90,9 @@ export function placeTombs(
       };
       const graves = [...(state.graves ?? [])];
       const isClear = createClearCheck(state, state.hedges ?? []);
-      for (const box of placeAreas(state, random, area, ONE, {
+      for (const box of placeAreas(state, random, area, undefined, {
         overlap: true,
+        step: 'placeTombs',
       })) {
         const rules = { area: box, isClear };
         layPathTemplates(state, random, templates, doorChance, rules, placed);

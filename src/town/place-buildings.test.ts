@@ -1091,4 +1091,74 @@ describe('placeBuildings', () => {
       expect(make).toThrow(RangeError);
     });
   });
+
+  it('throws a RangeError for area.plots, which hold no road', () => {
+    // given
+    const options = { area: { plots: ['block'] } };
+
+    // when
+    const call = () => placeBuildings(options);
+
+    // then
+    expect(call).toThrow(RangeError);
+  });
+
+  it('marks no lots at fill 1', () => {
+    // given
+    const options = { fill: 1 };
+
+    // when
+    const { plots } = town(options);
+
+    // then
+    expect(plots.filter(({ kind }) => kind === 'lot')).toEqual([]);
+  });
+
+  it('marks the empty lots as plots of free ground that never overlap', () => {
+    for (const seed of SEEDS) {
+      // given
+      const options = { fill: 0.5, joined: 1 };
+
+      // when
+      const { grid, reserved, plots } = town(options, seed);
+
+      // then
+      const lots = plots.flatMap(({ kind, area }) =>
+        kind === 'lot' ? [area] : [],
+      );
+      expect(lots.length).toBeGreaterThan(0);
+      for (const [x, y] of lots.flatMap(tilesOf)) {
+        expect(grid.get(x, y)).toBe(Tile.Grass);
+        expect(reserved[y * grid.width + x]).toBe(Reserve.None);
+      }
+      expect(
+        lots.some((a, i) => lots.slice(i + 1).some((b) => overlap(a, b))),
+      ).toBe(false);
+    }
+  });
+
+  it('marks its lots in the coordinates of the map, after the plots there are', () => {
+    // given
+    const options = {
+      fill: 0,
+      area: {
+        width: { min: 40, max: 40 },
+        height: { min: 30, max: 30 },
+        x: { min: 40, max: 40, anchor: 'left' as const },
+      },
+    };
+
+    // when
+    const { blocks, plots } = town(options);
+
+    // then
+    const lots = plots.slice(blocks.length);
+    expect(plots.slice(0, blocks.length).map(({ kind }) => kind)).toEqual(
+      blocks.map(() => 'block'),
+    );
+    expect(lots.length).toBeGreaterThan(0);
+    expect(lots.every(({ kind, area }) => kind === 'lot' && area.x >= 40)).toBe(
+      true,
+    );
+  });
 });

@@ -14,7 +14,7 @@ import type { PlantTreesOptions } from './plant-trees-options';
  */
 export interface ForestStepOptions {
   /** The trees: the noise and the density of the woods, and the tile to plant. See `plantTrees`. Defaults to the defaults of that step. */
-  trees?: PlantTreesOptions;
+  trees?: Omit<PlantTreesOptions, 'area' | 'count'>;
   /** A stream or river through the forest, laid before the roads, with the verge kept clear of trees beside its water. See `layStreams`. Defaults to no streams. */
   streams?: LayStreamsOptions;
   /** A riparian forest: mud on the banks of the streams, laid after the streams and before the roads, which cross it dry. See `floodBanks`. Only used when there are `streams`. Defaults to no mud on the banks. Nothing is filled in from it: for roads that keep off the floodplain beside a stream, give `roads` a `streamMargin` of at least the `reach.max` of the banks. */

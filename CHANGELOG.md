@@ -26,6 +26,8 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `layHedges` step: hedges round and across the blocks of `layStreets`.
 - `placeTombs` step: tombs along the paths, with graves inside; `'tomb'` room kind.
 - `placeGraves` step: graves in a straight grid in each block, or in rows along the roads, with trees among them and templates along the paths.
+- `area.plots`: steps build in ground that earlier steps marked; `plots` extra, `Plot` type, from the blocks of `layStreets`, the empty lots of `placeBuildings` and the gardens of `layHedges`.
+- `plantTrees` options `area` and `count`: trees in part of the map, or on plots.
 - `placeBuildings` option `fill`: the chance a plot gets a building, leaving empty plots.
 - `placeBuildings` option `hedged`: the chance a hedged block takes houses.
 - `placeBuildings` option `margin`: the tiles kept between buildings and the map edge; no door opens onto the edge.
@@ -33,6 +35,7 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 ### Changed
 
 - `layRoads` and `digVeins` are faster, with the same maps.
+- `plantTrees` leaves reserved tiles alone, and keeps clear of doors, gates and hedge openings.
 
 ### Fixed
 

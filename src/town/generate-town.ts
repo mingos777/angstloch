@@ -3,6 +3,7 @@ import type { Point } from '../core/point';
 import { Tile } from '../core/tile';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
+import type { Plot } from '../pipeline/plot';
 import type { Avenue } from '../planting/avenue';
 import type { Hedge } from '../planting/hedge';
 import type { Exit } from '../rooms/exit';
@@ -41,6 +42,7 @@ export function generateTown(options: TownOptions): TownResult {
     streets: Street[];
     blocks: Area[];
     streetEnds: StreetEnd[];
+    plots: Plot[];
     avenues: Avenue[];
     hedges: Hedge[];
     exits: Point[];
@@ -48,7 +50,7 @@ export function generateTown(options: TownOptions): TownResult {
     roomShapes: RoomShape[];
     roomExits: Exit[];
     roomGroups: RoomGroup[];
-  }> = run as unknown as object;
+  }> = run;
   const wall = extras.townWalls?.[0];
   return {
     grid: run.grid,
@@ -56,6 +58,7 @@ export function generateTown(options: TownOptions): TownResult {
     streets: extras.streets ?? [],
     blocks: extras.blocks ?? [],
     streetEnds: extras.streetEnds ?? [],
+    plots: extras.plots ?? [],
     avenues: extras.avenues ?? [],
     hedges: extras.hedges ?? [],
     exits: extras.exits ?? [],

@@ -302,6 +302,17 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       },
     ],
   },
+  'area-plots': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      {
+        name: 'placeGraves',
+        options: { area: { plots: ['block'] }, count: { min: 1, max: 1 } },
+      },
+      { name: 'placeBuildings' },
+    ],
+  },
   'lay-streets': { ...GRASS, steps: [{ name: 'layStreets' }] },
   'lay-ridges': { ...GRASS, steps: [{ name: 'layRidges' }] },
   hills: {
@@ -376,6 +387,26 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'placeBuildings', options: { templates: [townHall, pavilion] } },
     ],
   },
+  'place-buildings-lots': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'placeBuildings', options: { fill: 0.6 } },
+      {
+        name: 'layTownWall',
+        options: {
+          area: { plots: ['lot'] },
+          inset: 0,
+          gateWidth: { min: 1, max: 1 },
+          tile: Tile.Tree,
+        },
+      },
+      {
+        name: 'openExits',
+        options: { at: 'gates', count: { min: 99, max: 99 } },
+      },
+    ],
+  },
   'place-buildings-fill': {
     ...GRASS,
     steps: [
@@ -441,6 +472,21 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     steps: [
       { name: 'plantTrees' },
       { name: 'placeTemplates', options: { templates: [ruin] } },
+    ],
+  },
+  'plant-trees-lots': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layHedges', options: { tile: 130 } },
+      { name: 'placeBuildings', options: { fill: 0.6, hedged: 0.5 } },
+      {
+        name: 'plantTrees',
+        options: {
+          area: { plots: ['lot', 'garden'] },
+          density: { min: 0.15, max: 0.35 },
+        },
+      },
     ],
   },
   'plant-trees': { ...GRASS, steps: [{ name: 'plantTrees' }] },

@@ -36,6 +36,6 @@ export interface PlaceCellBlocksOptions {
   guardRoom?: GuardRoomOptions;
   /** The size of the part of the map to place blocks in. Defaults to the whole map. A smaller area goes on a random free spot. */
   area?: AreaSpec;
-  /** How many areas to place blocks in, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`. */
+  /** How many areas to place blocks in, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`, or to every open plot with `area.plots`. */
   count?: Range;
 }

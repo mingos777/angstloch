@@ -729,4 +729,30 @@ describe('layHedges', () => {
     expect(make).toThrow(RangeError);
     expect(make).toThrow(name);
   });
+
+  it('marks the sections inside a hedge round a block as plots', () => {
+    // given
+    const options = { around: 1, split: 1 };
+
+    // when
+    const { hedges, plots } = inBlock(options);
+
+    // then
+    expect(plots).toEqual(
+      hedges[0]?.sections.map((area) => ({ kind: 'garden', area })),
+    );
+    expect(plots).toHaveLength(2);
+  });
+
+  it('marks no plots in a block with a hedge only across it', () => {
+    // given
+    const options = { around: 0, split: 1 };
+
+    // when
+    const { hedges, plots } = inBlock(options);
+
+    // then
+    expect(hedges).toHaveLength(1);
+    expect(plots).toEqual([]);
+  });
 });

@@ -289,4 +289,17 @@ describe('generateTown', () => {
     // then
     expect(run).toThrow(RangeError);
   });
+
+  it('reports the plots of every step', () => {
+    // given
+    const options = { hedges: { around: 0.5 }, buildings: { fill: 0.5 } };
+
+    // when
+    const { plots } = town(options);
+
+    // then
+    expect(new Set(plots.map(({ kind }) => kind))).toEqual(
+      new Set(['block', 'garden', 'lot']),
+    );
+  });
 });

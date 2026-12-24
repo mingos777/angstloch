@@ -22,6 +22,6 @@ export interface LayStreetsOptions {
   wallStreet?: boolean;
   /** The size of the part of the map to lay the streets in. Defaults to the whole map. A smaller area goes on a random free spot, and its open sides are its own. */
   area?: AreaSpec;
-  /** How many towns to lay, each in an area of its own, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`. */
+  /** How many towns to lay, each in an area of its own, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`, or to every open plot with `area.plots`. */
   count?: Range;
 }

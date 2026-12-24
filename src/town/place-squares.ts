@@ -42,11 +42,13 @@ export function placeSquares(
     width = { min: 10, max: 14 },
     height = { min: 6, max: 9 },
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   assertRange('width', width, 1);
   assertRange('height', height, 1);
-  assertRange('count', count, 0);
+  if (count) {
+    assertRange('count', count, 0);
+  }
 
   return step<Partial<PlacedSquares>, PlacedSquares>(
     'placeSquares',
@@ -62,7 +64,9 @@ export function placeSquares(
         roomShapes: [...(state.roomShapes ?? [])],
         roomGroups: [],
       };
-      for (const box of placeAreas(state, random, area, count)) {
+      for (const box of placeAreas(state, random, area, count, {
+        step: 'placeSquares',
+      })) {
         const w = Math.min(randomInt(random, width.min, width.max), box.width);
         const h = Math.min(
           randomInt(random, height.min, height.max),

@@ -23,6 +23,6 @@ export interface DigMazeOptions {
   start?: Point;
   /** The size of the box each copy goes in (see Areas), placed on the lattice: odd sizes at even coordinates. Defaults to the whole map. */
   area?: AreaSpec;
-  /** How many mazes to carve, each in its own box. Defaults to 1 to 1. */
+  /** How many mazes to carve, each in its own box. Defaults to 1 to 1, or to every open plot with `area.plots`. */
   count?: Range;
 }

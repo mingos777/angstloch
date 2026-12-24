@@ -46,6 +46,7 @@ function settings(
   count = { min: 1, max: 1 },
 ): CaveAreaSettings {
   return {
+    step: 'digCave',
     area,
     count,
     minRegionSize: 0,

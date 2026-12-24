@@ -49,6 +49,11 @@ export function assertPlaceBuildingsOptions(
   options.templates?.forEach((template, index) => {
     assertTownTemplate(template, index);
   });
+  if (options.area?.plots) {
+    throw new RangeError(
+      'area.plots cannot be used with placeBuildings, which builds along the roads inside its area: a plot is free ground and holds none',
+    );
+  }
   if (options.count) {
     assertRange('count', options.count, 0);
   }

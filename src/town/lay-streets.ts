@@ -4,6 +4,7 @@ import { Tile } from '../core/tile';
 import { assertAreaSpec } from '../pipeline/assert-area-spec';
 import type { MapStep } from '../pipeline/map-step';
 import { placeAreas } from '../pipeline/place-areas';
+import type { Plot } from '../pipeline/plot';
 import { Reserve } from '../pipeline/reserve';
 import { stampTile } from '../pipeline/stamp-tile';
 import { step } from '../pipeline/step';
@@ -25,6 +26,8 @@ export interface AddedStreets {
   blocks: Area[];
   /** Where the streets run off the open sides of their areas. */
   streetEnds: StreetEnd[];
+  /** The plots of ground, those of the steps before first: each block is one, of kind `'block'`. */
+  plots: Plot[];
 }
 
 /**
@@ -45,9 +48,10 @@ export interface AddedStreets {
  * way round picked at random, and the lanes may meet the square as they meet
  * a street.
  *
- * It paints over every tile that is not reserved, and reserves nothing. It
- * uses `streets`, `blocks` and `streetEnds` from the steps before it, and adds
- * them again with its own appended, in the coordinates of the map. Throws a
+ * It paints over every tile that is not reserved, and reserves nothing. Every
+ * block is also marked as a plot of kind `'block'`, for the `area.plots` of a
+ * later step. It uses `streets`, `blocks`, `streetEnds` and `plots` from the
+ * steps before it, and adds them again with its own appended, in the coordinates of the map. Throws a
  * `RangeError` at once for a bad option.
  */
 export function layStreets(
@@ -57,7 +61,7 @@ export function layStreets(
   AddedStreets
 > {
   assertLayStreetsOptions(options);
-  const { area = {}, count = { min: 1, max: 1 } } = options;
+  const { area = {}, count } = options;
   const settings: StreetSettings = {
     openSides: options.openSides ?? ['top', 'right', 'bottom', 'left'],
     mainWidth: options.mainWidth ?? { min: 3, max: 3 },
@@ -75,19 +79,24 @@ export function layStreets(
   >(
     'layStreets',
     {
-      adds: ['streets', 'blocks', 'streetEnds'],
+      adds: ['streets', 'blocks', 'streetEnds', 'plots'],
       validate: (state) => {
         assertAreaSpec(area, count, state.grid.width, state.grid.height);
       },
     },
     (state, { random }) => {
+      const boxes = placeAreas(state, random, area, count, {
+        step: 'layStreets',
+      });
       const added: AddedStreets = {
         streets: [...(state.streets ?? [])],
         blocks: [...(state.blocks ?? [])],
         streetEnds: [...(state.streetEnds ?? [])],
+        // with the claims of this step
+        plots: [...(state.plots ?? [])],
       };
       const { grid, reserved } = state;
-      for (const box of placeAreas(state, random, area, count)) {
+      for (const box of boxes) {
         const within = (inner: Area, outer: Area) =>
           inner.x >= outer.x &&
           inner.y >= outer.y &&
@@ -165,7 +174,11 @@ export function layStreets(
               side === 'left' || side === 'right' ? edge.height : edge.width,
           });
         }
-        added.blocks.push(...plan.blocks.map(shift));
+        const blocks = plan.blocks.map(shift);
+        added.blocks.push(...blocks);
+        added.plots.push(
+          ...blocks.map((block) => ({ kind: 'block', area: { ...block } })),
+        );
         added.streetEnds.push(...plan.ends.map(shift));
       }
       return added;

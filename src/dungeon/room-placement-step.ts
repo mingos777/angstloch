@@ -141,7 +141,7 @@ export function roomPlacementStep(
   PlacedRooms
 > {
   assertRoomPlacementOptions(options);
-  const { templates = [], area = {}, count = { min: 1, max: 1 } } = options;
+  const { templates = [], area = {}, count } = options;
   const settings: Settings = {
     placement: options.placement ?? 'free',
     roomWidth: options.roomWidth ?? { min: 3, max: 7 },
@@ -180,7 +180,10 @@ export function roomPlacementStep(
       const roomShapes = [...(state.roomShapes ?? [])];
       // a corridor must be able to reach every block from its approach
       const approaches = findBlockApproaches(state, state.roomGroups ?? []);
-      for (const box of placeAreas(state, random, area, count, { lattice })) {
+      for (const box of placeAreas(state, random, area, count, {
+        lattice,
+        step: name,
+      })) {
         // the shapes of halls and caverns block nothing
         const earlier = roomShapes
           .filter((_, id) => !isFeatureRoom(rooms[id] as Room))

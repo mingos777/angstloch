@@ -290,4 +290,17 @@ describe('generateGraveyard', () => {
     // then
     expect(run).toThrow(RangeError);
   });
+
+  it('reports its blocks and gardens as plots', () => {
+    // given
+    const options = { hedges: { around: 1 } };
+
+    // when
+    const { plots } = graveyard(options);
+
+    // then
+    expect(new Set(plots.map(({ kind }) => kind))).toEqual(
+      new Set(['block', 'garden']),
+    );
+  });
 });

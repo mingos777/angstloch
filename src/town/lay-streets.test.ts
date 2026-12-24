@@ -399,4 +399,39 @@ describe('layStreets', () => {
       }
     });
   });
+
+  it('marks every block as a plot', () => {
+    // given
+    const options = {};
+
+    // when
+    const { blocks, plots } = lay(options);
+
+    // then
+    expect(plots).toEqual(blocks.map((area) => ({ kind: 'block', area })));
+  });
+
+  it('cuts the plots of an earlier layStreets into smaller ones, which are open', () => {
+    // given
+    const inner = layStreets({
+      area: { plots: ['block'] },
+      blockDepth: { min: 2, max: 4 },
+      mainWidth: { min: 1, max: 1 },
+    });
+
+    // when
+    const { plots } = pipeline(grassMap(), [layStreets(), inner], {
+      random: mulberry32(1),
+    });
+
+    // then
+    const outer = lay().blocks.length;
+    expect(
+      plots.slice(0, outer).every(({ usedBy }) => usedBy === 'layStreets'),
+    ).toBe(true);
+    expect(plots.length).toBeGreaterThan(outer);
+    expect(plots.slice(outer).every(({ usedBy }) => usedBy === undefined)).toBe(
+      true,
+    );
+  });
 });

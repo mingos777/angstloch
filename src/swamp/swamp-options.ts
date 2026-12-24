@@ -11,7 +11,7 @@ import type { FloodSwampOptions } from '../wetlands/flood-swamp-options';
  */
 export interface SwampStepOptions {
   /** The trees, planted before the flood: the noise and the density of the woods, and the tile to plant. See `plantTrees`. Defaults to the defaults of that step. */
-  trees?: PlantTreesOptions;
+  trees?: Omit<PlantTreesOptions, 'area' | 'count'>;
   /** A stream or river through the swamp, laid before the flood, which leaves its water as it is but deepens its banks where they run through a deep pool. See `layStreams`. Defaults to no streams. */
   streams?: LayStreamsOptions;
   /** The flood: the water, the reeds, the mud and the trees left standing in the water. See `floodSwamp`. Defaults to the defaults of that step. */

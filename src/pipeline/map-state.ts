@@ -1,5 +1,6 @@
 import type { Grid } from '../core/grid';
 import type { Tile } from '../core/tile';
+import type { Plot } from './plot';
 
 /**
  * The map while a pipeline builds it. Steps change `grid` and `prunable` in
@@ -23,4 +24,11 @@ export interface MapState {
    * `stampTile` leaves it alone, see `reserveTile` and `openReserved`.
    */
   reserved: Uint8Array;
+  /**
+   * The plots of ground that steps have marked for later steps to fill, absent
+   * until one has. A step that marks some returns the list with its own
+   * appended, like any extra; one that builds in some claims them in place, by
+   * a new list (see `placeAreas`).
+   */
+  plots?: Plot[];
 }

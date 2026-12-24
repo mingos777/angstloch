@@ -13,7 +13,7 @@ export function assertDigArea(
   name: string,
   state: MapState,
   area: AreaSpec,
-  count: Range,
+  count: Range | undefined,
 ): void {
   assertWallBase(name, state);
   assertAreaSpec(area, count, state.grid.width, state.grid.height);

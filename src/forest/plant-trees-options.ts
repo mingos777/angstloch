@@ -1,6 +1,7 @@
 import type { Range } from '../core/range';
 import type { TileValue } from '../core/tile-value';
 import type { NoiseFunction } from '../noise/noise-function';
+import type { AreaSpec } from '../pipeline/area-spec';
 
 export interface PlantTreesOptions {
   /** Size in tiles of a feature of the density noise along the x axis, before rotation. Larger values make broader woods and glades. Defaults to 40. */
@@ -21,4 +22,8 @@ export interface PlantTreesOptions {
   density?: Range;
   /** The tile to plant. It need not be a tree: any `Tile` value goes, or a tile of the game's own (a `TileValue`). Defaults to `Tile.Tree`. */
   tile?: TileValue;
+  /** The part of the map to plant, or the kinds of plot, such as `{ plots: ['lot'] }` for the lots that `placeBuildings` left empty. Defaults to the whole map. A smaller area goes on a random spot, which may cover anything, since only untouched ground is planted. */
+  area?: AreaSpec;
+  /** How many areas to plant, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`, or to every open plot with `area.plots`. */
+  count?: Range;
 }

@@ -36,7 +36,7 @@ export function digFishbone(
     aditSpread = 10,
     crosscuts = 0.1,
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   assertFishboneOptions(options);
 
@@ -57,6 +57,7 @@ export function digFishbone(
         random,
         area,
         count,
+        'digFishbone',
         (scratch, noise, lane) => ({
           passages: layFishbone(scratch.grid, random, noise, {
             density,

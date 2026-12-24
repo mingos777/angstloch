@@ -15,7 +15,7 @@ import { MIN_SEWER_ACROSS, MIN_SEWER_ALONG } from './sewer-limits';
 export function assertSewerArea(
   state: MapState,
   area: AreaSpec,
-  count: Range,
+  count: Range | undefined,
   orientation: NonNullable<DigSewersOptions['orientation']>,
 ): void {
   const { width, height } = state.grid;

@@ -22,14 +22,19 @@ import { findCaveRegions } from './find-cave-regions';
 
 /** What `carveCaveInAreas` needs to know besides the cave itself. */
 export interface CaveAreaSettings {
+  /** The name of the step, which claims the plots it carves in. */
+  step: string;
   area: AreaSpec;
-  count: Range;
+  /** One copy when missing, or every plot of `area.plots`. */
+  count: Range | undefined;
   minRegionSize: number;
   largestOnly: boolean;
   placement: CavePlacement;
   /** The share of the cave's floor that may land on tiles that are not free, with `placement: 'overlap'`. */
   overlapShare: Range;
 }
+
+const ONE: Range = { min: 1, max: 1 };
 
 /** The regions of a cave that culling keeps: none below `minRegionSize`, and only the largest with `largestOnly`. */
 function cull(
@@ -73,7 +78,7 @@ function carveBeside(
   into: FeatureRooms,
 ): void {
   const { width, height } = state.grid;
-  const { area, count } = settings;
+  const { area, count = ONE } = settings;
   const copies = randomInt(random, count.min, count.max);
   for (let copy = 0; copy < copies; ++copy) {
     const size = {
@@ -187,7 +192,7 @@ function carveOverlap(
   into: FeatureRooms,
 ): void {
   const { width, height } = state.grid;
-  const { area, count, overlapShare } = settings;
+  const { area, count = ONE, overlapShare } = settings;
   const copies = randomInt(random, count.min, count.max);
   const boxes: Area[] = [];
   for (let copy = 0; copy < copies; ++copy) {
@@ -258,7 +263,9 @@ export function carveCaveInAreas(
     carveOverlap(state, random, settings, make, added);
     return added;
   }
-  for (const box of placeAreas(state, random, settings.area, settings.count)) {
+  for (const box of placeAreas(state, random, settings.area, settings.count, {
+    step: settings.step,
+  })) {
     addCave(added, box, layOver(state, box, make(box), settings));
   }
   return added;

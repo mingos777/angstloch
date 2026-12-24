@@ -58,7 +58,7 @@ export function layTownWall(
     gateWidth = { min: 3, max: 3 },
     tile = Tile.Wall,
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   for (const side of sides) {
     if (!SIDES.includes(side)) {
@@ -92,7 +92,9 @@ export function layTownWall(
   }
   assertRange('gateWidth', gateWidth, 1);
   assertTile('tile', tile);
-  assertRange('count', count, 0);
+  if (count) {
+    assertRange('count', count, 0);
+  }
 
   return step<Partial<LaidTownWalls>, LaidTownWalls>(
     'layTownWall',
@@ -104,7 +106,9 @@ export function layTownWall(
     },
     (state, { random }) => {
       const townWalls = [...(state.townWalls ?? [])];
-      for (const box of placeAreas(state, random, area, count)) {
+      for (const box of placeAreas(state, random, area, count, {
+        step: 'layTownWall',
+      })) {
         townWalls.push(
           buildWall(state, box, new Set(sides), inset, thickness, tile),
         );

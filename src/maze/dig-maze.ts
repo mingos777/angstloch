@@ -62,7 +62,7 @@ export function digMaze(
     patternChance = 1,
     start,
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   assertDigMazeOptions(options);
 
@@ -87,7 +87,8 @@ export function digMaze(
             start,
             width,
             height,
-            (area.width?.min ?? width) === width &&
+            !area.plots &&
+              (area.width?.min ?? width) === width &&
               (area.height?.min ?? height) === height,
           );
         }
@@ -97,6 +98,7 @@ export function digMaze(
       const starts: Point[] = [];
       for (const box of placeAreas(state, random, area, count, {
         lattice: true,
+        step: 'digMaze',
       })) {
         buildInArea(state, box, (scratch) => {
           const { width, height } = scratch.grid;

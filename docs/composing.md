@@ -47,44 +47,44 @@ const { grid, scattered, attempts, failures } = pipeline(
 
 Every ready-made step, grouped by the map it was made for, though any of them may go in any pipeline. **Needs** are the extras that an earlier step must have added, which `pipeline` checks before the first attempt; **adds** are the extras it reports (an extra that is there already is appended to, or replaced, as the step's section says). **Rock** marks the steps that dig out of rock and need a map that starts as wall. **Area** marks the steps that take an [`area`](#areas), and **count** those that also take a number of copies.
 
-| Step                                                        | What it does                                                                                          | Needs                 | Adds                                             | Rock | Area, count |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------------------------ | ---- | ----------- |
-| [`plantTrees`](steps/plant-trees.md)                        | plants trees by noise on the base tile                                                                |                       |                                                  |      |             |
-| [`layStreams`](steps/lay-streams.md)                        | lays streams and rivers, with banks and tributaries                                                   |                       | `streams`                                        |      |             |
-| [`layRoads`](steps/lay-roads.md)                            | lays roads, with crossings, branches and bridges over streams                                         |                       | `roads`, `junctions`, `exits`, `bridges`         |      |             |
-| [`placeClearings`](steps/place-clearings.md)                | clears ragged glades                                                                                  |                       | `clearings`                                      |      |             |
-| [`placeTemplates`](steps/place-templates.md)                | stamps templates in clearings or on free spots                                                        |                       | `templates`                                      |      |             |
-| [`layClearingPaths`](steps/lay-clearing-paths.md)           | lays paths from the roads to the clearings that ask for one                                           | `clearings`           | `roads`, `junctions`, `exits`, `bridges`         |      |             |
-| [`layFootbridges`](steps/lay-footbridges.md)                | joins the land that streams cut apart                                                                 | `streams`             | `bridges`                                        |      |             |
-| [`floodSwamp`](steps/flood-swamp.md)                        | floods the ground into water, reeds and mud                                                           |                       |                                                  |      |             |
-| [`floodBanks`](steps/flood-banks.md)                        | lays mud on the banks of the streams                                                                  | `streams`             |                                                  |      |             |
-| [`layRidges`](steps/lay-ridges.md)                          | lays broken ridges of rock by noise on free ground                                                    |                       |                                                  |      |             |
-| [`digFishbone`](steps/dig-fishbone.md)                      | a main shaft with adits off it                                                                        |                       | `passages`                                       | yes  | area, count |
-| [`digVeins`](steps/dig-veins.md)                            | veins that join every piece of floor, and a web of their own                                          |                       | `passages`, `rooms`, `roomExits`                 | yes  |             |
-| [`digPillarHalls`](steps/dig-pillar-halls.md)               | halls with pillars                                                                                    |                       | `rooms`, `roomShapes`, `roomGroups`              | yes  | area, count |
-| [`digRings`](steps/dig-rings.md)                            | rings joined by spokes                                                                                |                       | `passages`                                       | yes  | area, count |
-| [`placeMineRooms`](steps/place-mine-rooms.md)               | rooms in the rock, each joined to the nearest floor by a tunnel                                       |                       | `passages`, `rooms`, `roomExits`, `roomShapes`   | yes  |             |
-| [`digCellularCave`](steps/dig-cellular-cave.md)             | a cave from a cellular automaton                                                                      |                       | `rooms`, `roomShapes`, `roomGroups`              | yes  | area, count |
-| [`digNoiseCave`](steps/dig-noise-cave.md)                   | a cave from thresholded noise                                                                         |                       | `rooms`, `roomShapes`, `roomGroups`              | yes  | area, count |
-| [`placeMazeRooms`](steps/place-maze-rooms.md)               | rooms on the maze lattice, not opened yet                                                             |                       | `rooms`, `roomShapes`                            | yes  | area        |
-| [`digMaze`](steps/dig-maze.md)                              | a maze by the recursive backtracker, round whatever is there                                          |                       | `start`                                          | yes  | area, count |
-| [`openMazeRooms`](steps/open-maze-rooms.md)                 | opens the maze rooms into the maze                                                                    | `rooms`, `roomShapes` | `rooms`, `roomExits`                             |      |             |
-| [`placeScatteredRooms`](steps/place-scattered-rooms.md)     | dungeon rooms at random spots                                                                         |                       | `rooms`, `roomShapes`                            | yes  | area, count |
-| [`placePartitionedRooms`](steps/place-partitioned-rooms.md) | one dungeon room per area of a binary space partition                                                 |                       | `rooms`, `roomShapes`                            | yes  | area, count |
-| [`placeClusteredRooms`](steps/place-clustered-rooms.md)     | dungeon rooms grown off each other, clustered                                                         |                       | `rooms`, `roomShapes`                            | yes  | area, count |
-| [`placeCellBlocks`](steps/place-cell-blocks.md)             | cell blocks of a prison, entered at one end                                                           |                       | `rooms`, `roomShapes`, `roomExits`, `roomGroups` | yes  | area, count |
-| [`digSewers`](steps/dig-sewers.md)                          | a sewer: a trunk canal and branches, with walkways, bridges and cisterns                              |                       | `rooms`, `roomShapes`, `roomGroups`              | yes  | area, count |
-| [`digCatacombs`](steps/dig-catacombs.md)                    | a catacomb: a lattice of galleries, main and side, lined with niches and burial chambers, with crypts |                       | `rooms`, `roomShapes`, `roomExits`, `roomGroups` | yes  | area        |
-| [`digCorridors`](steps/dig-corridors.md)                    | joins the rooms, and every other piece of floor, by corridors                                         | `rooms`, `roomShapes` | `rooms`, `roomShapes`, `roomExits`               | yes  |             |
-| [`layTownWall`](steps/lay-town-wall.md)                     | a town wall along chosen sides, with gates                                                            |                       | `townWalls`                                      |      | area, count |
-| [`placeSquares`](steps/place-squares.md)                    | the market square of a town, which the main streets lead to                                           |                       | `rooms`, `roomShapes`                            |      | area, count |
-| [`layStreets`](steps/lay-streets.md)                        | the streets of a town, main streets and lanes, and the blocks between them                            |                       | `streets`, `blocks`, `streetEnds`                |      | area, count |
-| [`placeBuildings`](steps/place-buildings.md)                | buildings along the roads, in rows or free-standing, for a town or a village                          |                       | `rooms`, `roomShapes`, `roomExits`, `roomGroups` |      | area, count |
-| [`layAvenues`](steps/lay-avenues.md)                        | rows of trees along the streets and roads, on the verge or on the road                                |                       | `avenues`                                        |      |             |
-| [`layHedges`](steps/lay-hedges.md)                          | hedges round and across the blocks of a town, with openings                                           | `blocks`              | `hedges`                                         |      |             |
-| [`placeTombs`](steps/place-tombs.md)                        | tombs along the paths, small buildings with a door and graves inside                                  |                       | `graves`, `rooms`, `roomShapes`, `roomExits`     |      | area        |
-| [`placeGraves`](steps/place-graves.md)                      | graves in a straight grid in each block, or in rows along the roads                                   |                       | `graves`, `rooms`, `roomShapes`, `roomExits`     |      | area, count |
-| [`openExits`](steps/open-exits.md)                          | carves exits into the border, or opens the outfalls of sewers or the gates of a town wall             |                       | `exits`                                          |      |             |
+| Step                                                        | What it does                                                                                          | Needs                 | Adds                                                      | Rock | Area, count |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------- | ---- | ----------- |
+| [`plantTrees`](steps/plant-trees.md)                        | plants trees by noise on the base tile                                                                |                       |                                                           |      | area, count |
+| [`layStreams`](steps/lay-streams.md)                        | lays streams and rivers, with banks and tributaries                                                   |                       | `streams`                                                 |      |             |
+| [`layRoads`](steps/lay-roads.md)                            | lays roads, with crossings, branches and bridges over streams                                         |                       | `roads`, `junctions`, `exits`, `bridges`                  |      |             |
+| [`placeClearings`](steps/place-clearings.md)                | clears ragged glades                                                                                  |                       | `clearings`                                               |      |             |
+| [`placeTemplates`](steps/place-templates.md)                | stamps templates in clearings or on free spots                                                        |                       | `templates`                                               |      |             |
+| [`layClearingPaths`](steps/lay-clearing-paths.md)           | lays paths from the roads to the clearings that ask for one                                           | `clearings`           | `roads`, `junctions`, `exits`, `bridges`                  |      |             |
+| [`layFootbridges`](steps/lay-footbridges.md)                | joins the land that streams cut apart                                                                 | `streams`             | `bridges`                                                 |      |             |
+| [`floodSwamp`](steps/flood-swamp.md)                        | floods the ground into water, reeds and mud                                                           |                       |                                                           |      |             |
+| [`floodBanks`](steps/flood-banks.md)                        | lays mud on the banks of the streams                                                                  | `streams`             |                                                           |      |             |
+| [`layRidges`](steps/lay-ridges.md)                          | lays broken ridges of rock by noise on free ground                                                    |                       |                                                           |      |             |
+| [`digFishbone`](steps/dig-fishbone.md)                      | a main shaft with adits off it                                                                        |                       | `passages`                                                | yes  | area, count |
+| [`digVeins`](steps/dig-veins.md)                            | veins that join every piece of floor, and a web of their own                                          |                       | `passages`, `rooms`, `roomExits`                          | yes  |             |
+| [`digPillarHalls`](steps/dig-pillar-halls.md)               | halls with pillars                                                                                    |                       | `rooms`, `roomShapes`, `roomGroups`                       | yes  | area, count |
+| [`digRings`](steps/dig-rings.md)                            | rings joined by spokes                                                                                |                       | `passages`                                                | yes  | area, count |
+| [`placeMineRooms`](steps/place-mine-rooms.md)               | rooms in the rock, each joined to the nearest floor by a tunnel                                       |                       | `passages`, `rooms`, `roomExits`, `roomShapes`            | yes  |             |
+| [`digCellularCave`](steps/dig-cellular-cave.md)             | a cave from a cellular automaton                                                                      |                       | `rooms`, `roomShapes`, `roomGroups`                       | yes  | area, count |
+| [`digNoiseCave`](steps/dig-noise-cave.md)                   | a cave from thresholded noise                                                                         |                       | `rooms`, `roomShapes`, `roomGroups`                       | yes  | area, count |
+| [`placeMazeRooms`](steps/place-maze-rooms.md)               | rooms on the maze lattice, not opened yet                                                             |                       | `rooms`, `roomShapes`                                     | yes  | area        |
+| [`digMaze`](steps/dig-maze.md)                              | a maze by the recursive backtracker, round whatever is there                                          |                       | `start`                                                   | yes  | area, count |
+| [`openMazeRooms`](steps/open-maze-rooms.md)                 | opens the maze rooms into the maze                                                                    | `rooms`, `roomShapes` | `rooms`, `roomExits`                                      |      |             |
+| [`placeScatteredRooms`](steps/place-scattered-rooms.md)     | dungeon rooms at random spots                                                                         |                       | `rooms`, `roomShapes`                                     | yes  | area, count |
+| [`placePartitionedRooms`](steps/place-partitioned-rooms.md) | one dungeon room per area of a binary space partition                                                 |                       | `rooms`, `roomShapes`                                     | yes  | area, count |
+| [`placeClusteredRooms`](steps/place-clustered-rooms.md)     | dungeon rooms grown off each other, clustered                                                         |                       | `rooms`, `roomShapes`                                     | yes  | area, count |
+| [`placeCellBlocks`](steps/place-cell-blocks.md)             | cell blocks of a prison, entered at one end                                                           |                       | `rooms`, `roomShapes`, `roomExits`, `roomGroups`          | yes  | area, count |
+| [`digSewers`](steps/dig-sewers.md)                          | a sewer: a trunk canal and branches, with walkways, bridges and cisterns                              |                       | `rooms`, `roomShapes`, `roomGroups`                       | yes  | area, count |
+| [`digCatacombs`](steps/dig-catacombs.md)                    | a catacomb: a lattice of galleries, main and side, lined with niches and burial chambers, with crypts |                       | `rooms`, `roomShapes`, `roomExits`, `roomGroups`          | yes  | area        |
+| [`digCorridors`](steps/dig-corridors.md)                    | joins the rooms, and every other piece of floor, by corridors                                         | `rooms`, `roomShapes` | `rooms`, `roomShapes`, `roomExits`                        | yes  |             |
+| [`layTownWall`](steps/lay-town-wall.md)                     | a town wall along chosen sides, with gates                                                            |                       | `townWalls`                                               |      | area, count |
+| [`placeSquares`](steps/place-squares.md)                    | the market square of a town, which the main streets lead to                                           |                       | `rooms`, `roomShapes`                                     |      | area, count |
+| [`layStreets`](steps/lay-streets.md)                        | the streets of a town, main streets and lanes, and the blocks between them                            |                       | `streets`, `blocks`, `streetEnds`, `plots`                |      | area, count |
+| [`placeBuildings`](steps/place-buildings.md)                | buildings along the roads, in rows or free-standing, for a town or a village                          |                       | `rooms`, `roomShapes`, `roomExits`, `roomGroups`, `plots` |      | area, count |
+| [`layAvenues`](steps/lay-avenues.md)                        | rows of trees along the streets and roads, on the verge or on the road                                |                       | `avenues`                                                 |      |             |
+| [`layHedges`](steps/lay-hedges.md)                          | hedges round and across the blocks of a town, with openings                                           | `blocks`              | `hedges`, `plots`                                         |      |             |
+| [`placeTombs`](steps/place-tombs.md)                        | tombs along the paths, small buildings with a door and graves inside                                  |                       | `graves`, `rooms`, `roomShapes`, `roomExits`              |      | area        |
+| [`placeGraves`](steps/place-graves.md)                      | graves in a straight grid in each block, or in rows along the roads                                   |                       | `graves`, `rooms`, `roomShapes`, `roomExits`              |      | area, count |
+| [`openExits`](steps/open-exits.md)                          | carves exits into the border, or opens the outfalls of sewers or the gates of a town wall             |                       | `exits`                                                   |      |             |
 
 The presets are these steps in this order: a forest is `plantTrees`, then the outdoor steps it is given; a cave is `digCellularCave` or `digNoiseCave`, `digVeins` and `openExits`; a mine is one layout step, then `digNoiseCave` and `digVeins` for caverns, `placeMineRooms` and `openExits`; a maze is `placeMazeRooms`, `digMaze`, `openMazeRooms` and `openExits`; a room-first dungeon is `placeScatteredRooms` or `placePartitionedRooms`, then `digCorridors`; a grown dungeon is `placeClusteredRooms`, then `digCorridors`; a town is `layTownWall`, `placeSquares`, `layStreets`, `placeBuildings` and `openExits` at the gates, with `layHedges` before the buildings and `layAvenues` after them (or, on the verge, before the hedges) when they are given; a graveyard is `layTownWall`, `layStreets`, `layAvenues`, `layHedges`, `placeTombs`, `placeGraves` and `openExits` at the gates; a swamp is `plantTrees`, then `layStreams`, `floodSwamp`, `placeTemplates` and `layFootbridges`, as far as they are given. The building blocks for steps of your own are [`MapState`](#mapstate) and its helpers, [`pruneVerge`](#verges-and-pruneverge) and [areas](#areas).
 
@@ -100,6 +100,7 @@ The map while it is built: `{ grid, base, prunable, reserved, ...extras }`.
 - `base` is the tile the map started as. A tile that still holds it is untouched ground.
 - `prunable` is a `Uint8Array` with a byte per tile, row by row: 1 where the tile is ground cover that a later step may remove (a tree), 0 elsewhere. A step that lays something down clears the byte of its tiles, so that a later step does not take a wall or a road for ground cover. `stampTile(state, x, y, tile)` sets a tile and clears its byte in one go, and throws a `RangeError` outside the grid.
 - `reserved` is a `Uint8Array` with a byte per tile, row by row, holding a `Reserve` value. `Reserve.None` (0) is a tile that a step may build on, `Reserve.Solid` (1) is one that no step digs through, such as the wall and floor of a room or a template, and `Reserve.Openable` (2) is also never dug through but may be opened as an exit, which is what a room's potential exits are. A room needs this because its wall is `Tile.Wall`, just like the rock round it. `emptyMap` starts it all `None`, and `stampTile` leaves it alone. The values are part of the contract: new ones may be added, existing ones never change.
+- `plots` is a list of `Plot`, the pieces of ground that steps have marked for later steps, absent until one has (see [Plots](#plots)). It is an extra like the ones below, but a step that builds in a plot claims it in place, by a new list.
 - The extras are what the steps return: `streams`, `roads`, and so on.
 
 `reserveTile(state, x, y, kind)` sets the byte of a tile, and throws a `RangeError` outside the grid. `openReserved(state, x, y)` records that an exit was opened on a tile: the tile and every `Openable` tile around it, diagonals included, become `Solid`, so that no two exits end up side by side.
@@ -152,7 +153,7 @@ A verge is the strip beside a feature that is kept clear of ground cover. Steps 
 
 A step that makes a feature (a cave, a maze, a room layout) can build it in part of the map. Such a step takes two options, which every feature step has, and which this section describes once:
 
-- `area`, an `AreaSpec`: `{ width?: Range; height?: Range; x?: AreaWindow; y?: AreaWindow; gravity?: AreaGravity }`, the size in tiles of the part it builds in, and where it may go. A size is drawn from each range for every copy. A missing range is the size of the map, so a step without an `area` builds on the whole map, as it always did. An area may be smaller than the map but never larger: a range that is not whole numbers of at least 1, or reaches beyond the map, throws a `RangeError` when the pipeline starts. `x` and `y` are windows and `gravity` a pull toward a side, see [Where an area goes](#where-an-area-goes).
+- `area`, an `AreaSpec`: `{ width?: Range; height?: Range; x?: AreaWindow; y?: AreaWindow; gravity?: AreaGravity; plots?: readonly string[] }`, the size in tiles of the part it builds in, and where it may go. A size is drawn from each range for every copy. A missing range is the size of the map, so a step without an `area` builds on the whole map, as it always did. An area may be smaller than the map but never larger: a range that is not whole numbers of at least 1, or reaches beyond the map, throws a `RangeError` when the pipeline starts. `x` and `y` are windows and `gravity` a pull toward a side, see [Where an area goes](#where-an-area-goes). `plots` builds in ground that earlier steps marked instead, see [Plots](#plots).
 - `count`, a `Range` of whole numbers of at least 0, default 1 to 1: how many copies of the feature to make. Each copy gets a spot of its own. A `count` above 1 with an area as big as the map throws a `RangeError`, since two copies cannot fit. A smaller `area` with a `count` of 2 gives two features on the map.
 
 A copy that is as big as the map takes the whole map. Any other goes on a random free spot: a box whose tiles, and a margin of one tile round it, are all [free](#mapstate) (untouched ground or ground cover that nothing has reserved). The copies of one step never touch, and floor that earlier steps dug is not free, so a feature never lands on another. After 100 tries without a spot, an ordinary `Error` is thrown, which `pipeline` answers with a new map. A feature in a smaller area is built on a scratch map the size of the box, so it knows nothing of the rest of the map; a symmetry mirrors about the center of the area. The cave steps have a `placement` option with two more rules, a spot beside what is there and a spot over it (see [`digCellularCave`](steps/dig-cellular-cave.md)). Later rules, such as keeping off roads, may be added.
@@ -217,9 +218,84 @@ digCellularCave({
 
 On the lattice a box slides two tiles at a time, and its target is snapped down to an even coordinate. A box as big as the map takes the whole map, whatever the gravity. Gravity cannot be given with a window: one with `x` or `y`, an unknown `toward` or a `strength` outside 0 to 1 throws a `RangeError` when the pipeline starts, and the cave steps throw one when they are made for gravity with `placement: 'beside'`.
 
+### Plots
+
+Some steps mark the pieces of ground they leave as plots, for later steps to fill. They are listed in the `plots` of the state, each a `Plot`:
+
+| Field    | Meaning                                                                                                                                                                                                                                                                                                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`   | What the ground is, for a later step to choose by. [`layStreets`](steps/lay-streets.md) marks each of its blocks as a `'block'`, [`placeBuildings`](steps/place-buildings.md#empty-lots) each lot that `fill` left empty as a `'lot'`, and [`layHedges`](steps/lay-hedges.md) the ground inside a hedge round a block as a `'garden'`. A step of yours may use any string. |
+| `area`   | Its rectangle, an `Area` in the coordinates of the map.                                                                                                                                                                                                                                                                                                                    |
+| `usedBy` | The name of the step that claimed it, or claimed a plot that overlaps it. Absent while nothing has.                                                                                                                                                                                                                                                                        |
+
+`area.plots` names the kinds to build in, instead of a size and a place. The step then runs once in each open plot of those kinds, and claims it:
+
+<!-- map: area-plots -->
+
+```ts
+import {
+  emptyMap,
+  pipeline,
+  Tile,
+  layStreets,
+  placeGraves,
+  placeBuildings,
+} from 'angstloch';
+
+const result = pipeline(
+  emptyMap({ width: 80, height: 25, tile: Tile.Grass }),
+  [
+    layStreets(),
+    placeGraves({ area: { plots: ['block'] }, count: { min: 1, max: 1 } }),
+    placeBuildings(),
+  ],
+  { random: mulberry32(1) },
+);
+```
+
+```text
+""""""""""""""""""""=""""""""""""""""""""===""""""""""""""""="""""""""""""""""""
+"†"†"†"""†"†"†"""†"†=""""""""""""""""""""===######""""""""""="""""""""""""""""""
+""""""""""""""""""""=""""""""""""""""""""===#....#""""""""""="""""""""""""""""""
+"†"†"†"†"†"†"†"†"†"†=""""""""""""""""""""===+....#""""""""""="""""""""""""""""""
+""""""""""""""""""""=""""""""""""""""""""===#....#""""""""""="""""""########""""
+"†"""†"†"""†"†"†"†"†=""""""""""""########===#....#""""""""""=########..+...#""""
+""""""""""""""""""""=###+#"""""""#..#...#===######"####+##""=#..+...#..#...#""""
+"†"†"†"†"†"†"†"†"†"†=#...#"""""""#..#...#==="""""""#..#..#""=#..#...#.##.###""""
+""""""""""""""""""""=#...#"#######......#===#+######..#..#""=#+###+##..#...#""""
+"†"†"†"†"†"†"†"†"†"†=#...#"#..#..#..#...#===#......#..+..#""=#..#...#..#...#""""
+""""""""""""""""""""=#...#"#.....#####+##===#..#...#+#####""=#..#...####+###""""
+"†"†"T"""†"†"†"†"†"†=##+##"#####+#"""""""===####+###""""""""=##+#####"""""""""""
+================================================================================
+================================================================================
+================================================================================
+"#####+#+####""=###+#+###"###+####"""==="""""""##+###+####"=="""""""##+##+###"""
+"#..#..#....#""=#...#...#"#...#..#"""===#####+##...#..#..#"==####+#"#...#...#"""
+"#.....#....#""=#...#...#"#...+..#"""===#......#...#..#..#"==#....#"#...#...#"""
+"#..#..#....#""=##+##...#"#...#..#"""===#...#..#####..+..#"==#....#"###+#...#"""
+"#####+#....#""=#...#...#"#...#..#"""===#...#..#"""#..#..#"==######"#...###+#"""
+"""""""#+####""=#...#####"#####+##"""===########"""#######"=="""""""#...#"""""""
+"""""""""""""""=##+##""""""""""""""""==="""""""""""""""""""=="""""""###+#"""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+"""""""""""""""="""""""""""""""""""""==="""""""""""""""""""=="""""""""""""""""""
+```
+
+<!-- /map -->
+
+- **Open plots.** A plot is open when no step has claimed it, and every tile of it is [free](#mapstate) when the step runs. So a plot that a road, a building or a hedge has been laid on since is passed over, and one with trees on it is not, unless the step that planted them claimed it.
+- **Claims.** A claim closes the plot, and every plot marked so far that overlaps it. A plot marked later on the same ground is open, so `layStreets` in a block claims the block and leaves smaller ones. A claim holds off only the steps that ask for plots: any other step still builds on whatever is free there.
+- **`count`** says how many plots to use, picked at random. Without it, all of them are used, where a step without `plots` makes one copy. When fewer are open, the step uses what there is, and with none it does nothing: a lack of plots never fails the map, and neither does a kind that no step marks, so check the spelling.
+- **On its own.** `area.plots` with any other field of `area`, or with no kind in it, throws a `RangeError` when the pipeline starts.
+- **Size.** The box is the plot, whatever its size. A step that cannot work in a box that small fails the attempt, as it does in an `area` of that size. On the lattice the box is the largest in the plot with an even corner and odd sizes.
+- **`placeTombs`, `placeMazeRooms` and `digCatacombs`**, which work in one area only, work in every open plot. The `count` of `placeTombs` is then the number of tombs in each.
+- **Not everywhere.** [`placeBuildings`](steps/place-buildings.md) takes no plots, since it builds along the roads inside its area and a plot holds none. The cave steps take them only with `placement: 'free'`, and `digMaze` only without a `start`. Each throws a `RangeError` otherwise.
+
+A step of your own marks plots by returning the list with its own appended, and naming it in its `adds`: `plots: [...(state.plots ?? []), { kind: 'field', area }]`.
+
 The building blocks are public, for steps of your own:
 
-- `assertAreaSpec(area, count, width, height, { lattice? })` checks the two options against the size of the map, the windows and the gravity included. Call it from the `validate` of the step, with `lattice: true` when the boxes go on the lattice.
-- `placeAreas(state, random, area, count, { lattice?, overlap?, accepts? })` returns one box (`Area`: `x`, `y`, `width`, `height`) per copy, or throws when a copy finds no spot. With `lattice: true` the boxes have odd sizes and start on even coordinates, so that a maze or the rooms of a lattice line up with the map's lattice. The windows of `area` limit the spots and its gravity slides the boxes, as above. With `overlap: true` a spot need only be clear of the other boxes, and may cover anything. With `accepts: (box) => boolean`, a box must also pass it: it is asked about every spot that is otherwise clear, about every step of a gravity slide (the slide stops at the first step it turns down), and about the whole map for a box as big as the map, which throws when turned down. A step uses it to turn spots down by what they hold.
+- `assertAreaSpec(area, count, width, height, { lattice? })` checks the two options against the size of the map, the windows, the gravity and the plots included. A missing `count` (`undefined`) is one copy. Call it from the `validate` of the step, with `lattice: true` when the boxes go on the lattice.
+- `placeAreas(state, random, area, count, { lattice?, overlap?, accepts?, step? })` returns one box (`Area`: `x`, `y`, `width`, `height`) per copy, or throws when a copy finds no spot. With `lattice: true` the boxes have odd sizes and start on even coordinates, so that a maze or the rooms of a lattice line up with the map's lattice. The windows of `area` limit the spots and its gravity slides the boxes, as above. With `overlap: true` a spot need only be clear of the other boxes, and may cover anything. With `accepts: (box) => boolean`, a box must also pass it: it is asked about every spot that is otherwise clear, about every step of a gravity slide (the slide stops at the first step it turns down), and about the whole map for a box as big as the map, which throws when turned down. A step uses it to turn spots down by what they hold. With `area.plots` the boxes are the open plots, claimed under the name in `step` (`'unnamed'` without one), and `accepts` passes over the plots it turns down. Pass the `count` of the caller as it is, `undefined` when there is none, so that all the plots are used.
 - `placeBeside(state, random, size, floor)` picks a spot for a shape that is already made: `size` is its `width` and `height`, and `floor` lists its floor tiles in its own coordinates. It tries 100 random spots and returns the box at the one where every floor tile and the 8 tiles round it are free, nearest the dug ground, or `undefined` when none fits. The step stamps the shape itself.
 - `buildInArea(state, box, build)` makes a scratch `MapState` from a copy of the box (the grid, `prunable` and `reserved`), runs `build` on it, copies the three back and returns what `build` returned. Coordinates in `build` start at the corner of the box, so the step shifts the extras it returns by the box's `x` and `y` itself. When `build` throws, the map is left as it was. For a box as big as the map the result is the same as building in place.

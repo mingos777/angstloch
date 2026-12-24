@@ -17,6 +17,7 @@ import type {
   MinePassage,
   PlacedClearing,
   Point,
+  Plot,
   Room,
   RoomGroup,
   RoomShape,
@@ -73,6 +74,7 @@ interface Extras {
   roomShapes: RoomShape[];
   start: Point;
   blocks: Area[];
+  plots: Plot[];
   streetEnds: StreetEnd[];
   townWalls: TownWall[];
 }
@@ -331,6 +333,60 @@ const TOWN_STREETS: CardSpec[] = ['layStreets'];
 /** The streets of a town, with buildings along them. */
 const TOWN: CardSpec[] = ['layStreets', 'placeBuildings'];
 
+/** A town with trees on its empty lots and in its parks, the hedged blocks without houses. */
+const TOWN_WITH_WOODS: CardSpec[] = [
+  'layStreets',
+  'layHedges',
+  ['placeBuildings', { fill: '0.6', hedged: '0.5' }],
+  [
+    'plantTrees',
+    {
+      areaPlots: 'lot,garden',
+      countMin: '',
+      countMax: '',
+      densityMin: '0.15',
+      densityMax: '0.35',
+    },
+  ],
+];
+
+/** A town with one of its blocks taken as a churchyard: graves in a plot, then buildings along the rest. */
+const TOWN_WITH_CHURCHYARD: CardSpec[] = [
+  'layStreets',
+  ['placeGraves', { areaPlots: 'block' }],
+  'placeBuildings',
+];
+
+/** Every gate of a wall, opened as road. */
+const OPEN_GATES: CardSpec = [
+  'openExits',
+  {
+    at: 'gates',
+    countMin: String(Number.MAX_SAFE_INTEGER),
+    countMax: String(Number.MAX_SAFE_INTEGER),
+    tile: '5',
+  },
+];
+
+/** A town with some lots left empty, and a hedge round each, with a gate in every side. */
+const TOWN_WITH_LOTS: CardSpec[] = [
+  'layStreets',
+  ['placeBuildings', { fill: '0.6' }],
+  [
+    'layTownWall',
+    {
+      areaPlots: 'lot',
+      countMin: '',
+      countMax: '',
+      inset: '0',
+      gateWidthMin: '1',
+      gateWidthMax: '1',
+      tile: '4',
+    },
+  ],
+  OPEN_GATES,
+];
+
 /** A town round a market square. */
 const TOWN_WITH_SQUARE: CardSpec[] = [
   'placeSquares',
@@ -344,15 +400,7 @@ const WALLED_TOWN: CardSpec[] = [
   'placeSquares',
   'layStreets',
   'placeBuildings',
-  [
-    'openExits',
-    {
-      at: 'gates',
-      countMin: String(Number.MAX_SAFE_INTEGER),
-      countMax: String(Number.MAX_SAFE_INTEGER),
-      tile: '5',
-    },
-  ],
+  OPEN_GATES,
 ];
 
 /** The town of the preset with `avenues` and `hedges`: boulevards, hedged gardens and parks. */
@@ -363,7 +411,7 @@ const TOWN_WITH_TREES: CardSpec[] = [
   'layHedges',
   ['placeBuildings', { hedged: '0.7' }],
   ['layAvenues', { on: 'road', roads: 'main' }],
-  WALLED_TOWN[4] as CardSpec,
+  OPEN_GATES,
 ];
 
 /** The steps of `generateGraveyard`, with its defaults: every gate opened as road. */
@@ -393,7 +441,7 @@ const GRAVEYARD: CardSpec[] = [
   ['layHedges', { around: '0.25', split: '0.1' }],
   'placeTombs',
   'placeGraves',
-  WALLED_TOWN[4] as CardSpec,
+  OPEN_GATES,
 ];
 
 /** Special buildings of a town, as the template editor exports them: a church with an apse and a guildhall on the streets, a town hall facing the square and a pavilion in it. */
@@ -451,7 +499,7 @@ const TOWN_WITH_TEMPLATES: CardSpec[] = [
   'placeSquares',
   'layStreets',
   ['placeBuildings', { templates: TOWN_TEMPLATES }],
-  WALLED_TOWN[4] as CardSpec,
+  OPEN_GATES,
 ];
 
 /** Hills: heather (a tile of the game's own, 130), a few trees, a stream, a track one tile wide, ridges of rock, a stone circle and footbridges. */
@@ -1101,6 +1149,20 @@ function paint(): void {
       );
     }
   }
+  if (show.has('showPlots')) {
+    // an outline inside every plot, white while no step has claimed it
+    context.lineWidth = Math.max(1, tileSize / 6);
+    for (const { area, usedBy } of extras.plots ?? []) {
+      context.strokeStyle =
+        usedBy === undefined ? Color.BrightWhite : Color.BrightBlack;
+      context.strokeRect(
+        area.x * tileSize + tileSize / 2,
+        area.y * tileSize + tileSize / 2,
+        (area.width - 1) * tileSize,
+        (area.height - 1) * tileSize,
+      );
+    }
+  }
   if (show.has('showGates')) {
     // an outline round every gate of a town wall
     context.strokeStyle = Color.BrightYellow;
@@ -1260,6 +1322,10 @@ function render(): void {
               roomGroups: extras.roomGroups,
               roomShapes: extras.roomShapes,
               start: extras.start,
+              blocks: extras.blocks,
+              plots: extras.plots,
+              streetEnds: extras.streetEnds,
+              townWalls: extras.townWalls,
             },
           });
         },
@@ -1465,6 +1531,17 @@ document.querySelector('#load-town-streets')?.addEventListener('click', () => {
 document.querySelector('#load-town')?.addEventListener('click', () => {
   setGrassCards(TOWN);
 });
+document.querySelector('#load-town-lots')?.addEventListener('click', () => {
+  setGrassCards(TOWN_WITH_LOTS);
+});
+document.querySelector('#load-town-woods')?.addEventListener('click', () => {
+  setGrassCards(TOWN_WITH_WOODS);
+});
+document
+  .querySelector('#load-town-churchyard')
+  ?.addEventListener('click', () => {
+    setGrassCards(TOWN_WITH_CHURCHYARD);
+  });
 document.querySelector('#load-town-square')?.addEventListener('click', () => {
   setGrassCards(TOWN_WITH_SQUARE);
 });

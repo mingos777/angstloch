@@ -52,6 +52,19 @@ function assertWindow(
   }
 }
 
+/** Throws a `RangeError` unless the plots are a list of at least one kind, given on their own. */
+function assertPlots({ plots = [], ...rest }: AreaSpec): void {
+  if (plots.length === 0) {
+    throw new RangeError('area.plots must name at least one kind of plot');
+  }
+  const given = Object.entries(rest).find(([, value]) => Boolean(value));
+  if (given) {
+    throw new RangeError(
+      `area.plots cannot be used with area.${given[0]}: a plot has its own size and place`,
+    );
+  }
+}
+
 /** Where gravity may pull. */
 const TOWARD: readonly AreaGravity['toward'][] = [
   'left',
@@ -89,16 +102,24 @@ function assertGravity(gravity: AreaGravity, windowed: boolean): void {
  * (`x`, `y`) is whole numbers with `min <= max` and a known anchor that leaves
  * a spot for the largest box. With `lattice` (the boxes start on even
  * coordinates), a window must hold an even coordinate. A `gravity` needs a
- * known `toward`, a `strength` from 0 to 1, and no window.
+ * known `toward`, a `strength` from 0 to 1, and no window. `plots` need at least
+ * one kind and no other field of `area`, and any `count` goes with them. A
+ * missing `count` is one copy.
  */
 export function assertAreaSpec(
   area: AreaSpec,
-  count: Range,
+  count: Range | undefined,
   width: number,
   height: number,
   { lattice = false }: { lattice?: boolean } = {},
 ): void {
-  assertRange('count', count, 0);
+  if (count) {
+    assertRange('count', count, 0);
+  }
+  if (area.plots) {
+    assertPlots(area);
+    return;
+  }
   for (const [name, range, limit] of [
     ['area.width', area.width, width],
     ['area.height', area.height, height],
@@ -115,7 +136,7 @@ export function assertAreaSpec(
   const wholeMap =
     (area.width?.min ?? width) === width &&
     (area.height?.min ?? height) === height;
-  if (count.max > 1 && wholeMap) {
+  if (count && count.max > 1 && wholeMap) {
     throw new RangeError(
       `count.max (${String(count.max)}) must be 1 when the area is as big as the map, since two copies cannot fit`,
     );

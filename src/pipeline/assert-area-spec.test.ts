@@ -284,4 +284,39 @@ describe('assertAreaSpec', () => {
       expect(call).toThrow(RangeError);
     });
   });
+
+  it('accepts plots with any count, or none', () => {
+    // given
+    const area = { plots: ['block'] };
+
+    // when
+    const call = () => {
+      assertAreaSpec(area, { min: 1, max: 5 }, 80, 50);
+      assertAreaSpec(area, undefined, 80, 50);
+    };
+
+    // then
+    expect(call).not.toThrow();
+  });
+
+  it.each([
+    ['no kind of plot', { plots: [] }],
+    ['plots with a width', { plots: ['block'], width: { min: 5, max: 5 } }],
+    ['plots with a window', { plots: ['block'], x: { min: 5, max: 5 } }],
+    [
+      'plots with gravity',
+      { plots: ['block'], gravity: { toward: 'top', strength: 1 } as const },
+    ],
+  ])('throws a RangeError for %s', (_, area) => {
+    // given
+    const count = { min: 1, max: 1 };
+
+    // when
+    const call = () => {
+      assertAreaSpec(area, count, 80, 50);
+    };
+
+    // then
+    expect(call).toThrow(RangeError);
+  });
 });

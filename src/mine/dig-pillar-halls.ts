@@ -39,7 +39,7 @@ export function digPillarHalls(
     pillarRagged = 0.5,
     pillarJitter = 0.5,
     area = {},
-    count = { min: 1, max: 1 },
+    count,
   } = options;
   assertPillarOptions(options);
 
@@ -52,33 +52,40 @@ export function digPillarHalls(
       },
     },
     (state, { random }) => {
-      const { areas } = digInAreas(state, random, area, count, (scratch) => {
-        const laid = layPillars(scratch.grid, random, {
-          density,
-          halls,
-          hallSize,
-          hallRagged,
-          pillarSize,
-          pillarSpacing,
-          pillarRagged,
-          pillarJitter,
-          protect: scratch.reserved,
-        });
-        return {
-          passages: laid.passages,
-          halls: laid.halls.map((hall) => {
-            const tiles: Point[] = [];
-            for (let y = hall.y; y < hall.y + hall.height; ++y) {
-              for (let x = hall.x; x < hall.x + hall.width; ++x) {
-                if (scratch.grid.get(x, y) === Tile.Floor) {
-                  tiles.push({ x, y });
+      const { areas } = digInAreas(
+        state,
+        random,
+        area,
+        count,
+        'digPillarHalls',
+        (scratch) => {
+          const laid = layPillars(scratch.grid, random, {
+            density,
+            halls,
+            hallSize,
+            hallRagged,
+            pillarSize,
+            pillarSpacing,
+            pillarRagged,
+            pillarJitter,
+            protect: scratch.reserved,
+          });
+          return {
+            passages: laid.passages,
+            halls: laid.halls.map((hall) => {
+              const tiles: Point[] = [];
+              for (let y = hall.y; y < hall.y + hall.height; ++y) {
+                for (let x = hall.x; x < hall.x + hall.width; ++x) {
+                  if (scratch.grid.get(x, y) === Tile.Floor) {
+                    tiles.push({ x, y });
+                  }
                 }
               }
-            }
-            return { box: hall, tiles };
-          }),
-        };
-      });
+              return { box: hall, tiles };
+            }),
+          };
+        },
+      );
       const added: FeatureRooms = {
         rooms: [...(state.rooms ?? [])],
         roomShapes: [...(state.roomShapes ?? [])],

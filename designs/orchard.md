@@ -7,7 +7,7 @@ Design in progress, not started. Items marked (decided) are settled; the rest is
 - **Two steps** (decided): `plantOrchard`, spaced trees on a straight grid, and `plantVineyard`, solid rows of vines at any angle, straight or slightly curved.
 - **Not one step with an angle.** Spaced trees on angled rows lose their direction: at 45 degrees with a gap of 1, the rows read equally well at right angles to the way they were laid. So angled rows are solid, and spaced trees keep to a straight grid.
 - **A preset comes after the steps** (decided), with a design talk of its own: lanes, hedges and a farmhouse, or as part of the farmland.
-- **Plots come first** (decided in `designs/plots.md`). Both steps take `area` and `count` like any other, so they get `plots` through `AreaSpec` and need no code of their own to find blocks, lots and gardens.
+- **Plots** are done (see Plots in `docs/composing.md`). Both steps take `area` and `count` like any other, so they get `plots` through `AreaSpec` and need no code of their own to find blocks, lots and gardens.
 
 ## Common to both
 
@@ -77,7 +77,7 @@ None left before task 1. The shape of the cross paths is settled in task 4, and 
 
 ## Tasks
 
-After the plots. Each task includes the playground, the docs with an example map, and the changelog.
+Each task includes the playground, the docs with an example map, and the changelog.
 
 1. `plantOrchard`, with the grid shared with `placeGraves`. The graveyard maps must not change.
 2. `Tile.Vine` and `plantVineyard` with straight rows: `angle`, `passage`, `headland`, `fill`.

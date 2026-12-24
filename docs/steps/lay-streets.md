@@ -33,7 +33,7 @@ const { grid, streets, blocks, streetEnds } = pipeline(
 - **Joined.** Every lane meets a street at one end at least, and the main streets meet the spine, so every street tile reaches every other along the streets. A lane runs on to whatever is at its other end: a street, an open side, which it runs off, or the ground of a gap.
 - **Closed sides.** A street that heads for a side that is not open stops short of it, by 2 tiles up to a third of its length, picked at random. The ground it leaves between the two blocks it splits, the gap, is in no block.
 - **Reserved tiles** are left as they are: the step paints `Road` over every tile of a street that is not [reserved](../composing.md#mapstate), whatever the tile, and reserves nothing itself. A reserved tile in a street's way breaks the street there.
-- **Adds** `streets`, `blocks` and `streetEnds`, in the coordinates of the map. When the state has them already, from an earlier `layStreets`, its own are appended.
+- **Adds** `streets`, `blocks`, `streetEnds` and `plots`, in the coordinates of the map. When the state has them already, from an earlier step, its own are appended.
 
 ## Irregularity
 
@@ -67,6 +67,8 @@ When a town wall of [`layTownWall`](lay-town-wall.md) lies wholly in the area (t
 | `area`        | The rectangle of tiles it covers. Streets never overlap; they meet edge to edge. |
 
 `blocks` is a list of `Area`, the rectangles of ground between the streets, each bounded by streets, the edges of the area and gaps. A block may have a dead-end lane, or a gap, beside it, but never holds a street tile.
+
+`plots` holds each block again, as a [plot](../composing.md#plots) of kind `'block'`, for a later step to build in: `placeGraves({ area: { plots: ['block'] }, count: { min: 1, max: 1 } })` makes a graveyard of one block of a town. `layStreets` with `area: { plots: ['block'] }` cuts the blocks of an earlier `layStreets` into smaller ones.
 
 `streetEnds` is a list of `StreetEnd`, one for every street that runs off an open side, or out through a gate to the edge of the area (or, for a gate on that edge, at the gate itself): `side`, the side it runs off; `x` and `y`, its first tile on the edge, the leftmost or the topmost; and `width`, the tiles it covers along the edge from there. On an area as big as the map these are the tiles where the streets leave the map, for the game to join the next district; on a smaller area they are where the streets reach its edge, for a road of your own to meet.
 

@@ -9,7 +9,8 @@ import type { AreaWindow } from './area-window';
  * builds on the whole map. An area may be smaller than the map but never
  * larger. A window on an axis limits where the box goes along it; a missing
  * window leaves the axis free. Gravity, given instead of the windows, slides
- * the box toward a side, a corner or the middle.
+ * the box toward a side, a corner or the middle. `plots`, given instead of all
+ * of these, builds in the plots that earlier steps marked.
  */
 export interface AreaSpec {
   /** The width in tiles, whole numbers of at least 1. Defaults to the width of the map. */
@@ -22,4 +23,6 @@ export interface AreaSpec {
   y?: AreaWindow<'top' | 'center' | 'bottom'>;
   /** A pull toward a side, a corner or the middle of the map, which stops on whatever is in the way. Cannot be given with `x` or `y`. Defaults to none. */
   gravity?: AreaGravity;
+  /** The kinds of plot to build in, such as `['block']`: the step runs once in each open plot of these kinds that earlier steps marked, or in as many as its `count` says, picked at random, and claims it. Does nothing when there is none. Cannot be given with any other field. */
+  plots?: readonly string[];
 }
