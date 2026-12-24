@@ -4,12 +4,14 @@ import type { MapStep } from '../pipeline/map-step';
 import { placeAreas } from '../pipeline/place-areas';
 import { step } from '../pipeline/step';
 import { createWalledShape } from '../rooms/create-walled-shape';
-import { findTemplateExits } from '../rooms/templates/find-template-exits';
 import { TemplateCell } from '../rooms/templates/template-cell';
 import type { Room } from '../rooms/room';
 import type { RoomShape } from '../rooms/room-shape';
 import { assertPlaceBuildingsOptions } from './assert-place-buildings-options';
+import { createTemplateRoom } from './create-template-room';
 import { createEdgeDistance } from './create-edge-distance';
+import { findGardens } from './find-gardens';
+import type { Hedge } from '../planting/hedge';
 import { layBuildings } from './lay-buildings';
 import type { BuildingSettings } from './lay-buildings';
 import type { PlaceBuildingsOptions } from './place-buildings-options';
@@ -49,6 +51,11 @@ import type { Point } from '../core/point';
  * reaching the wall, and no door ever goes through it. Either way it keeps a
  * tile clear of a gate.
  *
+ * A block with a hedge round it, from the `hedges` of `layHedges`, takes
+ * buildings by the chance `hedged`: at most one behind each opening of its
+ * hedge, its door in line with it. Hedges shut the yards in, so a garden whose
+ * openings all lead to houses gets a back door from one of them.
+ *
  * With `templates`, buildings made from room templates are placed first,
  * each on the frontage of a street or of a square of `placeSquares`, or
  * inside a square, as its `placement` says (see `layTemplateBuildings`); a
@@ -67,7 +74,7 @@ import type { Point } from '../core/point';
 export function placeBuildings(
   options: PlaceBuildingsOptions = {},
 ): MapStep<
-  Partial<PlacedBuildings & { townWalls: TownWall[] }>,
+  Partial<PlacedBuildings & { townWalls: TownWall[]; hedges: Hedge[] }>,
   PlacedBuildings
 > {
   assertPlaceBuildingsOptions(options);
@@ -84,13 +91,14 @@ export function placeBuildings(
     doorChance: options.doorChance ?? 0.5,
   };
   const backDoors = options.backDoors ?? 0.25;
+  const hedged = options.hedged ?? 1;
   const interiors: InteriorSettings = {
     roomSize: options.roomSize ?? { min: 2, max: 4 },
     doorChance: settings.doorChance,
   };
 
   return step<
-    Partial<PlacedBuildings & { townWalls: TownWall[] }>,
+    Partial<PlacedBuildings & { townWalls: TownWall[]; hedges: Hedge[] }>,
     PlacedBuildings
   >(
     'placeBuildings',
@@ -105,11 +113,19 @@ export function placeBuildings(
       const roomShapes = [...(state.roomShapes ?? [])];
       const roomExits = [...(state.roomExits ?? [])];
       const roomGroups = [...(state.roomGroups ?? [])];
+      const hedges = state.hedges ?? [];
+      // no roll at all when every hedged block takes buildings
+      const built = new Set(
+        hedges.filter(
+          ({ around }) => around && (hedged === 1 || random() < hedged),
+        ),
+      );
       // the area holds the roads it builds along, so it may cover anything
       for (const box of placeAreas(state, random, area, count, {
         overlap: true,
       })) {
         const townWall = maskTownWalls(state.townWalls ?? [], box);
+        const gardens = findGardens(hedges, box, (hedge) => built.has(hedge));
         // the squares that lie in the area, in its coordinates
         const squares = rooms
           .filter(
@@ -139,6 +155,7 @@ export function placeBuildings(
             townWall,
             squares,
             edgeDistance,
+            gardens,
           );
           layInteriors(scratch, random, buildings, interiors);
           openYards(
@@ -146,7 +163,7 @@ export function placeBuildings(
             random,
             buildings,
             backDoors,
-            townWall,
+            markHedges(townWall, hedges, box),
             edgeDistance,
           );
           return buildings;
@@ -297,12 +314,7 @@ function coverSquares(
   });
 }
 
-/**
- * Appends a building made from a template: its group, one room of kind
- * `'buildingRoom'` that is the box of the template, walls included, with
- * the template's fields, its shape as placed, and an exit for each outer
- * door, the front door first, a door or a plain opening as it was drawn.
- */
+/** Appends a building made from a template: its group, and its one room of kind `'buildingRoom'` with its shape and its exits (see `createTemplateRoom`). */
 function addTemplateBuilding(
   added: PlacedBuildings,
   building: LaidBuilding,
@@ -311,44 +323,45 @@ function addTemplateBuilding(
   const { rooms, roomShapes, roomExits, roomGroups } = added;
   const id = rooms.length;
   const group = roomGroups.length;
-  const box = building.footprint;
-  const doorAt = ({ x, y }: Point) =>
-    template.cellDoors.find((cell) => cell.x === x && cell.y === y)?.door ??
-    true;
-  const exits = building.doors.map((position) => ({
-    position,
-    rooms: [id],
-    door: doorAt(position),
-  }));
+  const { room, shape, exits } = createTemplateRoom(
+    building,
+    template,
+    'buildingRoom',
+    id,
+    roomExits.length,
+  );
   roomGroups.push({
     kind: 'building',
-    footprint: box,
+    footprint: building.footprint,
     rooms: [id],
     doors: building.doors,
     front: building.front,
   });
-  rooms.push({
-    id,
-    kind: 'buildingRoom',
-    ...box,
-    exits: exits.map((_, index) => roomExits.length + index),
-    exitCount: exits.length,
-    doorCount: exits.filter(({ door }) => door).length,
-    group,
-    template: template.index,
-    ...(template.name !== undefined && { templateName: template.name }),
-    rotation: template.rotation,
-    mirrored: template.mirrored,
-  });
-  roomShapes.push({
-    ...box,
-    cells: template.cells,
-    exits: findTemplateExits(template.cells),
-    rotation: template.rotation,
-    mirrored: template.mirrored,
-    doors: template.cellDoors,
-  });
+  rooms.push({ ...room, group });
+  roomShapes.push(shape);
   roomExits.push(...exits);
+}
+
+/** The mask of the town walls with the hedges marked as well, for `openYards`. */
+function markHedges(
+  townWall: Uint8Array,
+  hedges: readonly Hedge[],
+  box: Area,
+): Uint8Array {
+  const mask = townWall.slice();
+  for (const { x, y } of hedges.flatMap(({ tiles }) => tiles)) {
+    const at = (y - box.y) * box.width + x - box.x;
+    if (
+      x >= box.x &&
+      y >= box.y &&
+      x < box.x + box.width &&
+      y < box.y + box.height &&
+      mask[at] === TownWallTile.None
+    ) {
+      mask[at] = TownWallTile.Hedge;
+    }
+  }
+  return mask;
 }
 
 /** The tiles of `box` that are town walls, or gates in them, row by row in the coordinates of the box. */

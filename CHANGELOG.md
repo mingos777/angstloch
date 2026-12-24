@@ -6,22 +6,28 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 
 ### Added
 
-- `generateTown` preset: walled towns.
+- `generateTown` preset: walled towns, with avenues and hedges on request.
+- `generateGraveyard` preset: walled graveyards.
 - `generateSwamp` preset: swamps, with streams.
 - `floodSwamp` step: swamps of water, reeds and mud, with standing and dead trees.
 - `floodBanks` step: riparian forests, mud on the banks of streams, with optional pools.
 - `layRoads` option `streamMargin`: the least gap between a road and a stream.
 - `generateForest` key `banks`: riparian forests.
-- `Tile.Mud`, `Tile.Reeds`, `Tile.DeadTree` and `Tile.Stone`.
+- `Tile.Mud`, `Tile.Reeds`, `Tile.DeadTree`, `Tile.Stone` and `Tile.Grave`.
 - `RoomTemplate` field `buildOn`: tiles a template may stand on in `placeTemplates`.
 - `layStreets` step: the streets and blocks of a town.
 - `placeSquares` step: market squares, the `'square'` room kind.
-- `layTownWall` step: town walls with gates; `openExits` opens them with `at: 'gates'`.
+- `layTownWall` step: town walls, hedges or fences with gates; `openExits` opens them with `at: 'gates'`.
 - `placeBuildings` step: buildings along roads, and special buildings from templates; `'buildingRoom'` room kind and `'building'` group.
-- `RoomTemplate` fields `placement` and `setback`, for towns.
+- `RoomTemplate` fields `placement` and `setback`, for towns and graveyards.
 - Tile options take tiles of the game's own, 128 to 255; `TileValue` type.
 - `layRidges` step: broken ridges of rock, for hills, that never cut the ground apart.
+- `layAvenues` step: rows of trees along streets and roads.
+- `layHedges` step: hedges round and across the blocks of `layStreets`.
+- `placeTombs` step: tombs along the paths, with graves inside; `'tomb'` room kind.
+- `placeGraves` step: graves in a straight grid in each block, or in rows along the roads, with trees among them and templates along the paths.
 - `placeBuildings` option `fill`: the chance a plot gets a building, leaving empty plots.
+- `placeBuildings` option `hedged`: the chance a hedged block takes houses.
 - `placeBuildings` option `margin`: the tiles kept between buildings and the map edge; no door opens onto the edge.
 
 ### Changed

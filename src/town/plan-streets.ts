@@ -2,7 +2,7 @@ import type { Area } from '../core/area';
 import { randomInt } from '../core/random-int';
 import type { Random } from '../core/random';
 import type { Range } from '../core/range';
-import type { Street } from './street';
+import type { Street } from '../rooms/street';
 import type { StreetEnd } from './street-end';
 import type { TownSide } from '../rooms/town-side';
 

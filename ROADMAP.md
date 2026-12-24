@@ -6,7 +6,7 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 A design for the shore (see More generators, Shore and beach) is ready to build in `designs/shore.md`.
 
-A design for the graveyard (see More generators, Graveyard), with avenues and hedges for towns too, is ready to build in `designs/graveyard.md`.
+A design for plots, pieces of ground that steps mark for later steps to fill, is in progress in `designs/plots.md`.
 
 ## Backlog
 
@@ -24,7 +24,7 @@ All of this is optional follow-up to the finished forest.
 - **Glades and pools**, now that the streams exist (see Ponds, lakes and swamps; a pool in a clearing or at a stream tile was the design in mind, and found glades were to be dropped), depending on the clearing code: natural openings in the forest, such as a drained lake bed or a pond, made from the clearing shapes. Pools need a water tile (see Water and lava) and a rule that keeps them from cutting the map in two. A found-glade mode (detecting the openings that the noise already leaves) belongs here. Needs a design talk.
 - **Forest connectivity and regions.** Left out on purpose until the user has seen what forests come out. If wanted, the cave's region and tunnel code would move into a shared directory, with `connect` defaulting to `'none'`, since forests are usually see-through.
 - **To check: tributaries that overlap the main stream.** The user saw a tributary run over the main stream and make a loop, after the move to steps. It is thought to predate the pipeline (not checked), so it likely sits in how `buildStreams` places and grows tributaries (`src/streams/build-streams.ts`). Not wanted, though not a big issue; the user would rather tributaries never did that. Whether it can also happen between two tributaries is unchecked. Not for the session it was reported in; it needs a look and a design talk first.
-- **Areas for the forest steps** (`plantTrees`, `layStreams`, `layRoads`, `placeClearings`, `placeTemplates`), as the underground feature steps have.
+- **Areas for the forest steps** (`plantTrees`, `layStreams`, `layRoads`, `placeClearings`, `placeTemplates`), as the underground feature steps have. `plantTrees` comes first, with the plots of `designs/plots.md`.
 - **Rivers in other generators.**
 - **Roads with a wide `streamMargin` on small maps.** A riparian forest wants roads to keep `reach.max` tiles (10 by default) off a stream, but the crossing planner was tuned at a margin of 1. Over 200 seeds of `npm run check:forest` (80 by 50) with no tributaries, margins up to 4 are as clean as 1, but 6 turns a road sharply on 12 seeds and 10 on 33; with 2 tributaries, a margin of 8 gives 25 sharp turns, 21 roads along water and 10 with tiles given back to water (crossings squeezed into the forks where tributaries join, road ends sliding far along the border, a road hugging the inside of a bend after its crossing). On 80 by 25 a margin of 8 or more can leave `planCrossings` no crossing at all, and the road is left as grown, down the floodplain; that is why the riparian example in the forest docs narrows the reach to 6. Its constants (`SLIDE`, `WINDOWS`, `LONGEST`, the bank check) would need a look. Needs a design talk.
 - **Roads and streams that route round rock** (see Hills in `docs/steps/lay-ridges.md`): `layRidges` keeps off roads and streams laid before it, but a road or stream laid after it stamps a pass or a gorge through the rock. Routing round the ridges instead would allow layouts that are not possible otherwise, such as a track forced along a valley. It is the same mechanism as the shore's roads that end at the sand. Needs a design talk.
@@ -43,6 +43,16 @@ All of this is optional follow-up to the finished forest.
 - **Not yet**: towers on the wall, a moat, suburbs outside the wall, buildings other than rectangles, road tiles other than `Road` for `placeBuildings`.
 - **Castle or fortress**: probably a variant of the town machinery (concentric walls, towers, gatehouse, keep, courtyards).
 
+### Graveyards, follow-ups
+
+`generateGraveyard` and its steps are done and documented in `docs/generators/graveyard.md`. All optional:
+
+- **Winding paths** for a garden cemetery: `placeGraves` lays rows along any road today, but only on a map without blocks.
+- **A monument at a crossing**, where the main paths meet, and other small things, such as benches and lamps. A game places them itself for now.
+- **A crypt that leads down** to a catacomb level: multi-level maps are left to the game, which has the tombs as rooms to put its stairs in.
+- **Decay**: a ruined graveyard, with the question of ruins as a whole.
+- **Trees round a square** in towns: `layAvenues` goes along streets only, not along the edges of a market square.
+
 ### Mines, follow-ups
 
 All optional:
@@ -57,12 +67,17 @@ Wanted, not designed yet. Each needs a design talk. Prison and sewers, needed by
 
 - **Prison**: became the `placeCellBlocks` step, see Cell blocks, follow-ups.
 - **Sewers**: became the `digSewers` step, see Sewers, follow-ups.
-- **Graveyard**: grave plots on a lattice, paths from `src/roads/`, a fence or wall, crypts and chapels from room templates, trees from the forest noise.
+- **Graveyard**: became the `generateGraveyard` preset, see Graveyards, follow-ups.
 - **Ruins**: a decayed dungeon, town or building. Whether it is a generator of its own or an option on the existing ones is open (see the open questions below).
 - **Farmland or countryside**: a patchwork of fields split by hedges and lanes, with farmhouses from templates. The natural surround of the village.
-- **Orchard and vineyard**: rows of fruit trees or vines, with passages between the rows, as a map of its own or as fields of the farmland. Needed by the user's own game. The rows may share the code of `placeGraves` (rows measured from the paths, see `designs/graveyard.md`), or want straight rows of their own; `layHedges` (from the same design) could close the plots in.
+- **Orchard and vineyard**: rows of fruit trees or vines, with passages between the rows, as a map of its own or as fields of the farmland. Needed by the user's own game. The rows may share the code of `placeGraves` (a straight grid per block, or rows along a road, see `docs/steps/place-graves.md`); `layHedges` could close the plots in.
 - **Mountains, ravines and canyons**: noise ridges and cliffs with passes and trails. `layRidges` (rock as `Tile.Stone`, never cutting the ground apart) may be most of it, with denser, thicker ridges; a cliff tile is decided if it needs one.
 - **Shore and beach**: an area spanning the entire side of the map covered with water, with an optional beach strand. Could give rise to generators like piers or ports.
+- **Large building**: one building that fills most of its area, with halls, corridors, wings and inner courtyards, and rooms that share thin walls, which neither `placeBuildings` (small houses) nor the dungeons (rock between the rooms) make. For a manor, an inn, a monastery, barracks or a tower, and the keep of the castle (see Village, town and castle).
+- **Chasm**: a cave or dungeon split by a drop, crossed by a few narrow bridges: seen and shot across, but not walked. Needs a tile of its own; with tile options it may also make rivers of lava and underground rivers (see Water and lava).
+- **Camp**: tents round a fire in a clearing, inside a palisade, for bandits, an army or goblins. The palisade is `layTownWall` with a `tile`, and the tents are small templates; what is new is placing things in a ring round a center, which would also make stone circles and round village greens.
+- **Temple**: a symmetrical, monumental plan, with a nave, colonnades, side chapels and a sanctuary at the end. Perhaps a variant of the large building.
+- **Hedge maze or formal garden**: `digMaze` cut into hedges instead of rock, to go with a manor or a castle. Mostly a matter of tile options.
 
 Decisions:
 

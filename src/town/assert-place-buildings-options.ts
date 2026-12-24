@@ -20,6 +20,7 @@ export function assertPlaceBuildingsOptions(
     ['joined', options.joined],
     ['setbackChance', options.setbackChance],
     ['backDoors', options.backDoors],
+    ['hedged', options.hedged],
     ['doorChance', options.doorChance],
   ] as const) {
     if (value !== undefined) {

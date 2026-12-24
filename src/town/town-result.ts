@@ -2,12 +2,14 @@ import type { Area } from '../core/area';
 import type { Grid } from '../core/grid';
 import type { Point } from '../core/point';
 import type { PipelineFailure } from '../pipeline/pipeline-failure';
+import type { Avenue } from '../planting/avenue';
+import type { Hedge } from '../planting/hedge';
 import type { Exit } from '../rooms/exit';
 import type { Room } from '../rooms/room';
 import type { RoomGroup } from '../rooms/room-group';
 import type { RoomShape } from '../rooms/room-shape';
 import type { TownWall } from '../rooms/town-wall';
-import type { Street } from './street';
+import type { Street } from '../rooms/street';
 import type { StreetEnd } from './street-end';
 
 export interface TownResult {
@@ -21,6 +23,10 @@ export interface TownResult {
   blocks: Area[];
   /** Where the streets leave the map: through the gates, and off the open sides. */
   streetEnds: StreetEnd[];
+  /** The rows of trees, one entry for each street that got any. Empty without `avenues`. */
+  avenues: Avenue[];
+  /** The hedges of the blocks, one entry for each block that got any. Empty without `hedges`. */
+  hedges: Hedge[];
   /** The middle of the outer face of every opened gate. Empty without a wall, or with `gates: false`. */
   exits: Point[];
   /** The rooms: the square first, when there is one, of kind `'square'`, then the rooms of the buildings, of kind `'buildingRoom'`. */

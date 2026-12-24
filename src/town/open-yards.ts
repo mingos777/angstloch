@@ -4,6 +4,7 @@ import type { Random } from '../core/random';
 import { Tile } from '../core/tile';
 import { labelPieces } from '../pipeline/label-pieces';
 import type { MapState } from '../pipeline/map-state';
+import { Reserve } from '../pipeline/reserve';
 import { stampTile } from '../pipeline/stamp-tile';
 import type { BuildingSide } from '../rooms/building-side';
 import type { LaidBuilding } from './lay-buildings';
@@ -48,7 +49,8 @@ interface Candidate {
  * building merged into (`townWall`) never gets a door, since what lies
  * beyond it is outside the town. Ground is joined
  * along edges, and anything but `Wall` counts as open (see `labelPieces`),
- * but the tiles on the edge of the map (`edgeDistance` 0, in the coordinates
+ * but hedges and the town walls, whatever tile they are made of, with the gates that
+ * are still shut, and the tiles on the edge of the map (`edgeDistance` 0, in the coordinates
  * of the area), which are taken as not walkable unless they are `Road`: no
  * door opens onto one, and a piece made of them alone is no yard.
  */
@@ -66,11 +68,20 @@ export function openYards(
 ): void {
   const { grid } = state;
   const { width } = grid;
+  /** Whether nobody walks there: a wall, a hedge or a town wall of any tile, or a gate in one that is still shut. */
+  const isShut = (x: number, y: number) => {
+    const at = y * width + x;
+    return (
+      grid.get(x, y) === Tile.Wall ||
+      townWall[at] === TownWallTile.Wall ||
+      townWall[at] === TownWallTile.Hedge ||
+      (townWall[at] === TownWallTile.Gate &&
+        state.reserved[at] === Reserve.Openable)
+    );
+  };
   /** Whether a door may open onto the tile: open ground in the map, off its edge. */
   const opensOnto = ({ x, y }: Point) =>
-    grid.inBounds(x, y) &&
-    grid.get(x, y) !== Tile.Wall &&
-    edgeDistance(x, y) > 0;
+    grid.inBounds(x, y) && !isShut(x, y) && edgeDistance(x, y) > 0;
 
   const openDoor = (candidate: Candidate) => {
     stampTile(state, candidate.wall.x, candidate.wall.y, Tile.Door);
@@ -153,11 +164,14 @@ export function openYards(
 
   // then every piece of ground the buildings cut off from the roads
   for (;;) {
-    // the edge of the map is not walked, but on a road
+    // the town walls are not walked, nor the edge of the map, but on a road
     const walked = grid.clone();
     for (let at = 0; at < width * grid.height; ++at) {
       const [x, y] = [at % width, Math.floor(at / width)];
-      if (edgeDistance(x, y) === 0 && grid.get(x, y) !== Tile.Road) {
+      if (
+        isShut(x, y) ||
+        (edgeDistance(x, y) === 0 && grid.get(x, y) !== Tile.Road)
+      ) {
         walked.set(x, y, Tile.Wall);
       }
     }

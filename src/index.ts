@@ -111,12 +111,18 @@ export type { DigCatacombsOptions } from './catacombs/dig-catacombs-options';
 export { layStreets } from './town/lay-streets';
 export type { AddedStreets } from './town/lay-streets';
 export type { LayStreetsOptions } from './town/lay-streets-options';
-export type { Street } from './town/street';
+export type { Street } from './rooms/street';
 export type { StreetEnd } from './town/street-end';
 export type { TownSide } from './rooms/town-side';
 export { generateSwamp } from './swamp/generate-swamp';
 export type { SwampOptions, SwampStepOptions } from './swamp/swamp-options';
 export type { SwampResult } from './swamp/swamp-result';
+export { generateGraveyard } from './graveyard/generate-graveyard';
+export type {
+  GraveyardOptions,
+  GraveyardStepOptions,
+} from './graveyard/graveyard-options';
+export type { GraveyardResult } from './graveyard/graveyard-result';
 export { generateTown } from './town/generate-town';
 export type { TownOptions, TownStepOptions } from './town/town-options';
 export type { TownResult } from './town/town-result';
@@ -197,6 +203,16 @@ export type { StepSpec } from './pipeline/step';
 export type { StepContext } from './pipeline/step-context';
 export { plantTrees } from './forest/plant-trees';
 export type { PlantTreesOptions } from './forest/plant-trees-options';
+export { layAvenues } from './planting/lay-avenues';
+export type { LayAvenuesOptions } from './planting/lay-avenues-options';
+export type { Avenue } from './planting/avenue';
+export { layHedges } from './planting/lay-hedges';
+export type { LayHedgesOptions } from './planting/lay-hedges-options';
+export type { Hedge } from './planting/hedge';
+export { placeGraves } from './graveyard/place-graves';
+export type { PlaceGravesOptions } from './graveyard/place-graves-options';
+export { placeTombs } from './graveyard/place-tombs';
+export type { PlaceTombsOptions } from './graveyard/place-tombs-options';
 export { layRidges } from './ridges/lay-ridges';
 export type { LayRidgesOptions } from './ridges/lay-ridges-options';
 export { floodSwamp } from './wetlands/flood-swamp';

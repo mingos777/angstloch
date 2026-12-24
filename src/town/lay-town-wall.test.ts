@@ -64,6 +64,50 @@ describe('layTownWall', () => {
     });
   });
 
+  it.each([Tile.Tree, 130])(
+    'makes the wall of the tile %i, gates included',
+    (tile) => {
+      // given
+      const options = { tile };
+
+      // when
+      const { grid } = lay(options);
+
+      // then
+      const stone = lay().grid;
+      for (let y = 0; y < 40; ++y) {
+        for (let x = 0; x < 80; ++x) {
+          expect(grid.get(x, y)).toBe(
+            stone.get(x, y) === Tile.Wall ? tile : Tile.Grass,
+          );
+        }
+      }
+    },
+  );
+
+  it('reserves the gates of a hedge Openable', () => {
+    // given
+    const options = { tile: Tile.Tree };
+
+    // when
+    const { reserved } = lay(options);
+
+    // then
+    expect(reserved).toEqual(lay().reserved);
+    expect(reserved).toContain(Reserve.Openable);
+  });
+
+  it('throws a RangeError for a tile over 255', () => {
+    // given
+    const options = { tile: 256 } as LayTownWallOptions;
+
+    // when
+    const make = () => layTownWall(options);
+
+    // then
+    expect(make).toThrow(RangeError);
+  });
+
   it('leaves the sides without a wall open to the edge of the area', () => {
     // given
     const options = { sides: ['right', 'bottom'] as const, inset: 2 };

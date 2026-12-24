@@ -39,6 +39,20 @@ const church: RoomTemplate = {
   ],
 };
 
+/** A chapel for a graveyard, a little way back from its path. */
+const chapel: RoomTemplate = {
+  name: 'chapel',
+  rotate: [0, 90, 180, 270],
+  setback: { min: 1, max: 1 },
+  cells: [
+    [_, W, W, W, _],
+    [W, W, F, W, W],
+    [W, F, F, F, W],
+    [W, F, F, F, W],
+    [W, W, D, W, W],
+  ],
+};
+
 /** A town hall that faces the square. */
 const townHall: RoomTemplate = {
   name: 'town hall',
@@ -165,11 +179,123 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'layFootbridges', options: { minimum: 2 } },
     ],
   },
+  'lay-avenues': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layAvenues', options: { roads: 'main' } },
+    ],
+  },
+  'lay-avenues-boulevard': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'placeBuildings' },
+      { name: 'layAvenues', options: { on: 'road', roads: 'main' } },
+    ],
+  },
+  'lay-avenues-road': {
+    ...GRASS,
+    steps: [{ name: 'layRoads' }, { name: 'layAvenues' }],
+  },
+  'lay-hedges': {
+    ...GRASS,
+    steps: [{ name: 'layStreets' }, { name: 'layHedges' }],
+  },
+  'lay-hedges-avenues': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layAvenues', options: { roads: 'main' } },
+      { name: 'layHedges', options: { around: 1, tile: 130 } },
+    ],
+  },
+  'lay-hedges-houses': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layHedges', options: { around: 0.6, split: 0, tile: 130 } },
+      { name: 'placeBuildings', options: { hedged: 0.7 } },
+    ],
+  },
+  'lay-hedges-gardens': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall', options: { inset: 0 } },
+      { name: 'layStreets' },
+      { name: 'layHedges', options: { around: 1 } },
+    ],
+  },
+  'place-tombs': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall', options: { inset: 0 } },
+      { name: 'layStreets', options: { throughGates: false } },
+      { name: 'placeTombs', options: { count: { min: 6, max: 6 } } },
+      { name: 'placeGraves' },
+    ],
+  },
+  'place-graves': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall', options: { inset: 0 } },
+      { name: 'layStreets', options: { throughGates: false } },
+      { name: 'placeGraves' },
+      {
+        name: 'openExits',
+        options: { at: 'gates', count: { min: 4, max: 4 } },
+      },
+    ],
+  },
+  'place-graves-hedges': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layAvenues', options: { roads: 'main' } },
+      { name: 'layHedges', options: { around: 0.6, tile: 130 } },
+      { name: 'placeGraves', options: { double: 0.5 } },
+    ],
+  },
+  'place-graves-old': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall', options: { inset: 0 } },
+      { name: 'layStreets', options: { throughGates: false } },
+      {
+        name: 'placeGraves',
+        options: { family: 0.2, irregularity: 0.3, fill: 0.7 },
+      },
+    ],
+  },
+  'place-graves-chapel': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall', options: { inset: 0 } },
+      { name: 'layStreets', options: { throughGates: false } },
+      { name: 'layAvenues', options: { roads: 'main' } },
+      { name: 'placeGraves', options: { templates: [chapel] } },
+    ],
+  },
+  'place-graves-road': {
+    ...GRASS,
+    steps: [{ name: 'layRoads' }, { name: 'placeGraves' }],
+  },
   'lay-town-wall': {
     ...GRASS,
     steps: [
       { name: 'layTownWall' },
       { name: 'layStreets' },
+      {
+        name: 'openExits',
+        options: { at: 'gates', count: { min: 4, max: 4 } },
+      },
+    ],
+  },
+  'lay-town-wall-hedge': {
+    ...GRASS,
+    steps: [
+      { name: 'layTownWall', options: { tile: Tile.Tree } },
+      { name: 'layStreets', options: { throughGates: false } },
       {
         name: 'openExits',
         options: { at: 'gates', count: { min: 4, max: 4 } },
@@ -342,10 +468,37 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     generator: 'generateSwamp',
     options: { ...PAGE, streams: {} },
   },
+  'generate-graveyard': {
+    generator: 'generateGraveyard',
+    options: { ...PAGE },
+  },
+  'generate-graveyard-open': {
+    generator: 'generateGraveyard',
+    options: {
+      ...PAGE,
+      wall: false,
+      avenues: false,
+      hedges: false,
+      tombs: {
+        count: { min: 1, max: 1 },
+        templates: [chapel],
+      },
+      graves: { family: 0.1, irregularity: 0.3, fill: 0.7 },
+    },
+  },
   'generate-town': { generator: 'generateTown', options: { ...PAGE } },
   'generate-town-open': {
     generator: 'generateTown',
     options: { ...PAGE, wall: false },
+  },
+  'generate-town-trees': {
+    generator: 'generateTown',
+    options: {
+      ...PAGE,
+      avenues: {},
+      hedges: {},
+      buildings: { hedged: 0.7 },
+    },
   },
   'generate-mine': { generator: 'generateMine', options: { ...PAGE } },
   'generate-noise-cave': {

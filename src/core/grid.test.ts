@@ -104,7 +104,7 @@ describe('Grid', () => {
 
   it('renders every tile kind', () => {
     // given
-    const grid = new Grid(13, 1);
+    const grid = new Grid(14, 1);
     Object.values(Tile).forEach((tile, x) => {
       grid.set(x, 0, tile);
     });
@@ -113,7 +113,7 @@ describe('Grid', () => {
     const text = grid.toString();
 
     // then
-    expect(text).toBe('#.+"T=~≈%,|t^');
+    expect(text).toBe('#.+"T=~≈%,|t^†');
   });
 
   it('clones into an independent grid', () => {

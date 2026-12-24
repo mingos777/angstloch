@@ -1,4 +1,5 @@
 import type { Range } from '../core/range';
+import type { TileValue } from '../core/tile-value';
 import type { AreaSpec } from '../pipeline/area-spec';
 import type { TownSide } from '../rooms/town-side';
 
@@ -16,6 +17,8 @@ export interface LayTownWallOptions {
   totalGates?: Range;
   /** The width of a gate along the wall, in whole tiles of at least 1, drawn for each gate. Defaults to `{ min: 3, max: 3 }`. */
   gateWidth?: Range;
+  /** The tile the wall is made of, its gates included until they are opened: any `Tile` value, such as `Tile.Tree` for a hedge, or a tile of the game's own (a `TileValue`), such as a fence. Defaults to `Tile.Wall`. */
+  tile?: TileValue;
   /** The size of the part of the map the town wall runs round. Defaults to the whole map. A smaller area goes on a random free spot. */
   area?: AreaSpec;
   /** How many walls to lay, each round an area of its own, a `Range` of whole numbers of at least 0. One is picked. Defaults to `{ min: 1, max: 1 }`. */

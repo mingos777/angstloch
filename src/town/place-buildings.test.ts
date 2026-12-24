@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Area } from '../core/area';
 import type { Grid } from '../core/grid';
 import { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
+import { openExits } from '../exits/open-exits';
 import { emptyMap } from '../pipeline/empty-map';
 import { labelPieces } from '../pipeline/label-pieces';
 import { pipeline } from '../pipeline/pipeline';
@@ -1010,6 +1012,56 @@ describe('placeBuildings', () => {
         }
       }
     });
+
+    it.each([
+      ['shut', 'gap'],
+      ['shut', 'merge'],
+      ['open', 'gap'],
+      ['open', 'merge'],
+    ] as const)(
+      'builds the same town in a fence as in a stone wall, with %s gates and walls %s',
+      (gates, walls) => {
+        // given
+        const fence = 130;
+        const opened = gates === 'open' ? 4 : 0;
+        const build = (tile: TileValue, seed: number) =>
+          pipeline(
+            grassMap(),
+            [
+              layTownWall({ tile }),
+              // streets outside, so that a leaky fence would join yards to them
+              layStreets({ blockDepth: { min: 4, max: 9 } }),
+              openExits({ at: 'gates', count: { min: opened, max: opened } }),
+              placeBuildings({
+                walls,
+                depth: { min: 4, max: 10 },
+                joined: 1,
+                backDoors: 0,
+              }),
+            ],
+            { random: mulberry32(seed) },
+          );
+
+        // 28 and 29 have yards closed in by the wall itself
+        for (const seed of [...SEEDS, 28, 29]) {
+          // when
+          const fenced = build(fence, seed);
+
+          // then
+          const stone = build(Tile.Wall, seed);
+          const { grid } = fenced;
+          for (let y = 0; y < grid.height; ++y) {
+            for (let x = 0; x < grid.width; ++x) {
+              if ((grid.get(x, y) as TileValue) === fence) {
+                grid.set(x, y, Tile.Wall);
+              }
+            }
+          }
+          expect(grid.toString()).toBe(stone.grid.toString());
+          expect(fenced.roomGroups).toEqual(stone.roomGroups);
+        }
+      },
+    );
 
     it('leaves other walls to the rules of joined buildings', () => {
       // given

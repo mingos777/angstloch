@@ -37,6 +37,7 @@ const COLORS: Readonly<Record<number, string>> = {
   [Tile.Reeds]: '#3f7f3f',
   [Tile.DeadTree]: '#6b6258',
   [Tile.Stone]: '#26262c',
+  [Tile.Grave]: '#aaaaaa',
 };
 
 /** The color of a tile of the game's own, which the playground does not know. */
@@ -58,6 +59,7 @@ const GLYPHS: Readonly<Record<number, { glyph: string; color: string }>> = {
   [Tile.Reeds]: { glyph: '"', color: Color.Green },
   [Tile.DeadTree]: { glyph: 'T', color: Color.White },
   [Tile.Stone]: { glyph: '^', color: Color.BrightBlack },
+  [Tile.Grave]: { glyph: '+', color: Color.White },
 };
 
 /** A tile of the game's own, which the playground does not know. */

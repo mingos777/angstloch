@@ -1,10 +1,12 @@
 import type { Area } from '../core/area';
 import { assertRange } from '../core/assert-range';
+import { assertTile } from '../core/assert-tile';
 import { assertWholeNumber } from '../core/assert-whole-number';
 import { randomInt } from '../core/random-int';
 import type { Random } from '../core/random';
 import type { Range } from '../core/range';
 import { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
 import { assertAreaSpec } from '../pipeline/assert-area-spec';
 import type { MapState } from '../pipeline/map-state';
 import type { MapStep } from '../pipeline/map-step';
@@ -26,7 +28,7 @@ export interface LaidTownWalls {
 }
 
 /**
- * A step that lays a town wall of `Wall` along the chosen `sides` of its
+ * A step that lays a town wall of `tile` along the chosen `sides` of its
  * area, `inset` tiles in from its edge and `thickness` tiles thick, joined at
  * the corners it turns. On a side without a wall the walls beside it run on
  * to the edge of the area, so the town is open there. Each walled side gets
@@ -54,6 +56,7 @@ export function layTownWall(
     thickness = 1,
     totalGates,
     gateWidth = { min: 3, max: 3 },
+    tile = Tile.Wall,
     area = {},
     count = { min: 1, max: 1 },
   } = options;
@@ -88,6 +91,7 @@ export function layTownWall(
     }
   }
   assertRange('gateWidth', gateWidth, 1);
+  assertTile('tile', tile);
   assertRange('count', count, 0);
 
   return step<Partial<LaidTownWalls>, LaidTownWalls>(
@@ -101,7 +105,9 @@ export function layTownWall(
     (state, { random }) => {
       const townWalls = [...(state.townWalls ?? [])];
       for (const box of placeAreas(state, random, area, count)) {
-        townWalls.push(buildWall(state, box, new Set(sides), inset, thickness));
+        townWalls.push(
+          buildWall(state, box, new Set(sides), inset, thickness, tile),
+        );
         const wall = townWalls[townWalls.length - 1] as TownWall;
         wall.gates = placeGates(
           state,
@@ -109,6 +115,7 @@ export function layTownWall(
           random,
           gates,
           gateWidth,
+          tile,
           totalGates,
         );
       }
@@ -124,6 +131,7 @@ function buildWall(
   walled: ReadonlySet<TownSide>,
   inset: number,
   thickness: number,
+  tile: TileValue,
 ): TownWall {
   const left = walled.has('left') ? box.x + inset : box.x;
   const top = walled.has('top') ? box.y + inset : box.y;
@@ -157,7 +165,7 @@ function buildWall(
         x < interior.x + interior.width &&
         y < interior.y + interior.height;
       if (!inside && reserved[y * grid.width + x] === Reserve.None) {
-        stampTile(state, x, y, Tile.Wall);
+        stampTile(state, x, y, tile);
         reserveTile(state, x, y, Reserve.Solid);
       }
     }
@@ -183,6 +191,7 @@ function placeGates(
   random: Random,
   gates: Range,
   gateWidth: Range,
+  tile: TileValue,
   total?: Range,
 ): TownGate[] {
   const { interior, area, thickness } = wall;
@@ -225,7 +234,7 @@ function placeGates(
         : { x: line, y: at, width: thickness, height: width };
       for (let y = gate.y; y < gate.y + gate.height; ++y) {
         for (let x = gate.x; x < gate.x + gate.width; ++x) {
-          if (state.grid.get(x, y) === Tile.Wall) {
+          if (state.grid.get(x, y) === tile) {
             reserveTile(state, x, y, Reserve.Openable);
           }
         }

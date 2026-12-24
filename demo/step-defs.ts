@@ -31,6 +31,10 @@ import {
   placeSquares,
   layTownWall,
   layRidges,
+  layAvenues,
+  layHedges,
+  placeGraves,
+  placeTombs,
   Tile,
 } from '../src';
 import type {
@@ -472,6 +476,7 @@ export const STEP_DEFS: StepDef[] = [
         min: '0',
       }),
       ...pair('gateWidth', 'Gate width', 3, 3, POSITIVE),
+      select('tile', 'Wall tile', '0', TILES),
       ...areaFields(),
     ],
     make: (v) =>
@@ -491,6 +496,7 @@ export const STEP_DEFS: StepDef[] = [
           totalGates: v.optionalRange('totalGates'),
         }),
         gateWidth: v.range('gateWidth'),
+        tile: v.tile('tile'),
         area: v.area(),
         count: v.range('count'),
       }),
@@ -563,6 +569,7 @@ export const STEP_DEFS: StepDef[] = [
       number('joined', 'Joined', 0.7, FRACTION),
       number('setbackChance', 'Setback chance', 0.15, FRACTION),
       number('backDoors', 'Back door chance', 0.25, FRACTION),
+      number('hedged', 'Chance a hedged block takes buildings', 1, FRACTION),
       select('walls', 'By a town wall', 'gap', [
         ['gap', 'keep a gap'],
         ['merge', 'merge into it'],
@@ -589,10 +596,151 @@ export const STEP_DEFS: StepDef[] = [
         joined: v.number('joined'),
         setbackChance: v.number('setbackChance'),
         backDoors: v.number('backDoors'),
+        hedged: v.number('hedged'),
         walls: v.text('walls') as 'gap' | 'merge',
         roomSize: v.range('roomSize'),
         doorChance: v.number('doorChance'),
         templates: v.json('templates') as RoomTemplate[] | undefined,
+        area: v.area(),
+        count: v.range('count'),
+      }),
+  },
+  {
+    name: 'layAvenues',
+    summary:
+      'rows of trees along the streets and roads; on the road itself, put it after placeBuildings',
+    fields: [
+      ...pair('spacing', 'Tiles between trees', 2, 3, { min: '0' }),
+      select('sides', 'Sides', 'both', [
+        ['both', 'both'],
+        ['one', 'one'],
+      ]),
+      select('roads', 'Roads', 'all', [
+        ['all', 'all'],
+        ['main', 'main streets only'],
+      ]),
+      number('chance', 'Chance a road gets trees', 1, FRACTION),
+      select('on', 'On', 'verge', [
+        ['verge', 'the verge'],
+        ['road', 'the road'],
+      ]),
+      number('setback', 'Setback (on the verge)', 0, { min: '0' }),
+      select('tile', 'Planted tile', '4', TILES),
+    ],
+    make: (v) =>
+      withOptions(layAvenues, {
+        spacing: v.range('spacing'),
+        sides: v.text('sides') as 'one' | 'both',
+        roads: v.text('roads') as 'main' | 'all',
+        chance: v.number('chance'),
+        on: v.text('on') as 'verge' | 'road',
+        setback: v.number('setback'),
+        tile: v.tile('tile'),
+      }),
+  },
+  {
+    name: 'layHedges',
+    summary:
+      'hedges round and across the blocks of layStreets, with openings onto the streets (needs layStreets)',
+    fields: [
+      number('around', 'Chance of a hedge round a block', 0.5, FRACTION),
+      ...pair('openings', 'Openings per block', 1, 2, POSITIVE),
+      ...pair('openingWidth', 'Opening width', 1, 2, POSITIVE),
+      number('split', 'Chance of a hedge across a block', 0.25, FRACTION),
+      select('avenues', 'By the trees of layAvenues', 'behind', [
+        ['behind', 'behind them'],
+        ['join', 'join them'],
+      ]),
+      select('tile', 'Hedge tile', '4', TILES),
+    ],
+    make: (v) =>
+      withOptions(layHedges, {
+        around: v.number('around'),
+        openings: v.range('openings'),
+        openingWidth: v.range('openingWidth'),
+        split: v.number('split'),
+        avenues: v.text('avenues') as 'behind' | 'join',
+        tile: v.tile('tile'),
+      }),
+  },
+  {
+    name: 'placeTombs',
+    summary:
+      'small buildings along the roads, with a door that faces one and graves inside; put it before placeGraves',
+    fields: [
+      ...pair('count', 'Tombs', 1, 4, { min: '0' }),
+      ...pair('width', 'Width (with walls)', 3, 6, { min: '3' }),
+      ...pair('depth', 'Depth (with walls)', 3, 5, { min: '3' }),
+      ...pair('setback', 'Setback from the road', 0, 2, { min: '0' }),
+      number('burials', 'Chance of a grave in each spot inside', 0.7, FRACTION),
+      select('tile', 'Grave tile', '13', [['13', 'grave'], ...TILES]),
+      json(
+        'templates',
+        'Templates (JSON, as the template editor exports them, for town buildings)',
+      ),
+      number('doorChance', 'Door chance (template exits)', 0.5, FRACTION),
+      ...areaFields(false),
+    ],
+    make: (v) =>
+      withOptions(placeTombs, {
+        count: v.range('count'),
+        width: v.range('width'),
+        depth: v.range('depth'),
+        setback: v.range('setback'),
+        burials: v.number('burials'),
+        tile: v.tile('tile'),
+        templates: v.json('templates') as RoomTemplate[] | undefined,
+        doorChance: v.number('doorChance'),
+        area: v.area(),
+      }),
+  },
+  {
+    name: 'placeGraves',
+    summary:
+      'graves in a straight grid in each block, or in rows along the roads where there are none, and trees on empty places',
+    fields: [
+      number('gap', 'Tiles between graves', 1, POSITIVE),
+      number('passage', 'Passage width', 1, POSITIVE),
+      number('double', 'Chance of double rows (per block)', 0, FRACTION),
+      number('family', 'Chance of a family plot (per grave)', 0, FRACTION),
+      number('irregularity', 'Irregularity', 0, FRACTION),
+      number('fill', 'Fill (chance a place holds a grave)', 0.9, FRACTION),
+      number('unfinished', 'Chance of an empty end (per block)', 0.3, FRACTION),
+      ...pair('rows', 'Rows along a road (no blocks)', 2, 4, { min: '0' }),
+      number(
+        'clearance',
+        'Clear of walls, buildings, hedges and the map edge',
+        1,
+        {
+          min: '0',
+        },
+      ),
+      number('trees', 'Chance an empty place holds a tree', 0.1, FRACTION),
+      select('treeTile', 'Tree tile', '4', TILES),
+      select('tile', 'Grave tile', '13', [['13', 'grave'], ...TILES]),
+      json(
+        'templates',
+        'Templates (JSON, as the template editor exports them, for town buildings)',
+      ),
+      number('doorChance', 'Door chance (template exits)', 0.5, FRACTION),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(placeGraves, {
+        gap: v.number('gap'),
+        passage: v.number('passage'),
+        double: v.number('double'),
+        family: v.number('family'),
+        irregularity: v.number('irregularity'),
+        fill: v.number('fill'),
+        unfinished: v.number('unfinished'),
+        rows: v.range('rows'),
+        clearance: v.number('clearance'),
+        trees: v.number('trees'),
+        treeTile: v.tile('treeTile'),
+        tile: v.tile('tile'),
+        templates: v.json('templates') as RoomTemplate[] | undefined,
+        doorChance: v.number('doorChance'),
         area: v.area(),
         count: v.range('count'),
       }),

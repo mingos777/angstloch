@@ -13,7 +13,8 @@
  * the water of a swamp. `Reeds` is shallow water with reeds in it, and
  * `DeadTree` a dead trunk, standing in the water or on dry ground. `Stone` is
  * natural rock above ground, such as the crests of ridges, impassable like
- * `Wall` but told apart from the walls of buildings.
+ * `Wall` but told apart from the walls of buildings. `Grave` is a single grave
+ * of a graveyard; whether it can be walked over is up to the game.
  */
 export const Tile = {
   Wall: 0,
@@ -29,6 +30,7 @@ export const Tile = {
   Reeds: 10,
   DeadTree: 11,
   Stone: 12,
+  Grave: 13,
 } as const;
 
 export type Tile = (typeof Tile)[keyof typeof Tile];

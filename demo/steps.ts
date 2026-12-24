@@ -355,6 +355,47 @@ const WALLED_TOWN: CardSpec[] = [
   ],
 ];
 
+/** The town of the preset with `avenues` and `hedges`: boulevards, hedged gardens and parks. */
+const TOWN_WITH_TREES: CardSpec[] = [
+  'layTownWall',
+  'placeSquares',
+  'layStreets',
+  'layHedges',
+  ['placeBuildings', { hedged: '0.7' }],
+  ['layAvenues', { on: 'road', roads: 'main' }],
+  WALLED_TOWN[4] as CardSpec,
+];
+
+/** The steps of `generateGraveyard`, with its defaults: every gate opened as road. */
+const GRAVEYARD: CardSpec[] = [
+  [
+    'layTownWall',
+    {
+      inset: '0',
+      totalGatesMin: '1',
+      totalGatesMax: '2',
+      gateWidthMin: '2',
+      gateWidthMax: '2',
+    },
+  ],
+  [
+    'layStreets',
+    {
+      mainWidthMin: '2',
+      mainWidthMax: '2',
+      laneWidthMin: '1',
+      laneWidthMax: '1',
+      irregularity: '0.1',
+      throughGates: false,
+    },
+  ],
+  ['layAvenues', { roads: 'main' }],
+  ['layHedges', { around: '0.25', split: '0.1' }],
+  'placeTombs',
+  'placeGraves',
+  WALLED_TOWN[4] as CardSpec,
+];
+
 /** Special buildings of a town, as the template editor exports them: a church with an apse and a guildhall on the streets, a town hall facing the square and a pavilion in it. */
 const TOWN_TEMPLATES = JSON.stringify([
   {
@@ -1429,6 +1470,12 @@ document.querySelector('#load-town-square')?.addEventListener('click', () => {
 });
 document.querySelector('#load-walled-town')?.addEventListener('click', () => {
   setGrassCards(WALLED_TOWN);
+});
+document.querySelector('#load-graveyard')?.addEventListener('click', () => {
+  setGrassCards(GRAVEYARD);
+});
+document.querySelector('#load-town-trees')?.addEventListener('click', () => {
+  setGrassCards(TOWN_WITH_TREES);
 });
 document
   .querySelector('#load-town-templates')

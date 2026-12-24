@@ -49,7 +49,8 @@ interface Spot {
  * (`townWall`), and of every road but on its front, at or past the street
  * it faces, so it never stands on a street nor beside one, but may take as
  * much of a block as it needs. No cell lies on a tile `inMargin`, by the
- * edge of the map. Every other `Exit` and `Door` that leads
+ * edge of the map, nor on one that `isShut`, in a block that takes no
+ * buildings. Every other `Exit` and `Door` that leads
  * outside needs open ground or a road beyond it. The variant (`rotate`,
  * `mirror`) and the spot are picked at random among those that fit.
  *
@@ -73,13 +74,14 @@ export function layTemplateBuildings(
   first: number,
   squares: readonly Area[] = [],
   inMargin: (x: number, y: number) => boolean = () => false,
+  isShut: (x: number, y: number) => boolean = () => false,
 ): LaidBuilding[] {
   const { grid } = state;
   const { width, height } = grid;
   const laid: LaidBuilding[] = [];
   const inMap = (x: number, y: number) => grid.inBounds(x, y);
   const isOpen = (x: number, y: number) =>
-    isFree(state, x, y) && taken[y * width + x] === -1;
+    isFree(state, x, y) && taken[y * width + x] === -1 && !isShut(x, y);
   const squareAt = (x: number, y: number) =>
     squares.findIndex(
       (box) =>

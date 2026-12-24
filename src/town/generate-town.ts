@@ -3,13 +3,15 @@ import type { Point } from '../core/point';
 import { Tile } from '../core/tile';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
+import type { Avenue } from '../planting/avenue';
+import type { Hedge } from '../planting/hedge';
 import type { Exit } from '../rooms/exit';
 import type { Room } from '../rooms/room';
 import type { RoomGroup } from '../rooms/room-group';
 import type { RoomShape } from '../rooms/room-shape';
 import type { TownWall } from '../rooms/town-wall';
 import { createTownSteps } from './create-town-steps';
-import type { Street } from './street';
+import type { Street } from '../rooms/street';
 import type { StreetEnd } from './street-end';
 import type { TownOptions } from './town-options';
 import type { TownResult } from './town-result';
@@ -20,7 +22,8 @@ import type { TownResult } from './town-result';
  * `false`, `placeSquares` the market square, unless `market` is `false`,
  * `layStreets` the streets inside the wall, leading from the gates to the
  * square and on through the gates, `placeBuildings` the buildings along them,
- * and `openExits` opens the gates as road, unless `gates` is `false`. The map
+ * `layAvenues` and `layHedges` plant trees along the streets and hedges round
+ * the blocks when `avenues` and `hedges` ask for them, and `openExits` opens the gates as road, unless `gates` is `false`. The map
  * is built again, up to 3 times in all, when a step throws. For other
  * compositions, a town in part of a map or a village, run the steps with
  * `pipeline`.
@@ -38,6 +41,8 @@ export function generateTown(options: TownOptions): TownResult {
     streets: Street[];
     blocks: Area[];
     streetEnds: StreetEnd[];
+    avenues: Avenue[];
+    hedges: Hedge[];
     exits: Point[];
     rooms: Room[];
     roomShapes: RoomShape[];
@@ -51,6 +56,8 @@ export function generateTown(options: TownOptions): TownResult {
     streets: extras.streets ?? [],
     blocks: extras.blocks ?? [],
     streetEnds: extras.streetEnds ?? [],
+    avenues: extras.avenues ?? [],
+    hedges: extras.hedges ?? [],
     exits: extras.exits ?? [],
     rooms: extras.rooms ?? [],
     roomShapes: extras.roomShapes ?? [],

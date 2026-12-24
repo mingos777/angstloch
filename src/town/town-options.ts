@@ -1,5 +1,7 @@
 import type { BaseOptions } from '../core/base-options';
 import type { OpenExitsOptions } from '../exits/open-exits-options';
+import type { LayAvenuesOptions } from '../planting/lay-avenues-options';
+import type { LayHedgesOptions } from '../planting/lay-hedges-options';
 import type { LayStreetsOptions } from './lay-streets-options';
 import type { LayTownWallOptions } from './lay-town-wall-options';
 import type { PlaceBuildingsOptions } from './place-buildings-options';
@@ -16,6 +18,10 @@ export interface TownStepOptions {
   market?: Omit<PlaceSquaresOptions, 'area' | 'count'> | false;
   /** The streets and blocks, planned inside the wall. See `layStreets`, less its `area` and `count`. Defaults to the defaults of that step. */
   streets?: Omit<LayStreetsOptions, 'area' | 'count'>;
+  /** Rows of trees along the streets. See `layAvenues`. Off by default; `{}` lays boulevards, with trees on the main streets themselves: `on` defaults to `'road'` and `roads` to `'main'`, the preset's own defaults, and the rest to the defaults of that step. On the road they are planted after the buildings, on the verge before the hedges and the buildings. */
+  avenues?: LayAvenuesOptions | false;
+  /** Hedges round and across the blocks, before the buildings, which then stand in gardens behind the openings, as far as `buildings.hedged` lets them. See `layHedges`. Off by default; `{}` lays them with the defaults of that step. */
+  hedges?: LayHedgesOptions | false;
   /** The buildings along the streets. See `placeBuildings`, less its `area` and `count`. Defaults to the defaults of that step. */
   buildings?: Omit<PlaceBuildingsOptions, 'area' | 'count'>;
   /** How the gates are opened. See `openExits`, less `at`, which is always `'gates'`, and the options only used at the border. Only used when there is a `wall`. Defaults to every gate, as `Road`, the preset's own default; `false` leaves every gate shut, as wall. */

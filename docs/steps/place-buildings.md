@@ -42,6 +42,7 @@ const houses = village.roomGroups.filter(({ kind }) => kind === 'building');
 | `joined`        | `0.7`                | The chance, from 0 to 1, that the next building along a road shares its side wall with the one before. 0 leaves every building free-standing, a tile apart; 1 makes unbroken rows where there is room.                                    |
 | `setbackChance` | `0.15`               | The chance, from 0 to 1, that a building stands a tile back from the road, with a tile of ground in front of its door.                                                                                                                    |
 | `backDoors`     | `0.25`               | The chance, from 0 to 1, that a building gets a back door, in the wall opposite its front, onto open ground. A building whose yard would be cut off gets a door into it whatever this says (see [Yards](#yards)).                         |
+| `hedged`        | `1`                  | The chance, from 0 to 1, that a block with a hedge round it takes buildings, drawn for each. 0 leaves every such block a park (see [Hedged gardens](#hedged-gardens)).                                                                    |
 | `walls`         | `'gap'`              | What a building does where it reaches a town wall of [`layTownWall`](lay-town-wall.md): `'gap'` keeps a tile clear of it, `'merge'` uses it as the building's own wall (see [By a town wall](#by-a-town-wall)).                           |
 | `roomSize`      | `{ min: 2, max: 4 }` | The size of a room, as the sides of its floor in whole tiles, 1 or more: a room is split by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min` (see [Interiors](#interiors)).                  |
 | `doorChance`    | `0.5`                | The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors.                        |
@@ -78,6 +79,18 @@ The town walls in the `townWalls` extra (see [`layTownWall`](lay-town-wall.md)) 
 
 Other walls on the map, such as those of other buildings (see `joined`), are not town walls and keep their own rules.
 
+## Hedged gardens
+
+A block that [`layHedges`](lay-hedges.md) put a hedge round is a garden, read from the `hedges` extra, and gets no rows of houses. By the chance `hedged` it takes buildings, and otherwise it is left as it is, a park:
+
+- **One building behind each opening** of the hedge at most, where one fits: inside the hedge, its front door straight in line with the opening, right behind it or, by the chance `setbackChance`, a tile further back. `frontage`, `depth` and `fill` apply as they do along a road, `joined` does not.
+- **Behind an avenue** too: the opening may lie any number of tiles back from the road, as long as nothing but free ground is between.
+- **The other openings** stay clear, with the tile inside them, and so does the opening of a hedge across the block. No building stands on two sections.
+- **The garden stays reachable.** A house may fill the way in from its opening. If hedges block the way in your game and no other opening leads to the ground behind it, the yard rule gives the house a back door (see [Yards](#yards)).
+- **Templates** with the placement `'street'` or `'square'` keep out of the parks. In a garden that takes buildings one may go wherever it fits.
+
+A block with a hedge only across it is no garden, and is built along like any other.
+
 ## Templates
 
 Special buildings, a town hall, a church, a guildhall, are [room templates](../room-templates.md), given in `templates`. They are placed before every other building, in the order of the list, and the other buildings fill in round them.
@@ -104,7 +117,7 @@ Once every building stands, before the back doors, each building is split into r
 The ground behind the buildings is their yards, and everything stays reachable from the roads:
 
 - **Back doors.** Once every building stands, each gets a back door by the chance `backDoors`: a `Door` in the wall opposite its front, but at the corners, onto open ground off the edge of the map.
-- **Nothing cut off.** Then every piece of open ground that no road reaches any more, such as a yard closed in on all sides by rows of joined houses, gets a door from a building whose floor a road does reach (through its front door), in that building's back wall where one fits, else in a side wall. This repeats until no such piece is left, so every building, and every piece of ground beside a building, is reached from the roads, but the tiles on the edge of the map, which are not walked (see [By the edge of the map](#by-the-edge-of-the-map)). Ground is joined along edges, and every tile but `Wall` counts as open, so a piece across water or trees is not cut off.
+- **Nothing cut off.** Then every piece of open ground that no road reaches any more, such as a yard closed in on all sides by rows of joined houses, gets a door from a building whose floor a road does reach (through its front door), in that building's back wall where one fits, else in a side wall. This repeats until no such piece is left, so every building, and every piece of ground beside a building, is reached from the roads, but the tiles on the edge of the map, which are not walked (see [By the edge of the map](#by-the-edge-of-the-map)). Ground is joined along edges, and every tile but `Wall`, the town wall and the hedges of `layHedges`, whatever they are made of, counts as open, so a piece across water or trees is not cut off.
 - A piece that touches the buildings only at their corners would stay cut off, since a door never goes in a corner; with the layout above it does not come up.
 - Rows are never broken up for it: a door through a house is always enough, since the house is reached by its front door.
 

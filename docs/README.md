@@ -22,6 +22,7 @@ Each generator is a ready-made composition of steps.
 - [Dungeons](generators/dungeon.md): `generateRoomDungeon`, room-first, and `generateDigDungeon`, grown out of a first room.
 - [Swamps](generators/swamp.md): `generateSwamp`, trees, pools of deep and shallow water, reeds and mud.
 - [Towns](generators/town.md): `generateTown`, a walled town with gates, a market square, streets and houses.
+- [Graveyards](generators/graveyard.md): `generateGraveyard`, a walled graveyard with paths, avenues, hedges, tombs and rows of graves.
 
 ## Steps
 
@@ -82,6 +83,13 @@ Towns:
 - [`placeSquares`](steps/place-squares.md): the market square of a town, which the main streets lead to.
 - [`layStreets`](steps/lay-streets.md): the streets of a town, main streets and lanes, and the blocks between them.
 - [`placeBuildings`](steps/place-buildings.md): buildings along the roads, in rows or free-standing, for a town or a village.
+- [`layAvenues`](steps/lay-avenues.md): rows of trees along the streets and roads, on the verge or on the road itself.
+- [`layHedges`](steps/lay-hedges.md): hedges round and across the blocks between the streets, with openings.
+
+Graveyards:
+
+- [`placeTombs`](steps/place-tombs.md): tombs along the paths, small buildings with a door and graves inside.
+- [`placeGraves`](steps/place-graves.md): graves in a straight grid in each block, or in rows along the roads.
 
 Any map:
 

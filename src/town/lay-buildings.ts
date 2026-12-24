@@ -14,6 +14,7 @@ import { reserveTile } from '../pipeline/reserve-tile';
 import { stampTile } from '../pipeline/stamp-tile';
 import type { BuildingSide } from '../rooms/building-side';
 import { TownWallTile } from './town-wall-tile';
+import type { Garden } from './find-gardens';
 import { createEdgeDistance } from './create-edge-distance';
 import { layTemplateBuildings } from './lay-template-buildings';
 import type { Rotation } from '../core/rotation';
@@ -83,6 +84,8 @@ interface Run {
   /** The first and the last tile along the line. */
   start: number;
   end: number;
+  /** For the opening of a hedge: how many tiles behind the line the ground of the garden starts, and whether a building may stand on a tile. The run is the tiles by the road in front of the opening. */
+  garden?: { back: number; holds: (tile: Point) => boolean };
 }
 
 /** A building that fits, in the frame of its run: along the line, and back from it. */
@@ -118,6 +121,11 @@ interface Fit {
  * tile past its footprint, free. The `templates` are placed before all of it,
  * and the other buildings keep their distance from them (see
  * `layTemplateBuildings`). Changes the map in place.
+ *
+ * A block with a hedge round it (`gardens`) is left out of the walk. One that
+ * is `built` gets a building for each opening where one fits: inside the
+ * hedge, its door in line with the opening, and clear of the ground right
+ * behind the other openings.
  */
 export function layBuildings(
   state: MapState,
@@ -130,6 +138,7 @@ export function layBuildings(
     state.grid.width,
     state.grid.height,
   ),
+  gardens: readonly Garden[] = [],
 ): LaidBuilding[] {
   const { grid } = state;
   const { width, height } = grid;
@@ -137,6 +146,17 @@ export function layBuildings(
     edgeDistance(x, y) < settings.margin;
   // the building that took each tile, or -1
   const taken = new Int32Array(width * height).fill(-1);
+  // the blocks with a hedge round them, and those that take no buildings
+  const hedged = markAreas(
+    gardens.map(({ block }) => block),
+    width,
+    height,
+  );
+  const shut = markAreas(
+    gardens.flatMap(({ block, built }) => (built ? [] : [block])),
+    width,
+    height,
+  );
   // the templates first
   const laid: LaidBuilding[] = layTemplateBuildings(
     state,
@@ -148,12 +168,16 @@ export function layBuildings(
     0,
     squares,
     inMargin,
+    (x, y) => shut[y * width + x] === 1,
   );
 
   const isRoad = (x: number, y: number) =>
     grid.inBounds(x, y) && grid.get(x, y) === Tile.Road;
-  const isOpen = (x: number, y: number) =>
+  const isUntaken = (x: number, y: number) =>
     isFree(state, x, y) && taken[y * width + x] === -1;
+  // the walk along the roads leaves every hedged block to its openings
+  const isFrontage = (x: number, y: number) =>
+    isUntaken(x, y) && hedged[y * width + x] === 0;
   const takenBy = (x: number, y: number) =>
     grid.inBounds(x, y) ? (taken[y * width + x] ?? -1) : -1;
   const wallAt = (x: number, y: number): number =>
@@ -172,7 +196,7 @@ export function layBuildings(
         const [x, y] = across ? [along, line] : [line, along];
         const front =
           along < length &&
-          isOpen(x, y) &&
+          isFrontage(x, y) &&
           isRoad(x + facing.out.x, y + facing.out.y);
         if (front && start === -1) {
           start = along;
@@ -183,12 +207,16 @@ export function layBuildings(
       }
     }
   }
+  runs.push(...findGardenRuns(gardens, isUntaken, isRoad));
   const ordered = shuffle(random, runs).sort(
     (a, b) => b.end - b.start - (a.end - a.start),
   );
 
   for (const run of ordered) {
-    const { facing, line } = run;
+    const { facing, line, garden } = run;
+    const isOpen = garden
+      ? (x: number, y: number) => isUntaken(x, y) && garden.holds({ x, y })
+      : isFrontage;
     const across = facing.out.y !== 0;
     // the tile `back` tiles back from the line, at `along`
     const at = (along: number, back: number): Point => {
@@ -322,7 +350,7 @@ export function layBuildings(
         let path = true;
         for (let back = setback - 1; back >= 0 && path; --back) {
           const { x, y } = at(along, back);
-          path = isOpen(x, y);
+          path = garden ? isUntaken(x, y) : isOpen(x, y);
         }
         const road = at(along, -1);
         const front = at(along, setback);
@@ -383,6 +411,41 @@ export function layBuildings(
       return undefined;
     };
 
+    /** A building just behind the opening of a hedge, its door straight in line with it, or a tile further back. */
+    const fitGarden = (back: number): Fit | undefined => {
+      const wide = randomInt(
+        random,
+        settings.frontage.min,
+        settings.frontage.max,
+      );
+      const deep = randomInt(random, settings.depth.min, settings.depth.max);
+      const further = random() < settings.setbackChance ? 1 : 0;
+      const doors = shuffle(
+        random,
+        Array.from(
+          { length: run.end - run.start + 1 },
+          (_, i) => run.start + i,
+        ),
+      );
+      for (const setback of [back + further, back + 1 - further]) {
+        for (let w = wide; w >= settings.frontage.min; --w) {
+          for (const door of doors) {
+            const insets = shuffle(
+              random,
+              Array.from({ length: w - 2 }, (_, i) => i + 1),
+            );
+            for (const inset of insets) {
+              const found = fit(door - inset, w, setback, deep, -1, door);
+              if (found) {
+                return found;
+              }
+            }
+          }
+        }
+      }
+      return undefined;
+    };
+
     /** Stamps a building that fits, takes and reserves its tiles. */
     const build = (found: Fit, id: number): LaidBuilding => {
       const { left, setback, depth } = found;
@@ -423,6 +486,14 @@ export function layBuildings(
       };
     };
 
+    if (garden) {
+      const found = fitGarden(garden.back);
+      if (found && !(settings.fill < 1 && random() >= settings.fill)) {
+        laid.push(build(found, laid.length));
+      }
+      continue;
+    }
+
     let along = run.start;
     let joinTo = -1;
     while (along <= run.end) {
@@ -447,4 +518,89 @@ export function layBuildings(
     }
   }
   return laid;
+}
+
+/** Marks the tiles of the areas, row by row, on a map of `width` by `height`. */
+function markAreas(
+  areas: readonly Area[],
+  width: number,
+  height: number,
+): Uint8Array {
+  const mask = new Uint8Array(width * height);
+  for (const { x: left, y: top, width: wide, height: high } of areas) {
+    for (let y = Math.max(0, top); y < Math.min(height, top + high); ++y) {
+      for (let x = Math.max(0, left); x < Math.min(width, left + wide); ++x) {
+        mask[y * width + x] = 1;
+      }
+    }
+  }
+  return mask;
+}
+
+const contains = (area: Area, { x, y }: Point) =>
+  x >= area.x &&
+  y >= area.y &&
+  x < area.x + area.width &&
+  y < area.y + area.height;
+
+/** The area and the tiles that share an edge or a corner with it. */
+const grow = ({ x, y, width, height }: Area): Area => ({
+  x: x - 1,
+  y: y - 1,
+  width: width + 2,
+  height: height + 2,
+});
+
+/** A run for each opening of the hedges round the gardens that take buildings, where nothing but free ground lies between it and a road. */
+function findGardenRuns(
+  gardens: readonly Garden[],
+  isUntaken: (x: number, y: number) => boolean,
+  isRoad: (x: number, y: number) => boolean,
+): Run[] {
+  const runs: Run[] = [];
+  for (const { built, sections, openings, splitOpening } of gardens) {
+    if (!built) {
+      continue;
+    }
+    for (const opening of openings) {
+      const { x, y } = opening;
+      // the way out is the one with the garden behind it
+      const facing = FACINGS.find(({ out }) =>
+        sections.some((section) =>
+          contains(section, { x: x - out.x, y: y - out.y }),
+        ),
+      );
+      if (!facing) {
+        continue;
+      }
+      const { out } = facing;
+      let depth = 0;
+      while (isUntaken(x + depth * out.x, y + depth * out.y)) {
+        ++depth;
+      }
+      if (depth === 0 || !isRoad(x + depth * out.x, y + depth * out.y)) {
+        continue;
+      }
+      const across = out.y !== 0;
+      const start = across ? x : y;
+      // the ground right behind the other openings stays clear
+      const clear = [
+        ...openings.filter((other) => other !== opening),
+        ...(splitOpening ? [splitOpening] : []),
+      ].map(grow);
+      runs.push({
+        facing,
+        line: across ? y + (depth - 1) * out.y : x + (depth - 1) * out.x,
+        start,
+        end: start + (across ? opening.width : opening.height) - 1,
+        garden: {
+          back: depth,
+          holds: (tile) =>
+            sections.some((section) => contains(section, tile)) &&
+            !clear.some((area) => contains(area, tile)),
+        },
+      });
+    }
+  }
+  return runs;
 }

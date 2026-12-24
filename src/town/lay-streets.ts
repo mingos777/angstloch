@@ -11,7 +11,7 @@ import { assertLayStreetsOptions } from './assert-lay-streets-options';
 import type { LayStreetsOptions } from './lay-streets-options';
 import { planStreets } from './plan-streets';
 import type { StreetSettings } from './plan-streets';
-import type { Street } from './street';
+import type { Street } from '../rooms/street';
 import type { StreetEnd } from './street-end';
 import type { Room } from '../rooms/room';
 import type { TownWall } from '../rooms/town-wall';

@@ -1,0 +1,342 @@
+import { describe, expect, it } from 'vitest';
+import type { Area } from '../core/area';
+import type { Grid } from '../core/grid';
+import { Tile } from '../core/tile';
+import type { TileValue } from '../core/tile-value';
+import { emptyMap } from '../pipeline/empty-map';
+import { pipeline } from '../pipeline/pipeline';
+import { layAvenues } from '../planting/lay-avenues';
+import { layHedges } from '../planting/lay-hedges';
+import type { LayHedgesOptions } from '../planting/lay-hedges-options';
+import type { RoomGroup } from '../rooms/room-group';
+import type { RoomTemplate } from '../rooms/templates/room-template';
+import { TemplateCell } from '../rooms/templates/template-cell';
+import { mulberry32 } from '../test-helpers/mulberry32';
+import { layStreets } from './lay-streets';
+import { placeBuildings } from './place-buildings';
+import type { PlaceBuildingsOptions } from './place-buildings-options';
+
+const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+const HEDGE = 130;
+
+const NEXT = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+] as const;
+
+interface TownSpec {
+  hedges?: LayHedgesOptions;
+  buildings?: PlaceBuildingsOptions;
+  /** The setback of an avenue along the main streets, if there is one. */
+  setback?: number;
+}
+
+/** A town whose blocks all have a hedge round them, if they have room for one. */
+function town(seed: number, { hedges, buildings, setback }: TownSpec = {}) {
+  const result = pipeline(
+    emptyMap({ width: 80, height: 40, tile: Tile.Grass }),
+    [
+      layStreets(),
+      layAvenues({
+        roads: 'main',
+        chance: setback === undefined ? 0 : 1,
+        setback,
+      }),
+      layHedges({ around: 1, split: 0.3, tile: HEDGE, ...hedges }),
+      placeBuildings(buildings),
+    ],
+    { random: mulberry32(seed) },
+  );
+  return { ...result, buildings: buildingsOf(result.roomGroups) };
+}
+
+const buildingsOf = (groups: readonly RoomGroup[]) =>
+  groups.flatMap((group) => (group.kind === 'building' ? [group] : []));
+
+const tilesOf = ({ x, y, width, height }: Area): [number, number][] =>
+  Array.from({ length: width * height }, (_, i) => [
+    x + (i % width),
+    y + Math.floor(i / width),
+  ]);
+
+const holds = (area: Area, x: number, y: number) =>
+  x >= area.x &&
+  y >= area.y &&
+  x < area.x + area.width &&
+  y < area.y + area.height;
+
+const within = (inner: Area, outer: Area) =>
+  holds(outer, inner.x, inner.y) &&
+  holds(outer, inner.x + inner.width - 1, inner.y + inner.height - 1);
+
+const overlaps = (a: Area, b: Area) =>
+  tilesOf(a).some(([x, y]) => holds(b, x, y));
+
+/** Every tile that can be walked to from the roads, with hedges and walls in the way. */
+function walkFromRoads(grid: Grid): Set<string> {
+  const queue = tilesOf({
+    x: 0,
+    y: 0,
+    width: grid.width,
+    height: grid.height,
+  }).filter(([x, y]) => grid.get(x, y) === Tile.Road);
+  const seen = new Set(queue.map(String));
+  for (let next = queue.pop(); next; next = queue.pop()) {
+    for (const [dx, dy] of NEXT) {
+      const [x, y] = [next[0] + dx, next[1] + dy];
+      const tile: TileValue = grid.get(x, y);
+      if (
+        grid.inBounds(x, y) &&
+        tile !== Tile.Wall &&
+        tile !== HEDGE &&
+        !seen.has(String([x, y]))
+      ) {
+        seen.add(String([x, y]));
+        queue.push([x, y]);
+      }
+    }
+  }
+  return seen;
+}
+
+describe('placeBuildings with hedges', () => {
+  it.each([
+    ['no avenue', {}],
+    ['an avenue', { setback: 0 }],
+    ['an avenue with a setback of 2', { setback: 2 }],
+    [
+      'an avenue joined by the hedges',
+      { setback: 1, hedges: { avenues: 'join' } },
+    ],
+  ] as const)(
+    'builds inside the hedges, at most one building behind each opening, its door in line with it, with %s',
+    (_, spec) => {
+      let count = 0;
+      for (const seed of SEEDS) {
+        // given
+        const options = spec;
+
+        // when
+        const { grid, hedges, buildings } = town(seed, options);
+
+        // then
+        for (const { block, sections, openings } of hedges) {
+          const inside = buildings.filter(({ footprint }) =>
+            overlaps(footprint, block),
+          );
+          count += inside.length;
+          const used = inside.map(({ footprint, doors, front }) => {
+            expect(sections.some((section) => within(footprint, section))).toBe(
+              true,
+            );
+            // straight out of the front door, through an opening, to a road
+            const [door] = doors;
+            const [dx, dy] =
+              NEXT[['top', 'right', 'bottom', 'left'].indexOf(front)] ??
+              NEXT[0];
+            let [x, y] = [(door?.x ?? 0) + dx, (door?.y ?? 0) + dy];
+            let through = -1;
+            while (grid.get(x, y) === Tile.Grass) {
+              const at = openings.findIndex((opening) => holds(opening, x, y));
+              through = at === -1 ? through : at;
+              [x, y] = [x + dx, y + dy];
+            }
+            expect(grid.get(x, y)).toBe(Tile.Road);
+            return through;
+          });
+          expect(used).not.toContain(-1);
+          expect(new Set(used).size).toBe(used.length);
+        }
+      }
+      expect(count).toBeGreaterThan(20);
+    },
+  );
+
+  it.each([0, 1, 2])(
+    'leaves no ground of a garden out of reach when hedges block the way, with a setback of %i',
+    (setback) => {
+      for (const seed of SEEDS) {
+        // given
+        const spec = { setback, buildings: { backDoors: 0 } };
+
+        // when
+        const { grid, hedges } = town(seed, spec);
+
+        // then
+        const reached = walkFromRoads(grid);
+        const lost = hedges
+          .flatMap(({ sections }) => sections.flatMap(tilesOf))
+          .filter(
+            ([x, y]) =>
+              grid.get(x, y) === Tile.Grass &&
+              // the edge of the map is not walked
+              x > 0 &&
+              y > 0 &&
+              x < 79 &&
+              y < 39 &&
+              !reached.has(String([x, y])),
+          );
+        expect(lost, `seed ${String(seed)}`).toEqual([]);
+      }
+    },
+  );
+
+  it('leaves the hedges and the ground of their openings as they were', () => {
+    for (const seed of SEEDS) {
+      // given
+      const spec = { setback: 0 };
+
+      // when
+      const { grid, hedges } = town(seed, spec);
+
+      // then
+      for (const { tiles, openings, splitOpening } of hedges) {
+        for (const { x, y } of tiles) {
+          expect(grid.get(x, y)).toBe(HEDGE);
+        }
+        for (const [x, y] of [
+          ...openings,
+          ...(splitOpening ? [splitOpening] : []),
+        ].flatMap(tilesOf)) {
+          expect(grid.get(x, y)).toBe(Tile.Grass);
+        }
+      }
+    }
+  });
+
+  it('leaves every hedged block a park with a hedged of 0', () => {
+    for (const seed of SEEDS) {
+      // given
+      const buildings = { hedged: 0 };
+
+      // when
+      const result = town(seed, { buildings });
+
+      // then
+      expect(result.hedges.length).toBeGreaterThan(0);
+      for (const { block } of result.hedges) {
+        expect(
+          result.buildings.some(({ footprint }) => overlaps(footprint, block)),
+        ).toBe(false);
+      }
+    }
+  });
+
+  it('builds in some hedged blocks with a hedged between', () => {
+    // given
+    const count = (hedged: number) =>
+      SEEDS.reduce(
+        (sum, seed) =>
+          sum + town(seed, { buildings: { hedged } }).buildings.length,
+        0,
+      );
+
+    // when
+    const [none, some, all] = [count(0), count(0.5), count(1)];
+
+    // then
+    expect(some).toBeGreaterThan(none);
+    expect(some).toBeLessThan(all);
+  });
+
+  it('keeps templates out of the parks', () => {
+    for (const seed of SEEDS) {
+      // given
+      const { Wall: W, Floor: F, Exit: E } = TemplateCell;
+      const chapel = {
+        cells: [
+          [W, W, W],
+          [W, F, W],
+          [W, E, W],
+        ],
+        rotate: [0, 90, 180, 270],
+        setback: { min: 1, max: 1 },
+      } satisfies RoomTemplate;
+
+      // when
+      const { hedges, roomGroups } = pipeline(
+        emptyMap({ width: 80, height: 40, tile: Tile.Grass }),
+        [
+          layStreets(),
+          layHedges({ around: 0.7 }),
+          placeBuildings({ hedged: 0, templates: [chapel] }),
+        ],
+        { random: mulberry32(seed), attempts: 10 },
+      );
+
+      // then
+      for (const { block } of hedges.filter(({ around }) => around)) {
+        expect(
+          buildingsOf(roomGroups).some(({ footprint }) =>
+            overlaps(footprint, block),
+          ),
+        ).toBe(false);
+      }
+    }
+  });
+
+  it('leaves the plots behind the openings empty by fill', () => {
+    // given
+    const buildings = { fill: 0 };
+
+    // when
+    const result = town(1, { buildings });
+
+    // then
+    expect(result.buildings).toEqual([]);
+  });
+
+  it('builds along the streets of a block with a hedge across it only', () => {
+    // given
+    const spec = { hedges: { around: 0, split: 1 }, buildings: { hedged: 0 } };
+
+    // when
+    const { hedges, buildings } = town(1, spec);
+
+    // then
+    expect(
+      buildings.filter(({ footprint }) =>
+        hedges.some(({ block }) => overlaps(footprint, block)),
+      ).length,
+    ).toBeGreaterThan(5);
+  });
+
+  it('finds the gardens of a smaller area', () => {
+    let count = 0;
+    for (const seed of SEEDS) {
+      // given
+      const size = { min: 30, max: 30 };
+
+      // when
+      const { hedges, buildings } = town(seed, {
+        buildings: { area: { width: size, height: size } },
+      });
+
+      // then
+      for (const { footprint } of buildings) {
+        const home = hedges.find(({ block }) => overlaps(footprint, block));
+        if (home) {
+          ++count;
+          expect(
+            home.sections.some((section) => within(footprint, section)),
+          ).toBe(true);
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(5);
+  });
+
+  it('throws a RangeError for a hedged over 1', () => {
+    // given
+    const options = { hedged: 1.5 };
+
+    // when
+    const make = () => placeBuildings(options);
+
+    // then
+    expect(make).toThrow(RangeError);
+  });
+});

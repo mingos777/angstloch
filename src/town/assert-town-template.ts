@@ -36,7 +36,7 @@ export function assertTownTemplate(
   for (const field of FOREIGN) {
     if (template[field] !== undefined) {
       throw new RangeError(
-        `${label}: ${field} is not supported in a town, where placement says where a template goes`,
+        `${label}: ${field} is not supported along streets and paths, where the step finds the spot`,
       );
     }
   }
