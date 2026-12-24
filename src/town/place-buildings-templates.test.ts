@@ -114,6 +114,33 @@ describe('placeBuildings with templates', () => {
     expect(rooms[0]?.templateName).toBe('church');
   });
 
+  it('places the templates at fill 0, and nothing else', () => {
+    // given
+    const options = { templates: [CHURCH], fill: 0 };
+
+    // when
+    const { rooms } = town(options);
+
+    // then
+    expect(rooms.map(({ templateName }) => templateName)).toEqual(['church']);
+  });
+
+  it('keeps the templates margin tiles clear of the edge of the map', () => {
+    for (const seed of SEEDS) {
+      // given
+      const options = { templates: [CHURCH, HALL], margin: 2 };
+
+      // when
+      const { templated } = town(options, seed);
+
+      // then
+      for (const { x, y, width, height } of templated) {
+        const gap = Math.min(x, y, 80 - x - width, 40 - y - height);
+        expect(gap, `seed ${String(seed)}`).toBeGreaterThan(1);
+      }
+    }
+  });
+
   it('opens the entrance onto a street, past the setback', () => {
     for (const seed of SEEDS) {
       for (const setback of [0, 1, 2]) {

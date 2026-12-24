@@ -8,6 +8,7 @@ import { stampTile } from '../pipeline/stamp-tile';
 import type { BuildingSide } from '../rooms/building-side';
 import type { LaidBuilding } from './lay-buildings';
 import { TownWallTile } from './town-wall-tile';
+import { createEdgeDistance } from './create-edge-distance';
 
 /** The step out of a building through each of its sides. */
 const OUT: Record<BuildingSide, Point> = {
@@ -46,7 +47,10 @@ interface Candidate {
  * wall of a building but at its corners stays as it is. A town wall that a
  * building merged into (`townWall`) never gets a door, since what lies
  * beyond it is outside the town. Ground is joined
- * along edges, and anything but `Wall` counts as open (see `labelPieces`).
+ * along edges, and anything but `Wall` counts as open (see `labelPieces`),
+ * but the tiles on the edge of the map (`edgeDistance` 0, in the coordinates
+ * of the area), which are taken as not walkable unless they are `Road`: no
+ * door opens onto one, and a piece made of them alone is no yard.
  */
 export function openYards(
   state: MapState,
@@ -54,9 +58,19 @@ export function openYards(
   buildings: readonly LaidBuilding[],
   backDoors: number,
   townWall: Uint8Array = new Uint8Array(state.grid.width * state.grid.height),
+  edgeDistance = createEdgeDistance(
+    { x: 0, y: 0, width: state.grid.width, height: state.grid.height },
+    state.grid.width,
+    state.grid.height,
+  ),
 ): void {
   const { grid } = state;
   const { width } = grid;
+  /** Whether a door may open onto the tile: open ground in the map, off its edge. */
+  const opensOnto = ({ x, y }: Point) =>
+    grid.inBounds(x, y) &&
+    grid.get(x, y) !== Tile.Wall &&
+    edgeDistance(x, y) > 0;
 
   const openDoor = (candidate: Candidate) => {
     stampTile(state, candidate.wall.x, candidate.wall.y, Tile.Door);
@@ -72,9 +86,7 @@ export function openYards(
         return building.template.yardDoors
           .filter(
             ({ wall, outside }) =>
-              grid.get(wall.x, wall.y) === Tile.Wall &&
-              grid.inBounds(outside.x, outside.y) &&
-              grid.get(outside.x, outside.y) !== Tile.Wall,
+              grid.get(wall.x, wall.y) === Tile.Wall && opensOnto(outside),
           )
           .map(({ wall, outside }) => ({
             building: index,
@@ -114,8 +126,7 @@ export function openYards(
               ({ position }) =>
                 position.x === inner.x && position.y === inner.y,
             ) &&
-            grid.inBounds(outside.x, outside.y) &&
-            grid.get(outside.x, outside.y) !== Tile.Wall
+            opensOnto(outside)
           ) {
             found.push({
               building: index,
@@ -142,7 +153,15 @@ export function openYards(
 
   // then every piece of ground the buildings cut off from the roads
   for (;;) {
-    const piece = labelPieces(grid);
+    // the edge of the map is not walked, but on a road
+    const walked = grid.clone();
+    for (let at = 0; at < width * grid.height; ++at) {
+      const [x, y] = [at % width, Math.floor(at / width)];
+      if (edgeDistance(x, y) === 0 && grid.get(x, y) !== Tile.Road) {
+        walked.set(x, y, Tile.Wall);
+      }
+    }
+    const piece = labelPieces(walked);
     const reached = new Set<number>();
     for (let at = 0; at < piece.length; ++at) {
       if (grid.get(at % width, Math.floor(at / width)) === Tile.Road) {

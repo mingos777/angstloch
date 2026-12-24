@@ -21,6 +21,8 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `RoomTemplate` fields `placement` and `setback`, for towns.
 - Tile options take tiles of the game's own, 128 to 255; `TileValue` type.
 - `layRidges` step: broken ridges of rock, for hills, that never cut the ground apart.
+- `placeBuildings` option `fill`: the chance a plot gets a building, leaving empty plots.
+- `placeBuildings` option `margin`: the tiles kept between buildings and the map edge; no door opens onto the edge.
 
 ### Fixed
 

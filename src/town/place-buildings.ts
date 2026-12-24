@@ -9,6 +9,7 @@ import { TemplateCell } from '../rooms/templates/template-cell';
 import type { Room } from '../rooms/room';
 import type { RoomShape } from '../rooms/room-shape';
 import { assertPlaceBuildingsOptions } from './assert-place-buildings-options';
+import { createEdgeDistance } from './create-edge-distance';
 import { layBuildings } from './lay-buildings';
 import type { BuildingSettings } from './lay-buildings';
 import type { PlaceBuildingsOptions } from './place-buildings-options';
@@ -74,6 +75,8 @@ export function placeBuildings(
   const settings: BuildingSettings = {
     frontage: options.frontage ?? { min: 5, max: 8 },
     depth: options.depth ?? { min: 4, max: 7 },
+    fill: options.fill ?? 1,
+    margin: options.margin ?? 1,
     joined: options.joined ?? 0.7,
     setbackChance: options.setbackChance ?? 0.15,
     walls: options.walls ?? 'gap',
@@ -123,6 +126,11 @@ export function placeBuildings(
             width,
             height,
           }));
+        const edgeDistance = createEdgeDistance(
+          box,
+          state.grid.width,
+          state.grid.height,
+        );
         const laid = buildInArea(state, box, (scratch) => {
           const buildings = layBuildings(
             scratch,
@@ -130,9 +138,17 @@ export function placeBuildings(
             settings,
             townWall,
             squares,
+            edgeDistance,
           );
           layInteriors(scratch, random, buildings, interiors);
-          openYards(scratch, random, buildings, backDoors, townWall);
+          openYards(
+            scratch,
+            random,
+            buildings,
+            backDoors,
+            townWall,
+            edgeDistance,
+          );
           return buildings;
         });
         for (const building of laid) {

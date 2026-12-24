@@ -16,6 +16,7 @@ export function assertPlaceBuildingsOptions(
     }
   }
   for (const [name, value] of [
+    ['fill', options.fill],
     ['joined', options.joined],
     ['setbackChance', options.setbackChance],
     ['backDoors', options.backDoors],
@@ -31,6 +32,14 @@ export function assertPlaceBuildingsOptions(
   ) {
     throw new RangeError(
       `walls must be one of gap, merge, got ${options.walls}`,
+    );
+  }
+  if (
+    options.margin !== undefined &&
+    !(Number.isInteger(options.margin) && options.margin >= 0)
+  ) {
+    throw new RangeError(
+      `margin must be a whole number of at least 0, got ${String(options.margin)}`,
     );
   }
   if (options.roomSize) {

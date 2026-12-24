@@ -13,6 +13,7 @@ import { reserveTile } from '../pipeline/reserve-tile';
 import { stampTile } from '../pipeline/stamp-tile';
 import type { BuildingSide } from '../rooms/building-side';
 import { TownWallTile } from './town-wall-tile';
+import { createEdgeDistance } from './create-edge-distance';
 import { layTemplateBuildings } from './lay-template-buildings';
 import type { Rotation } from '../core/rotation';
 import type { RoomTemplate } from '../rooms/templates/room-template';
@@ -22,6 +23,10 @@ import type { TemplateCell } from '../rooms/templates/template-cell';
 export interface BuildingSettings {
   frontage: Range;
   depth: Range;
+  /** The chance that a building that fits is built, rather than left an empty plot. */
+  fill: number;
+  /** The tiles kept free between a building and the edge of the map. */
+  margin: number;
   joined: number;
   setbackChance: number;
   /** What a building does where it reaches a town wall: keeps a tile clear of it, or uses it as its own wall. */
@@ -106,7 +111,10 @@ interface Fit {
  * every other building but the one it is joined to, and is at most about half
  * as deep as the free ground behind it when a road lies at the back, so the
  * buildings behind it have room too, with a tile between them. Every tile of a
- * building is reserved `Solid`. The `templates` are placed before all of it,
+ * building is reserved `Solid`, and none comes within `margin` tiles of the
+ * edge of the map (`edgeDistance`, in the coordinates of the area). A building that fits is left out by the
+ * chance `1 - fill`: nothing is stamped there, and the next building stands a
+ * tile past its footprint, free. The `templates` are placed before all of it,
  * and the other buildings keep their distance from them (see
  * `layTemplateBuildings`). Changes the map in place.
  */
@@ -116,9 +124,16 @@ export function layBuildings(
   settings: BuildingSettings,
   townWall: Uint8Array = new Uint8Array(state.grid.width * state.grid.height),
   squares: readonly Area[] = [],
+  edgeDistance = createEdgeDistance(
+    { x: 0, y: 0, width: state.grid.width, height: state.grid.height },
+    state.grid.width,
+    state.grid.height,
+  ),
 ): LaidBuilding[] {
   const { grid } = state;
   const { width, height } = grid;
+  const inMargin = (x: number, y: number) =>
+    edgeDistance(x, y) < settings.margin;
   // the building that took each tile, or -1
   const taken = new Int32Array(width * height).fill(-1);
   // the templates first
@@ -131,6 +146,7 @@ export function layBuildings(
     townWall,
     0,
     squares,
+    inMargin,
   );
 
   const isRoad = (x: number, y: number) =>
@@ -180,14 +196,18 @@ export function layBuildings(
       return { x, y };
     };
 
-    /** The most a building may reach back from the line at `along`, if its front wall stands `setback` back: up to a tile short of whatever ends the free ground, or about half way to a road behind it. */
+    /** The most a building may reach back from the line at `along`, if its front wall stands `setback` back: up to a tile short of whatever ends the free ground, right up to the margin by the edge of the map, or about half way to a road behind it. */
     const reach = (along: number, setback: number): number => {
       let free = 0;
       for (;;) {
         const { x, y } = at(along, setback + free);
-        if (!isOpen(x, y)) {
+        if (!isOpen(x, y) || inMargin(x, y)) {
           if (isRoad(x, y)) {
             return Math.floor((free - 1) / 2);
+          }
+          // the margin is the gap, so it may reach right up to it
+          if (inMargin(x, y)) {
+            return free;
           }
           // a building that merges may take the town wall for its back
           return merge && wallAt(x, y) === TownWallTile.Wall
@@ -245,7 +265,7 @@ export function layBuildings(
               back === setback + depth - 1;
             const shared = owner === joinTo && owner !== -1;
             const onWall = merge && ring && wall === TownWallTile.Wall;
-            if (!isOpen(x, y) && !shared && !onWall) {
+            if (inMargin(x, y) || (!isOpen(x, y) && !shared && !onWall)) {
               return false;
             }
           } else {
@@ -411,6 +431,12 @@ export function layBuildings(
       if (!found) {
         joinTo = -1;
         ++along;
+        continue;
+      }
+      // an empty plot: no roll at all when every plot is built on
+      if (settings.fill < 1 && random() >= settings.fill) {
+        joinTo = -1;
+        along = found.left + found.width + 1;
         continue;
       }
       const id = laid.length;
