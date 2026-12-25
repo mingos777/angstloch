@@ -12,6 +12,7 @@ import { openMouths } from './open-mouths';
 import { pickRoadOrigin } from '../roads/pick-road-origin';
 import { runToSea } from './run-to-sea';
 import { runsIntoSea } from './runs-into-sea';
+import { seaReach } from './sea-reach';
 import { shapeMouth } from './shape-mouth';
 import type { MouthShape } from './shape-mouth';
 import type { StreamOptions } from './stream-options';
@@ -27,7 +28,7 @@ const JOIN_GAP = 4;
  * way of its `angle`. The options must be valid.
  *
  * With a `sea` (a byte per tile, 1 for the sea) the stream passes a point on
- * land and runs into the sea where it meets it, turned round when it would
+ * land and runs into the sea where its water first meets it, turned round when it would
  * come out of it, and the tributaries stay off the sea: they are cut short
  * before it. With an `estuary` it widens towards its mouth, and
  * with a `delta` it splits into distributaries, which follow it in the list. The water does not
@@ -57,7 +58,14 @@ export function buildStreams(
 
   const degrees = angle === 'random' ? random() * 360 : angle;
   const mainWidth = randomInt(random, width.min, width.max);
-  const origin = pickRoadOrigin(mapWidth, mapHeight, random, sea);
+  // off the sea, and far enough from it not to rise beside it
+  const beach =
+    sea &&
+    Uint8Array.from(
+      roadDistance(sea, mapWidth, mapHeight, 'chebyshev', seaReach(mainWidth)),
+      (away) => (away === Infinity ? 0 : 1),
+    );
+  const origin = pickRoadOrigin(mapWidth, mapHeight, random, beach);
   const source = { x: Math.floor(origin.x), y: Math.floor(origin.y) };
   const distributaries: MouthShape['distributaries'] = [];
   addRoad(map, {
@@ -66,7 +74,8 @@ export function buildStreams(
     origin,
     angle: (degrees * Math.PI) / 180,
     directions: spring ? [1] : [-1, 1],
-    reshape: sea && ((points) => runToSea(points, source, sea, mapWidth)),
+    reshape:
+      sea && ((points) => runToSea(points, source, sea, mapWidth, mainWidth)),
     widen: (points) => {
       if (!sea || !runsIntoSea(points, mapWidth, sea)) {
         return undefined;

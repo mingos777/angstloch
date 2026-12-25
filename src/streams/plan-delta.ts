@@ -4,6 +4,7 @@ import { randomInt } from '../core/random-int';
 import { growCenterline } from '../roads/grow-centerline';
 import { joinTiles } from '../roads/join-tiles';
 import type { RoadMap } from '../roads/road-map';
+import { endAtSea } from './end-at-sea';
 
 /** The angle in degrees between the main stream and its outermost distributary. */
 const FAN = { min: 35, max: 55 };
@@ -72,7 +73,6 @@ export function planDelta(
   );
   const fan = (randomInt(random, FAN.min, FAN.max) * Math.PI) / 180;
   const firstSide = random() < 0.5 ? 1 : -1;
-  const isSea = ({ x, y }: Point) => sea[y * mapWidth + x] === 1;
 
   const distributaries: Point[][] = [];
   const isNear = (tile: Point) => {
@@ -118,8 +118,7 @@ export function planDelta(
           maxLength: Math.ceil(length * MAX_STRETCH),
         }),
       ]);
-      const end = grown.findIndex(isSea);
-      const tiles = grown.slice(0, end + 1);
+      const tiles = endAtSea(grown, sea, mapWidth, width) ?? [];
       const parted = tiles.findIndex((tile) => !isNear(tile));
       if (
         parted !== -1 &&

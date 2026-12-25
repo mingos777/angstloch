@@ -16,6 +16,8 @@ import { digFishbone } from '../mine/dig-fishbone';
 import { digPillarHalls } from '../mine/dig-pillar-halls';
 import { digRings } from '../mine/dig-rings';
 import { placeCellBlocks } from '../rooms/place-cell-blocks';
+import { plantOrchard } from '../planting/plant-orchard';
+import { plantVineyard } from '../planting/plant-vineyard';
 import { digSewers } from '../sewers/dig-sewers';
 import { mulberry32 } from '../test-helpers/mulberry32';
 import { layStreets } from '../town/lay-streets';
@@ -69,6 +71,8 @@ const STEPS: [MapStep, Tile][] = [
   [placeClusteredRooms({ area }), Tile.Wall],
   [placeCellBlocks({ area }), Tile.Wall],
   [plantTrees({ area }), Tile.Grass],
+  [plantOrchard({ area }), Tile.Grass],
+  [plantVineyard({ area }), Tile.Grass],
   [placeSquares({ area }), Tile.Grass],
   [layTownWall({ area }), Tile.Grass],
   [layStreets({ area }), Tile.Grass],
@@ -108,4 +112,26 @@ describe('the steps with an area', () => {
       ).toEqual([]);
     },
   );
+
+  it('takes a share of the plots by their chance, and leaves the rest to the next step', () => {
+    // given
+    const steps = [
+      markFields,
+      plantOrchard({ area: { plots: ['field'], chance: 0 } }),
+      plantVineyard({ area: { plots: ['field'], chance: 1 } }),
+    ];
+
+    // when
+    const { plots } = pipeline(
+      emptyMap({ width: 80, height: 36, tile: Tile.Grass }),
+      steps,
+      { random: mulberry32(1) },
+    );
+
+    // then
+    expect(plots?.map(({ usedBy }) => usedBy)).toEqual([
+      'plantVineyard',
+      'plantVineyard',
+    ]);
+  });
 });

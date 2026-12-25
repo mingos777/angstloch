@@ -18,6 +18,7 @@ import { Reserve } from '../pipeline/reserve';
 import { step } from '../pipeline/step';
 import { createOpeningCheck } from '../planting/create-opening-check';
 import type { Hedge } from '../planting/hedge';
+import { listHedgeOpenings } from '../planting/list-hedge-openings';
 import type { PlantTreesOptions } from './plant-trees-options';
 
 /**
@@ -86,9 +87,7 @@ export function plantTrees(
       const blocksOpening = createOpeningCheck(
         state,
         1,
-        (state.hedges ?? []).flatMap(({ openings, splitOpening }) =>
-          splitOpening ? [...openings, splitOpening] : openings,
-        ),
+        listHedgeOpenings(state.hedges),
       );
       for (const box of pickBoxes(state, random, area, count)) {
         for (let y = box.y; y < box.y + box.height; ++y) {

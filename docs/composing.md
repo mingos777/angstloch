@@ -85,9 +85,12 @@ Every ready-made step, grouped by the map it was made for, though any of them ma
 | [`layHedges`](steps/lay-hedges.md)                          | hedges round and across the blocks of a town, with openings                                           | `blocks`              | `hedges`, `plots`                                         |      |             |
 | [`placeTombs`](steps/place-tombs.md)                        | tombs along the paths, small buildings with a door and graves inside                                  |                       | `graves`, `rooms`, `roomShapes`, `roomExits`              |      | area        |
 | [`placeGraves`](steps/place-graves.md)                      | graves in a straight grid in each block, or in rows along the roads                                   |                       | `graves`, `rooms`, `roomShapes`, `roomExits`              |      | area, count |
+| [`plantOrchard`](steps/plant-orchard.md)                    | trees in a straight grid, with passages between the rows                                              |                       |                                                           |      | area, count |
+| [`plantVineyard`](steps/plant-vineyard.md)                  | solid rows of vines at any angle, straight or curved, with paths between and across them              |                       |                                                           |      | area, count |
+| [`layYardTracks`](steps/lay-yard-tracks.md)                 | a winding track from each square to the edge of the map                                               | `rooms`               | `roads`, `junctions`, `exits`                             |      |             |
 | [`openExits`](steps/open-exits.md)                          | carves exits into the border, or opens the outfalls of sewers or the gates of a town wall             |                       | `exits`                                                   |      |             |
 
-The presets are these steps in this order: a forest is `plantTrees`, then the outdoor steps it is given; a cave is `digCellularCave` or `digNoiseCave`, `digVeins` and `openExits`; a mine is one layout step, then `digNoiseCave` and `digVeins` for caverns, `placeMineRooms` and `openExits`; a maze is `placeMazeRooms`, `digMaze`, `openMazeRooms` and `openExits`; a room-first dungeon is `placeScatteredRooms` or `placePartitionedRooms`, then `digCorridors`; a grown dungeon is `placeClusteredRooms`, then `digCorridors`; a town is `layTownWall`, `placeSquares`, `layStreets`, `placeBuildings` and `openExits` at the gates, with `layHedges` before the buildings and `layAvenues` after them (or, on the verge, before the hedges) when they are given; a graveyard is `layTownWall`, `layStreets`, `layAvenues`, `layHedges`, `placeTombs`, `placeGraves` and `openExits` at the gates; a swamp is `plantTrees`, then `layStreams`, `floodSwamp`, `placeTemplates` and `layFootbridges`, as far as they are given. The building blocks for steps of your own are [`MapState`](#mapstate) and its helpers, [`pruneVerge`](#verges-and-pruneverge) and [areas](#areas).
+The presets are these steps in this order: a forest is `plantTrees`, then the outdoor steps it is given; a cave is `digCellularCave` or `digNoiseCave`, `digVeins` and `openExits`; a mine is one layout step, then `digNoiseCave` and `digVeins` for caverns, `placeMineRooms` and `openExits`; a maze is `placeMazeRooms`, `digMaze`, `openMazeRooms` and `openExits`; a room-first dungeon is `placeScatteredRooms` or `placePartitionedRooms`, then `digCorridors`; a grown dungeon is `placeClusteredRooms`, then `digCorridors`; a town is `layTownWall`, `placeSquares`, `layStreets`, `placeBuildings` and `openExits` at the gates, with `layHedges` before the buildings and `layAvenues` after them (or, on the verge, before the hedges) when they are given; a graveyard is `layTownWall`, `layStreets`, `layAvenues`, `layHedges`, `placeTombs`, `placeGraves` and `openExits` at the gates; a farmland is `layStreets`, `layHedges`, `placeSquares`, `placeBuildings`, `plantOrchard` and `plantVineyard`, then `layYardTracks` when it is given; a swamp is `plantTrees`, then `layStreams`, `floodSwamp`, `placeTemplates` and `layFootbridges`, as far as they are given. The building blocks for steps of your own are [`MapState`](#mapstate) and its helpers, [`pruneVerge`](#verges-and-pruneverge) and [areas](#areas).
 
 ## `emptyMap`
 
@@ -140,7 +143,7 @@ A step can also be called by hand, as `mapStep(state, context?)`. The context is
 
 ## Verges and `pruneVerge`
 
-A verge is the strip beside a feature that is kept clear of ground cover. Steps that lay a feature (`layStreams`, `layRoads`, `placeClearings`, `placeTemplates` and `layClearingPaths`) take the three fields of a `Verge` among their options, and you can use the same code in a step of your own: `pruneVerge(state, mask, verge, random)`, where `mask` is a `Uint8Array` with a byte per tile, 1 where the feature is.
+A verge is the strip beside a feature that is kept clear of ground cover: the trees of `plantTrees` and `plantOrchard`, and the vines of `plantVineyard`. The trees of hedges, avenues and graveyards are none, and stay. Steps that lay a feature (`layStreams`, `layRoads`, `placeClearings`, `placeTemplates`, `layClearingPaths` and `layYardTracks`) take the three fields of a `Verge` among their options, and you can use the same code in a step of your own: `pruneVerge(state, mask, verge, random)`, where `mask` is a `Uint8Array` with a byte per tile, 1 where the feature is.
 
 | Field       | Default       | Meaning                                                                                                                                                                                                                          |
 | ----------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -154,7 +157,7 @@ A verge is the strip beside a feature that is kept clear of ground cover. Steps 
 
 A step that makes a feature (a cave, a maze, a room layout) can build it in part of the map. Such a step takes two options, which every feature step has, and which this section describes once:
 
-- `area`, an `AreaSpec`: `{ width?: Range; height?: Range; x?: AreaWindow; y?: AreaWindow; gravity?: AreaGravity; plots?: readonly string[] }`, the size in tiles of the part it builds in, and where it may go. A size is drawn from each range for every copy. A missing range is the size of the map, so a step without an `area` builds on the whole map, as it always did. An area may be smaller than the map but never larger: a range that is not whole numbers of at least 1, or reaches beyond the map, throws a `RangeError` when the pipeline starts. `x` and `y` are windows and `gravity` a pull toward a side, see [Where an area goes](#where-an-area-goes). `plots` builds in ground that earlier steps marked instead, see [Plots](#plots).
+- `area`, an `AreaSpec`: `{ width?: Range; height?: Range; x?: AreaWindow; y?: AreaWindow; gravity?: AreaGravity; plots?: readonly string[]; chance?: number }`, the size in tiles of the part it builds in, and where it may go. A size is drawn from each range for every copy. A missing range is the size of the map, so a step without an `area` builds on the whole map, as it always did. An area may be smaller than the map but never larger: a range that is not whole numbers of at least 1, or reaches beyond the map, throws a `RangeError` when the pipeline starts. `x` and `y` are windows and `gravity` a pull toward a side, see [Where an area goes](#where-an-area-goes). `plots` builds in ground that earlier steps marked instead, see [Plots](#plots).
 - `count`, a `Range` of whole numbers of at least 0, default 1 to 1: how many copies of the feature to make. Each copy gets a spot of its own. A `count` above 1 with an area as big as the map throws a `RangeError`, since two copies cannot fit. A smaller `area` with a `count` of 2 gives two features on the map.
 
 A copy that is as big as the map takes the whole map. Any other goes on a random free spot: a box whose tiles, and a margin of one tile round it, are all [free](#mapstate) (untouched ground or ground cover that nothing has reserved). The copies of one step never touch, and floor that earlier steps dug is not free, so a feature never lands on another. After 100 tries without a spot, an ordinary `Error` is thrown, which `pipeline` answers with a new map. A feature in a smaller area is built on a scratch map the size of the box, so it knows nothing of the rest of the map; a symmetry mirrors about the center of the area. The cave steps have a `placement` option with two more rules, a spot beside what is there and a spot over it (see [`digCellularCave`](steps/dig-cellular-cave.md)). Later rules, such as keeping off roads, may be added.
@@ -287,10 +290,68 @@ const result = pipeline(
 - **Open plots.** A plot is open when no step has claimed it, and every tile of it is [free](#mapstate) when the step runs. So a plot that a road, a building or a hedge has been laid on since is passed over, and one with trees on it is not, unless the step that planted them claimed it.
 - **Claims.** A claim closes the plot, and every plot marked so far that overlaps it. A plot marked later on the same ground is open, so `layStreets` in a block claims the block and leaves smaller ones. A claim holds off only the steps that ask for plots: any other step still builds on whatever is free there.
 - **`count`** says how many plots to use, picked at random. Without it, all of them are used, where a step without `plots` makes one copy. When fewer are open, the step uses what there is, and with none it does nothing: a lack of plots never fails the map, and neither does a kind that no step marks, so check the spelling.
-- **On its own.** `area.plots` with any other field of `area`, or with no kind in it, throws a `RangeError` when the pipeline starts.
+- **`chance`**, a field of `area` beside `plots`, says which share of the plots to use instead: each open plot is taken with that chance, from 0 to 1, so the number grows with the map. The others stay open for the steps after it, which draw from what is left, as in the example below. It throws a `RangeError` without `plots`, or together with a `count`.
+- **On its own.** `area.plots` with any other field of `area` but `chance`, or with no kind in it, throws a `RangeError` when the pipeline starts.
 - **Size.** The box is the plot, whatever its size. A step that cannot work in a box that small fails the attempt, as it does in an `area` of that size. On the lattice the box is the largest in the plot with an even corner and odd sizes.
 - **`placeTombs`, `placeMazeRooms` and `digCatacombs`**, which work in one area only, work in every open plot. The `count` of `placeTombs` is then the number of tombs in each.
 - **Not everywhere.** [`placeBuildings`](steps/place-buildings.md) takes no plots, since it builds along the roads inside its area and a plot holds none. The cave steps take them only with `placement: 'free'`, and `digMaze` only without a `start`. Each throws a `RangeError` otherwise.
+
+Hedged fields of which orchards take 30%, vineyards 60% of the rest, and what is left is pasture:
+
+<!-- map: area-chance -->
+
+```ts
+import {
+  emptyMap,
+  pipeline,
+  Tile,
+  layStreets,
+  layHedges,
+  plantOrchard,
+  plantVineyard,
+} from 'angstloch';
+
+const result = pipeline(
+  emptyMap({ width: 80, height: 25, tile: Tile.Grass }),
+  [
+    layStreets(),
+    layHedges({ around: 1 }),
+    plantOrchard({ area: { plots: ['garden'], chance: 0.3 } }),
+    plantVineyard({ area: { plots: ['garden'], chance: 0.6 } }),
+  ],
+  { random: mulberry32(1) },
+);
+```
+
+```text
+T"T"T"T"T"T"T"T"T"TT=T""""""""""""""""""T===T"T""T"T"""""""T=T""""""""""""""""""
+"""""""""""""""""""T=T""VV"VV"VV"VV"VV""T===T""""""T""VV"""T=T""""""""""""""""""
+"""""""""""""""""""T=""""V""V""V""V""V""T===T"T""T"T"VV""""T=T""""""""""""""""""
+T"T"T"T"T"T"T"T"T"TT=""""VV"VV"VV"VV"VV"T===T""""""T"""""""T="""""""""""""""""""
+"""""""""""""""""""T=T"V""V""V""V""V""V"T===T"T""T"T"""VVV"T=T""""""""""""""""""
+"""""""""""""""""""T=T""""V""V""V""V""V"T===T""""""T""VV"""T=T""""""""""""""""""
+T"""T"T"T"T"T"T"T"TT=T"V""VV"V""VV"VV"V"T===T"T"""""""V""""T=T""""""""""""""""""
+"""""""""""""""""""T="""V""V""V""V""V"""T===T""""""""""""""T=T""""""""""""""""""
+"""""""""""""""""""T="""VV"VV"VV""V"VV""T===T"T""T"T"""VVV"T=T""""""""""""""""""
+T"T"T"T"T"T"T"T"T"TT=T"""V""V""V""V""V""T===T""""""T""VV"""T=T""""""""""""""""""
+"""""""""""""""""""T=T""""""""""""""""""T===T"T""T"T"""""""T=T""""""""""""""""""
+TTTTTTTTTTTTTTT"TTTT=TTTTTTTTTTTTTTTTTTTT===TTTTTTTTTTTT"TTT=TTTTTTTTTTTTTTTTTTT
+================================================================================
+================================================================================
+================================================================================
+TTT""TTTTTTTTTT=TTTTTTTTTTTTTTT""TTTT===TTTTTTTTTTTTTTTTTTT==TTTTT"TTTTTTT"TTTTT
+""""""""""""""T=T"""""""""""""""""""T===T"""""""""""""""""T==T""""""""""""""""""
+""""""""""""""T=T""VV"VV"VV"VV""""V"T===T"V""VV""VV""VV"""T==TT"T"""T"T"T"""T"T"
+""""""""""""""T=T"""V""V""V""V""V"""T===T"""VV""VV""VV""V"T==T""""""""""""""""""
+""""""""""""""T=T"V"VV"VV""V"VV"VV""T===T""VV""V"""VV"""V"T==T""""""""""""""""""
+""""""""""""""T=T"V""V""V""V""V""V""T===T"VV""VV""VV""VV"""==TT"T"T"T"T"T"T"""T"
+""""""""""""""T=T"VV"VV"VV"VV"VV"VV"T===T"V""VV""VV""VV"""T==T""""""""""""""""""
+""""""""""""""T=T""V""V""V""V""V""V"T===T"""VV""VV""VV""V"T==T""""""""""""""""""
+""""""""""""""T=T""V"""""V""V""V""V"T===T"""V"""V"""V"""V"T==TT"""T"T"T"T"T"T"T"
+""""""""""""""T=T"""""""""""""""""""T===T"""""""""""""""""T==T""""""""""""""""""
+```
+
+<!-- /map -->
 
 A step of your own marks plots by returning the list with its own appended, and naming it in its `adds`: `plots: [...(state.plots ?? []), { kind: 'field', area }]`.
 

@@ -1,5 +1,6 @@
 import {
   layClearingPaths,
+  layYardTracks,
   openExits,
   layFootbridges,
   layRoads,
@@ -20,6 +21,8 @@ import {
   placeMineRooms,
   placeTemplates,
   plantTrees,
+  plantOrchard,
+  plantVineyard,
   floodSwamp,
   floodBanks,
   placeScatteredRooms,
@@ -228,6 +231,79 @@ export const STEP_DEFS: StepDef[] = [
         persistence: v.number('persistence'),
         lacunarity: v.number('lacunarity'),
         density: v.range('density'),
+        tile: v.tile('tile'),
+        area: v.area(),
+        count: v.optionalRange('count'),
+      }),
+  },
+  {
+    name: 'plantOrchard',
+    summary:
+      'trees in a straight grid, with passages between the rows, on the whole map, an area or the plots of earlier steps',
+    fields: [
+      number('gap', 'Tiles between trees of a row', 1, POSITIVE),
+      number('passage', 'Passage width', 2, POSITIVE),
+      number('clearance', 'Clear tiles round buildings and walls', 1, {
+        min: '0',
+      }),
+      number('fill', 'Fill (chance a place holds a tree)', 0.9, FRACTION),
+      number('irregularity', 'Irregularity', 0, FRACTION),
+      select('tile', 'Planted tile', '4', TILES),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(plantOrchard, {
+        gap: v.number('gap'),
+        passage: v.number('passage'),
+        clearance: v.number('clearance'),
+        fill: v.number('fill'),
+        irregularity: v.number('irregularity'),
+        tile: v.tile('tile'),
+        area: v.area(),
+        count: v.optionalRange('count'),
+      }),
+  },
+  {
+    name: 'plantVineyard',
+    summary:
+      'solid rows of vines at any angle, with paths between them, on the whole map, an area or the plots of earlier steps',
+    fields: [
+      number('angle', 'Angle (blank: random for each field)', '', {
+        step: '5',
+      }),
+      ...pair('bend', 'Bend (degrees either way, up to 30)', 0, 8, {
+        min: '0',
+        max: '30',
+      }),
+      number('passage', 'Path width', 1, POSITIVE),
+      select('movement', 'Creatures move', 'chebyshev', [
+        ['chebyshev', 'in 8 directions (corners closed)'],
+        ['manhattan', 'in 4 directions (corners open)'],
+      ]),
+      check('crossPaths', 'Cross paths', true),
+      ...pair('crossSpacing', 'Cross path spacing', 12, 18, POSITIVE),
+      ...pair('crossWidth', 'Cross path width', 1, 1, POSITIVE),
+      number('headland', 'Clear tiles round the field', 1, POSITIVE),
+      number('clearance', 'Clear tiles round buildings and walls', 1, {
+        min: '0',
+      }),
+      number('fill', 'Fill (chance of a vine on each tile)', 0.95, FRACTION),
+      select('tile', 'Planted tile', '15', TILES),
+      ...areaFields(),
+    ],
+    make: (v) =>
+      withOptions(plantVineyard, {
+        angle: v.optional('angle') ?? 'random',
+        bend: v.range('bend'),
+        passage: v.number('passage'),
+        movement: v.text('movement') as 'chebyshev' | 'manhattan',
+        crossPaths: v.flag('crossPaths') && {
+          spacing: v.range('crossSpacing'),
+          width: v.range('crossWidth'),
+        },
+        headland: v.number('headland'),
+        clearance: v.number('clearance'),
+        fill: v.number('fill'),
         tile: v.tile('tile'),
         area: v.area(),
         count: v.optionalRange('count'),
@@ -624,6 +700,10 @@ export const STEP_DEFS: StepDef[] = [
         ['gap', 'keep a gap'],
         ['merge', 'merge into it'],
       ]),
+      select('along', 'Along', 'roads', [
+        ['roads', 'every road and square'],
+        ['squares', 'the squares only'],
+      ]),
       ...pair('roomSize', 'Room size', 2, 4, POSITIVE),
       number(
         'doorChance',
@@ -648,6 +728,7 @@ export const STEP_DEFS: StepDef[] = [
         backDoors: v.number('backDoors'),
         hedged: v.number('hedged'),
         walls: v.text('walls') as 'gap' | 'merge',
+        along: v.text('along') as 'roads' | 'squares',
         roomSize: v.range('roomSize'),
         doorChance: v.number('doorChance'),
         templates: v.json('templates') as RoomTemplate[] | undefined,
@@ -898,6 +979,25 @@ export const STEP_DEFS: StepDef[] = [
     summary: 'the paths that clearings asked for',
     fields: vergeFields(1, 2),
     make: (v) => withOptions(layClearingPaths, v.verge()),
+  },
+  {
+    name: 'layYardTracks',
+    summary: 'a winding track from each square to the edge of the map',
+    fields: [
+      ...pair('width', 'Width', 1, 1, POSITIVE),
+      number('windiness', 'Windiness', 0.5, FRACTION),
+      number('angle', 'Angle (blank: random)', '', { step: '5' }),
+      select('roadTile', 'Track tile', '5', TILES),
+      ...vergeFields(1, 0),
+    ],
+    make: (v) =>
+      withOptions(layYardTracks, {
+        width: v.range('width'),
+        windiness: v.number('windiness'),
+        angle: v.optional('angle') ?? 'random',
+        roadTile: v.tile('roadTile'),
+        ...v.verge(),
+      }),
   },
   {
     name: 'layFootbridges',

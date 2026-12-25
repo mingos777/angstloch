@@ -20,8 +20,10 @@ export interface PlaceBuildingsOptions {
   backDoors?: number;
   /** What a building does where it reaches a town wall of `layTownWall`: `'gap'` keeps a tile clear of it, as of a building it is not joined to, and `'merge'` uses the town wall as its own wall there, its back reaching the wall, like a house built against it; no door goes through the town wall. Either way a building keeps a tile clear of a gate. Other walls on the map are not town walls. Defaults to `'gap'`. */
   walls?: 'gap' | 'merge';
-  /** The chance, from 0 to 1, that a block with a hedge round it (see `layHedges`) takes buildings, templates included, drawn for each: at most one behind each opening of the hedge, its door in line with it, a house with a garden. 0 leaves every such block a park. Defaults to 1. */
+  /** The chance, from 0 to 1, that a block with a hedge round it (see `layHedges`) takes buildings, templates included, drawn for each: at most one behind each opening of the hedge, its door in line with it, a house with a garden. 0 leaves every such block a park. A square of `placeSquares` inside the hedge makes a yard of the ground round it, which takes buildings all round the square whatever this says. Defaults to 1. */
   hedged?: number;
+  /** What the buildings stand along: `'roads'` is every road, street and square, `'squares'` only the squares of `placeSquares`, such as a farmyard, whether or not they lie inside a hedge, so that no lane and no opening of a hedge gets a building. Templates go where their own `placement` says either way. Defaults to `'roads'`. */
+  along?: 'roads' | 'squares';
   /** The size of a room inside a building, as the sides of its floor in whole tiles, at least 1: a room is split in two by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min`. Defaults to `{ min: 2, max: 4 }`. */
   roomSize?: Range;
   /** The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors. Defaults to 0.5. */

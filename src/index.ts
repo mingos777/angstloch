@@ -213,6 +213,20 @@ export type { Avenue } from './planting/avenue';
 export { layHedges } from './planting/lay-hedges';
 export type { LayHedgesOptions } from './planting/lay-hedges-options';
 export type { Hedge } from './planting/hedge';
+export { plantOrchard } from './planting/plant-orchard';
+export type { PlantOrchardOptions } from './planting/plant-orchard-options';
+export type { CrossPaths } from './planting/cross-paths';
+export { plantVineyard } from './planting/plant-vineyard';
+export type { PlantVineyardOptions } from './planting/plant-vineyard-options';
+export { generateFarmland } from './farm/generate-farmland';
+export type {
+  FarmlandOptions,
+  FarmlandStepOptions,
+} from './farm/farmland-options';
+export type { FarmlandResult } from './farm/farmland-result';
+export { layYardTracks } from './farm/lay-yard-tracks';
+export type { AddedTracks } from './farm/lay-yard-tracks';
+export type { LayYardTracksOptions } from './farm/lay-yard-tracks-options';
 export { placeGraves } from './graveyard/place-graves';
 export type { PlaceGravesOptions } from './graveyard/place-graves-options';
 export { placeTombs } from './graveyard/place-tombs';

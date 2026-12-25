@@ -55,6 +55,12 @@ import type { Point } from '../core/point';
  * buildings by the chance `hedged`: at most one behind each opening of its
  * hedge, its door in line with it. Hedges shut the yards in, so a garden whose
  * openings all lead to houses gets a back door from one of them.
+ * Where a square of `placeSquares` lies inside the hedge, the ground round it
+ * is a yard instead, whatever `hedged` says: buildings stand along all sides of
+ * the square, and the ways in from the openings stay clear.
+ *
+ * With `along: 'squares'` the buildings stand round the squares alone, and
+ * neither the other roads nor the openings of the hedges get any.
  *
  * With `templates`, buildings made from room templates are placed first,
  * each on the frontage of a street or of a square of `placeSquares`, or
@@ -91,6 +97,7 @@ export function placeBuildings(
     walls: options.walls ?? 'gap',
     templates: options.templates ?? [],
     doorChance: options.doorChance ?? 0.5,
+    along: options.along ?? 'roads',
   };
   const backDoors = options.backDoors ?? 0.25;
   const hedged = options.hedged ?? 1;
@@ -128,7 +135,6 @@ export function placeBuildings(
         overlap: true,
       })) {
         const townWall = maskTownWalls(state.townWalls ?? [], box);
-        const gardens = findGardens(hedges, box, (hedge) => built.has(hedge));
         // the squares that lie in the area, in its coordinates
         const squares = rooms
           .filter(
@@ -145,6 +151,12 @@ export function placeBuildings(
             width,
             height,
           }));
+        const gardens = findGardens(
+          hedges,
+          box,
+          (hedge) => built.has(hedge),
+          squares,
+        );
         const edgeDistance = createEdgeDistance(
           box,
           state.grid.width,

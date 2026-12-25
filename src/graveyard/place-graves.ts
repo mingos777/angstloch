@@ -12,14 +12,14 @@ import { placeAreas } from '../pipeline/place-areas';
 import { stampTile } from '../pipeline/stamp-tile';
 import { step } from '../pipeline/step';
 import type { Avenue } from '../planting/avenue';
+import { fillRow } from '../planting/fill-row';
+import { findGridRows } from '../planting/find-grid-rows';
 import { findTreeLine } from '../planting/find-tree-line';
 import type { Hedge } from '../planting/hedge';
 import type { Road } from '../roads/road';
 import type { Street } from '../rooms/street';
 import { createClearCheck } from './create-clear-check';
-import { fillGraveRow } from './fill-grave-row';
 import { findApproaches } from './find-approaches';
-import { findBlockRows } from './find-block-rows';
 import { findRoadRows } from './find-road-rows';
 import { assertPathTemplate } from './assert-path-template';
 import { layPathTemplates } from './lay-path-templates';
@@ -160,7 +160,7 @@ export function placeGraves(
           ? blocks
               .flatMap((block) => findPlots(block, hedges, avenues))
               .flatMap((plot) =>
-                findBlockRows(
+                findGridRows(
                   plot,
                   width,
                   random,
@@ -175,7 +175,7 @@ export function placeGraves(
               rows,
             });
       const filled = found.map((row) =>
-        fillGraveRow(row, random, { family, irregularity, fill }, (at) =>
+        fillRow(row, random, { family, irregularity, fill }, (at) =>
           isOpen(toPoint(at)),
         ),
       );
@@ -188,7 +188,7 @@ export function placeGraves(
             y < box.y + box.height,
         );
       const graves = filled
-        .flatMap((row) => row.graves.map(toPoint))
+        .flatMap((row) => row.filled.map(toPoint))
         .filter(inArea);
       // the graves are all drawn by now, so the trees never move them
       const planted = filled

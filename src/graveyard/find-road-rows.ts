@@ -1,7 +1,7 @@
 import { randomInt } from '../core/random-int';
 import type { Random } from '../core/random';
 import type { Range } from '../core/range';
-import type { GraveRow } from './grave-row';
+import type { SpotRow } from '../planting/spot-row';
 import type { PathGround } from './path-ground';
 import { walkTiles } from './walk-tiles';
 
@@ -34,7 +34,7 @@ export function findRoadRows(
   width: number,
   random: Random,
   settings: RoadRowSettings,
-): GraveRow[] {
+): SpotRow[] {
   const { distance, side, along, sides } = ground;
   const { passage, rows } = settings;
   const step = settings.gap + 1;

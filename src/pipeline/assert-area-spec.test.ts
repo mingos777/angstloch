@@ -299,6 +299,40 @@ describe('assertAreaSpec', () => {
     expect(call).not.toThrow();
   });
 
+  it('accepts plots with a chance from 0 to 1 and no count', () => {
+    // when
+    const call = () => {
+      for (const chance of [0, 0.4, 1]) {
+        assertAreaSpec({ plots: ['block'], chance }, undefined, 80, 50);
+      }
+    };
+
+    // then
+    expect(call).not.toThrow();
+  });
+
+  it.each([
+    ['above 1', { plots: ['block'], chance: 1.1 }, undefined, /between 0/],
+    ['below 0', { plots: ['block'], chance: -0.1 }, undefined, /between 0/],
+    ['that is NaN', { plots: ['block'], chance: NaN }, undefined, /between 0/],
+    ['without plots', { chance: 0 }, undefined, /needs area\.plots/],
+    [
+      'with a count',
+      { plots: ['block'], chance: 0 },
+      { min: 1, max: 1 },
+      /count/,
+    ],
+  ])('throws a RangeError for a chance %s', (_, area, count, message) => {
+    // when
+    const call = () => {
+      assertAreaSpec(area, count, 80, 50);
+    };
+
+    // then
+    expect(call).toThrow(RangeError);
+    expect(call).toThrow(message);
+  });
+
   it.each([
     ['no kind of plot', { plots: [] }],
     ['plots with a width', { plots: ['block'], width: { min: 5, max: 5 } }],

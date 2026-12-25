@@ -27,10 +27,10 @@ const { grid, streams } = pipeline(
 
 After a [`layShore`](lay-shore.md) the main stream runs into the sea:
 
-- **The mouth.** The stream ends at the waterline: the last of its `points` is the first tile of the sea it meets, and its mouth cuts across the sand. How long the stream gets is up to its `angle`: one with the `angle` of the shore runs straight at the sea, one along the coast ends where it first touches it, and one that never meets the sea runs from border to border as always.
-- **Deep water.** The deep water of the stream goes on through the shallows of the sea in a channel, as wide as it is at the mouth, to the nearest deep water of the sea. The rest of the sea stays as it was laid. The step knows the deep sea by its own `deepTile`, so give `layShore` and `layStreams` the same one; with different ones, or with a stream or a sea that has no deep water, there is no channel.
+- **The mouth.** The stream ends at the waterline: the last of its `points` is the first tile of the sea it meets, and its mouth cuts across the sand. It meets the sea as soon as its water comes near it: where fewer than about 2 tiles of land would be left between them, it bends into the sea there, rather than pass it by and loop round a headland to the same shore. The branches of a [delta](#deltas) do the same. How long the stream gets is up to its `angle`: one with the `angle` of the shore runs straight at the sea, one along the coast ends where it first touches it, and one that never meets the sea runs from border to border as always.
+- **Deep water.** The deep water of the stream goes on through the shallows of the sea in a channel, as wide as it is at the mouth. The channel goes on the way the stream runs and curves to meet the deep water of the sea at a right angle, more tightly where there is little room, or straight where no curve fits. The rest of the sea stays as it was laid. The step knows the deep sea by its own `deepTile`, so give `layShore` and `layStreams` the same one; with different ones, or with a stream or a sea that has no deep water, there is no channel.
 - **The way it runs.** Water never comes out of the sea: a stream whose `angle` would make it do so is turned round, and runs into the sea the other way. One that meets the sea both ways, across a headland, rises at a spring in between.
-- **Springs** rise on land, and a stream without one passes a point on land near the middle of the map.
+- **Springs** rise on land, off the edge of the sea, and a stream without one passes such a point near the middle of the map.
 - **Tributaries** keep off the sea: they join a little way up from the mouth and are cut short before the coast.
 
 ### Estuaries

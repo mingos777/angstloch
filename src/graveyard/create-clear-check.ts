@@ -2,6 +2,7 @@ import type { Point } from '../core/point';
 import type { MapState } from '../pipeline/map-state';
 import { createOpeningCheck } from '../planting/create-opening-check';
 import type { Hedge } from '../planting/hedge';
+import { listHedgeOpenings } from '../planting/list-hedge-openings';
 import { isObstacle } from './is-obstacle';
 
 /**
@@ -20,13 +21,7 @@ export function createClearCheck(
   const hedged = new Set(
     hedges.flatMap(({ tiles }) => tiles.map(({ x, y }) => y * width + x)),
   );
-  const blocksOpening = createOpeningCheck(
-    state,
-    2,
-    hedges.flatMap(({ openings, splitOpening }) =>
-      splitOpening ? [...openings, splitOpening] : openings,
-    ),
-  );
+  const blocksOpening = createOpeningCheck(state, 2, listHedgeOpenings(hedges));
   return ({ x, y }, reach) => {
     for (let ny = y - reach; ny <= y + reach; ++ny) {
       for (let nx = x - reach; nx <= x + reach; ++nx) {

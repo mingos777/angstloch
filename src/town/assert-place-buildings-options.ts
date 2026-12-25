@@ -36,6 +36,14 @@ export function assertPlaceBuildingsOptions(
     );
   }
   if (
+    options.along !== undefined &&
+    !['roads', 'squares'].includes(options.along)
+  ) {
+    throw new RangeError(
+      `along must be one of roads, squares, got ${options.along}`,
+    );
+  }
+  if (
     options.margin !== undefined &&
     !(Number.isInteger(options.margin) && options.margin >= 0)
   ) {

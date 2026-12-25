@@ -39,6 +39,8 @@ export interface BuildingSettings {
   templates: readonly RoomTemplate[];
   /** The chance that an `Exit` cell of a template is a door. */
   doorChance: number;
+  /** Whether the buildings stand along every road, or round the `squares` alone. */
+  along: 'roads' | 'squares';
 }
 
 /** A building as `layBuildings` built it, in the coordinates of the map it was given. */
@@ -128,7 +130,10 @@ interface Fit {
  * A block with a hedge round it (`gardens`) is left out of the walk. One that
  * is `built` gets a building for each opening where one fits: inside the
  * hedge, its door in line with the opening, and clear of the ground right
- * behind the other openings.
+ * behind the other openings. The ground of its `yards`, round a square inside
+ * the hedge, is walked like any other instead, whether or not it is `built`.
+ * With `along: 'squares'` only the frontage of the `squares` is walked, and no
+ * opening gets a building.
  */
 export function layBuildings(
   state: MapState,
@@ -160,6 +165,20 @@ export function layBuildings(
     width,
     height,
   );
+  // but for the ground of a yard, which is built on like any along a road,
+  // clear of the openings of its hedges
+  for (const { yards, openings, splitOpening } of gardens) {
+    if (yards.length === 0) {
+      continue;
+    }
+    const ways = [...openings, ...(splitOpening ? [splitOpening] : [])].map(
+      grow,
+    );
+    for (const mask of [hedged, shut]) {
+      markAreas(yards, width, height, 0, mask);
+      markAreas(ways, width, height, 1, mask);
+    }
+  }
   // the templates first
   const laid: LaidBuilding[] = layTemplateBuildings(
     state,
@@ -187,6 +206,12 @@ export function layBuildings(
     grid.inBounds(x, y) ? (townWall[y * width + x] ?? 0) : 0;
   const merge = settings.walls === 'merge';
 
+  const alongRoads = settings.along === 'roads';
+  // what a building may face
+  const isFaced = (x: number, y: number) =>
+    isRoad(x, y) &&
+    (alongRoads || squares.some((square) => contains(square, { x, y })));
+
   // the frontage, in straight runs
   const runs: Run[] = [];
   for (const facing of FACINGS) {
@@ -200,7 +225,7 @@ export function layBuildings(
         const front =
           along < length &&
           isFrontage(x, y) &&
-          isRoad(x + facing.out.x, y + facing.out.y);
+          isFaced(x + facing.out.x, y + facing.out.y);
         if (front && start === -1) {
           start = along;
         } else if (!front && start !== -1) {
@@ -210,7 +235,9 @@ export function layBuildings(
       }
     }
   }
-  runs.push(...findGardenRuns(gardens, isUntaken, isRoad));
+  if (alongRoads) {
+    runs.push(...findGardenRuns(gardens, isUntaken, isRoad));
+  }
   const ordered = shuffle(random, runs).sort(
     (a, b) => b.end - b.start - (a.end - a.start),
   );
@@ -235,7 +262,8 @@ export function layBuildings(
       for (;;) {
         const { x, y } = at(along, setback + free);
         if (!isOpen(x, y) || inMargin(x, y)) {
-          if (isRoad(x, y)) {
+          // a road that gets no buildings needs no room for them
+          if (isFaced(x, y)) {
             return Math.floor((free - 1) / 2);
           }
           // the margin is the gap, so it may reach right up to it
@@ -360,7 +388,7 @@ export function layBuildings(
         const front = at(along, setback);
         if (
           path &&
-          isRoad(road.x, road.y) &&
+          isFaced(road.x, road.y) &&
           wallAt(front.x, front.y) === TownWallTile.None
         ) {
           doors.push(along);
@@ -539,17 +567,18 @@ export function layBuildings(
   return { buildings: laid, lots: growLots(empty, settings.depth.min) };
 }
 
-/** Marks the tiles of the areas, row by row, on a map of `width` by `height`. */
+/** Sets the tiles of the areas to `value` in a mask of a byte per tile, row by row, for a map of `width` by `height`. */
 function markAreas(
   areas: readonly Area[],
   width: number,
   height: number,
+  value = 1,
+  mask: Uint8Array = new Uint8Array(width * height),
 ): Uint8Array {
-  const mask = new Uint8Array(width * height);
   for (const { x: left, y: top, width: wide, height: high } of areas) {
     for (let y = Math.max(0, top); y < Math.min(height, top + high); ++y) {
       for (let x = Math.max(0, left); x < Math.min(width, left + wide); ++x) {
-        mask[y * width + x] = 1;
+        mask[y * width + x] = value;
       }
     }
   }
@@ -570,14 +599,14 @@ const grow = ({ x, y, width, height }: Area): Area => ({
   height: height + 2,
 });
 
-/** A run for each opening of the hedges round the gardens that take buildings, where nothing but free ground lies between it and a road. */
+/** A run for each opening of the hedges round the gardens that take buildings, where nothing but free ground lies between it and a road. An opening into a yard has none. */
 function findGardenRuns(
   gardens: readonly Garden[],
   isUntaken: (x: number, y: number) => boolean,
   isRoad: (x: number, y: number) => boolean,
 ): Run[] {
   const runs: Run[] = [];
-  for (const { built, sections, openings, splitOpening } of gardens) {
+  for (const { built, sections, yards, openings, splitOpening } of gardens) {
     if (!built) {
       continue;
     }
@@ -593,6 +622,11 @@ function findGardenRuns(
         continue;
       }
       const { out } = facing;
+      if (
+        yards.some((yard) => contains(yard, { x: x - out.x, y: y - out.y }))
+      ) {
+        continue;
+      }
       let depth = 0;
       while (isUntaken(x + depth * out.x, y + depth * out.y)) {
         ++depth;

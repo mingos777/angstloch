@@ -52,8 +52,11 @@ function assertWindow(
   }
 }
 
-/** Throws a `RangeError` unless the plots are a list of at least one kind, given on their own. */
-function assertPlots({ plots = [], ...rest }: AreaSpec): void {
+/** Throws a `RangeError` unless the plots are a list of at least one kind, given on their own, or with a `chance` from 0 to 1 and no `count`. */
+function assertPlots(
+  { plots = [], chance, ...rest }: AreaSpec,
+  count: Range | undefined,
+): void {
   if (plots.length === 0) {
     throw new RangeError('area.plots must name at least one kind of plot');
   }
@@ -62,6 +65,14 @@ function assertPlots({ plots = [], ...rest }: AreaSpec): void {
     throw new RangeError(
       `area.plots cannot be used with area.${given[0]}: a plot has its own size and place`,
     );
+  }
+  if (chance !== undefined) {
+    assertFraction('area.chance', chance);
+    if (count) {
+      throw new RangeError(
+        'area.chance cannot be used with count: both say how many plots to use',
+      );
+    }
   }
 }
 
@@ -103,7 +114,8 @@ function assertGravity(gravity: AreaGravity, windowed: boolean): void {
  * a spot for the largest box. With `lattice` (the boxes start on even
  * coordinates), a window must hold an even coordinate. A `gravity` needs a
  * known `toward`, a `strength` from 0 to 1, and no window. `plots` need at least
- * one kind and no other field of `area`, and any `count` goes with them. A
+ * one kind and no other field of `area`, and any `count` goes with them, or a
+ * `chance` from 0 to 1 in its place, which needs `plots`. A
  * missing `count` is one copy.
  */
 export function assertAreaSpec(
@@ -117,8 +129,13 @@ export function assertAreaSpec(
     assertRange('count', count, 0);
   }
   if (area.plots) {
-    assertPlots(area);
+    assertPlots(area, count);
     return;
+  }
+  if (area.chance !== undefined) {
+    throw new RangeError(
+      'area.chance needs area.plots: it is the chance that each plot is used',
+    );
   }
   for (const [name, range, limit] of [
     ['area.width', area.width, width],

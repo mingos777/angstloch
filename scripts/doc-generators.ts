@@ -1,6 +1,7 @@
 import {
   generateCave,
   generateDigDungeon,
+  generateFarmland,
   generateForest,
   generateGraveyard,
   generateMaze,
@@ -15,6 +16,7 @@ import {
 export const DOC_GENERATORS = {
   generateCave,
   generateDigDungeon,
+  generateFarmland,
   generateForest,
   generateGraveyard,
   generateMaze,

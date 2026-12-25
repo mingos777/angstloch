@@ -5,6 +5,7 @@ import { Tile } from '../core/tile';
 import type { TileValue } from '../core/tile-value';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
+import type { Hedge } from '../planting/hedge';
 import { layAvenues } from '../planting/lay-avenues';
 import { layHedges } from '../planting/lay-hedges';
 import type { LayHedgesOptions } from '../planting/lay-hedges-options';
@@ -15,6 +16,7 @@ import { mulberry32 } from '../test-helpers/mulberry32';
 import { layStreets } from './lay-streets';
 import { placeBuildings } from './place-buildings';
 import type { PlaceBuildingsOptions } from './place-buildings-options';
+import { placeSquares } from './place-squares';
 
 const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
 
@@ -375,5 +377,170 @@ describe('placeBuildings with hedges', () => {
       expect(lots.length).toBeGreaterThan(0);
       expect(lots.every(({ area }) => inHedges(area))).toBe(true);
     }
+  });
+});
+
+describe('placeBuildings round a square inside a hedge', () => {
+  const one = { min: 1, max: 1 };
+
+  /** Hedged fields, one of them with a yard near its middle. */
+  function farm(seed: number, buildings: PlaceBuildingsOptions, split = 0) {
+    const result = pipeline(
+      emptyMap({ width: 80, height: 40, tile: Tile.Grass }),
+      [
+        layStreets({
+          blockDepth: { min: 14, max: 28 },
+          blockLength: 34,
+        }),
+        layHedges({ around: 1, split, tile: HEDGE }),
+        placeSquares({
+          width: { min: 7, max: 9 },
+          height: { min: 5, max: 6 },
+          area: { plots: ['garden'] },
+          count: one,
+        }),
+        placeBuildings(buildings),
+      ],
+      { random: mulberry32(seed) },
+    );
+    const square = result.rooms.find(({ kind }) => kind === 'square') as Area;
+    const hedge = result.hedges.find(({ sections }) =>
+      sections.some((section) => within(square, section)),
+    ) as Hedge;
+    const yard = hedge.sections.find((section) =>
+      within(square, section),
+    ) as Area;
+    return {
+      ...result,
+      square,
+      hedge,
+      yard,
+      buildings: buildingsOf(result.roomGroups),
+    };
+  }
+
+  /** Whether a tile lies straight beside the square, at most a tile of ground between them. */
+  const isBeside = (
+    { x, y, width, height }: Area,
+    [dx, dy]: [number, number],
+  ) =>
+    holds({ x: x - 2, y, width: width + 4, height }, dx, dy) ||
+    holds({ x, y: y - 2, width, height: height + 4 }, dx, dy);
+
+  it('builds round the square alone, facing it, with a hedged of 0', () => {
+    let count = 0;
+    for (const seed of SEEDS) {
+      // when
+      const { buildings, square, yard } = farm(seed, { hedged: 0 });
+
+      // then
+      count += buildings.length;
+      for (const { footprint, doors } of buildings) {
+        const [front] = doors;
+        expect(within(footprint, yard)).toBe(true);
+        expect(front && isBeside(square, [front.x, front.y])).toBe(true);
+      }
+    }
+    expect(count / SEEDS.length).toBeGreaterThan(2);
+  });
+
+  it('keeps the openings of the hedge clear, and the yard within reach of the lanes', () => {
+    for (const seed of SEEDS) {
+      // when
+      const { grid, buildings, hedge, square } = farm(seed, { hedged: 0 });
+
+      // then
+      for (const { x, y, width, height } of hedge.openings) {
+        const around = {
+          x: x - 1,
+          y: y - 1,
+          width: width + 2,
+          height: height + 2,
+        };
+        expect(
+          buildings.some(({ footprint }) => overlaps(footprint, around)),
+        ).toBe(false);
+      }
+      const seen = new Set<string>();
+      const pending = [[square.x, square.y] as [number, number]];
+      let isOnLane = false;
+      for (let at = pending.pop(); at; at = pending.pop()) {
+        const [x, y] = at;
+        const tile: TileValue = grid.get(x, y);
+        if (
+          !grid.inBounds(x, y) ||
+          seen.has(String(at)) ||
+          tile === Tile.Wall ||
+          tile === Tile.Door ||
+          tile === HEDGE
+        ) {
+          continue;
+        }
+        seen.add(String(at));
+        isOnLane ||= tile === Tile.Road && !holds(square, x, y);
+        pending.push(
+          ...NEXT.map(([dx, dy]): [number, number] => [x + dx, y + dy]),
+        );
+      }
+      expect(isOnLane).toBe(true);
+    }
+  });
+
+  it('puts templates on the square of a yard', () => {
+    // given
+    const { Wall: W, Floor: F, Door: D } = TemplateCell;
+    const barn: RoomTemplate = {
+      name: 'barn',
+      cells: [
+        [W, W, W, W, W],
+        [W, F, F, F, W],
+        [W, W, D, W, W],
+      ],
+      placement: 'square',
+      rotate: [0, 90, 180, 270],
+    };
+
+    // when
+    const { buildings, square, yard } = farm(1, {
+      hedged: 0,
+      fill: 0,
+      templates: [barn],
+    });
+
+    // then
+    expect(buildings).toHaveLength(1);
+    const [{ footprint, doors } = { footprint: square, doors: [] }] = buildings;
+    expect(within(footprint, yard)).toBe(true);
+    expect(isBeside(square, [doors[0]?.x ?? -1, doors[0]?.y ?? -1])).toBe(true);
+  });
+
+  it('leaves the section across a hedge from the yard to hedged', () => {
+    // given
+    const inOther = (hedged: number) =>
+      SEEDS.flatMap((seed) => {
+        const { buildings, hedge, yard } = farm(seed, { hedged }, 1);
+        return buildings.filter(({ footprint }) =>
+          hedge.sections.some(
+            (section) => section !== yard && within(footprint, section),
+          ),
+        );
+      }).length;
+
+    // when
+    const [none, some] = [inOther(0), inOther(1)];
+
+    // then
+    expect(none).toBe(0);
+    expect(some).toBeGreaterThan(0);
+  });
+
+  it('builds behind the openings of the other hedges as before', () => {
+    // when
+    const { buildings, hedge } = farm(1, { hedged: 1 });
+
+    // then
+    expect(
+      buildings.some(({ footprint }) => !overlaps(footprint, hedge.block)),
+    ).toBe(true);
   });
 });

@@ -35,7 +35,8 @@ function largestOdd(limit: number): number {
  * `pipeline` answers with a new map. Without a `count` there is one copy.
  *
  * With `area.plots`, the boxes are the open plots of those kinds instead, as
- * many as `count` says or all of them without one, and they are claimed for
+ * many as `count` says, each by the `chance` of the area, or all of them
+ * without either, and they are claimed for
  * `step` (see `claimPlots`). They are free whatever `overlap` says, and when
  * there are none there are no boxes. Check the options with `assertAreaSpec`
  * first.
@@ -48,7 +49,13 @@ export function placeAreas(
   settings: PlaceAreaSettings = {},
 ): Area[] {
   if (area.plots) {
-    return claimPlots(state, random, area.plots, count, settings);
+    return claimPlots(
+      state,
+      random,
+      area.plots,
+      { count, chance: area.chance },
+      settings,
+    );
   }
   const { width, height } = state.grid;
   const lattice = settings.lattice ?? false;

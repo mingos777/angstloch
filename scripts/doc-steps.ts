@@ -23,6 +23,7 @@ import {
   layStreams,
   layStreets,
   layTownWall,
+  layYardTracks,
   openExits,
   openMazeRooms,
   placeBuildings,
@@ -35,7 +36,9 @@ import {
   placeScatteredRooms,
   placeSquares,
   placeTemplates,
+  plantOrchard,
   plantTrees,
+  plantVineyard,
 } from '../src';
 
 /** The public steps by name, for the examples of the docs. */
@@ -64,6 +67,7 @@ export const DOC_STEPS = {
   layStreams,
   layStreets,
   layTownWall,
+  layYardTracks,
   openExits,
   openMazeRooms,
   placeBuildings,
@@ -76,5 +80,7 @@ export const DOC_STEPS = {
   placeScatteredRooms,
   placeSquares,
   placeTemplates,
+  plantOrchard,
   plantTrees,
+  plantVineyard,
 } as const;

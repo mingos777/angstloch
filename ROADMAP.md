@@ -4,7 +4,7 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 ## Next up
 
-A design for the orchard and the vineyard, two steps that build on the plots (see `docs/composing.md`), is in progress in `designs/orchard.md`.
+Nothing is picked yet: the next feature comes from the backlog.
 
 ## Backlog
 
@@ -51,6 +51,14 @@ All of this is optional follow-up to the finished forest.
 - **Decay**: a ruined graveyard, with the question of ruins as a whole.
 - **Trees round a square** in towns: `layAvenues` goes along streets only, not along the edges of a market square.
 
+### Farmland, follow-ups
+
+`generateFarmland` and its steps are done and documented in `docs/generators/farmland.md`. All optional:
+
+- **The yard in the largest field**: it goes in a field picked at random, and large farm buildings from templates may find no room in a small one (a barn of 9 by 6, a sty and a house failed on 22 of 200 maps of 80 by 40). It needs an option of `AreaSpec` that picks plots by size.
+- **Fields split by a hedge but with none round them** (`split` without `around`): `layHedges` marks no garden there, so no crop is planted.
+- **Farmland round a village**, once there is a village preset.
+
 ### Mines, follow-ups
 
 All optional:
@@ -67,8 +75,7 @@ Wanted, not designed yet. Each needs a design talk. Prison and sewers, needed by
 - **Sewers**: became the `digSewers` step, see Sewers, follow-ups.
 - **Graveyard**: became the `generateGraveyard` preset, see Graveyards, follow-ups.
 - **Ruins**: a decayed dungeon, town or building. Whether it is a generator of its own or an option on the existing ones is open (see the open questions below).
-- **Farmland or countryside**: a patchwork of fields split by hedges and lanes, with farmhouses from templates. The natural surround of the village.
-- **Orchard and vineyard**: rows of fruit trees or vines, with passages between the rows, as a map of its own or as fields of the farmland. Needed by the user's own game. The rows may share the code of `placeGraves` (a straight grid per block, or rows along a road, see `docs/steps/place-graves.md`); `layHedges` could close the plots in.
+- **Farmland, orchard and vineyard**: became the `generateFarmland` preset and its steps, see Farmland, follow-ups.
 - **Mountains, ravines and canyons**: noise ridges and cliffs with passes and trails. `layRidges` (rock as `Tile.Stone`, never cutting the ground apart) may be most of it, with denser, thicker ridges; a cliff tile is decided if it needs one.
 - **More of the shore** (see `docs/steps/lay-shore.md`): piers and ports, islands and sandbars, rocks in the sea, cliffs, and the shore in other presets than the forest.
 - **Large building**: one building that fills most of its area, with halls, corridors, wings and inner courtyards, and rooms that share thin walls, which neither `placeBuildings` (small houses) nor the dungeons (rock between the rooms) make. For a manor, an inn, a monastery, barracks or a tower, and the keep of the castle (see Village, town and castle).
@@ -137,4 +144,6 @@ The first iteration of rooms inside mazes is done. Still open, from earlier sess
 - **A separate noise package.** The forest needs a default noise, and the code is small and isolated in `src/noise/`.
 - **Sub-pipelines.** Running a pipeline on a smaller map and stamping it onto the parent. Steps in areas, joined by `digVeins` or `digCorridors`, already cover it, without translating every extra into the parent's coordinates.
 - **Catacomb phases.** Blocks of their own spacing joined by irregular links: too much detail for a roguelike map. One `digCatacombs` per area, joined by `digVeins` or `digCorridors`, covers sections that differ.
+- **Ploughed fields.** Too hard to show in a roguelike for what they give. A field that nothing takes is pasture, or rests.
+- **Orchards at an angle.** Spaced trees on angled rows lose their direction, so `plantOrchard` keeps to a straight grid, and only the solid rows of `plantVineyard` turn.
 - **Cellular automata for forests.** Noise gives broad woods and glades, and a cellular automaton cannot.

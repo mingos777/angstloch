@@ -30,6 +30,7 @@ const square = rooms.find(({ kind }) => kind === 'square');
 - **Where.** A square goes near the middle of its area: in the middle, moved at random by up to a quarter of the room round it, across and down.
 - **Paved and reserved.** It paints `Road` over every tile of the square that is not [reserved](../composing.md#mapstate), whatever the tile, and reserves those tiles `Solid`, so no later step builds on the square or lays a street through it.
 - **Main streets.** `layStreets` leads its main streets to the first square that lies wholly in its area (see [With a square](lay-streets.md#with-a-square)). Give each square of a town with several its own `layStreets` area, or it is just road that the streets of that area stop at.
+- **In a hedged field** (`area: { plots: ['garden'] }`) it makes a yard, which `placeBuildings` builds round (see [Hedged gardens](place-buildings.md#hedged-gardens)), and [`layYardTracks`](lay-yard-tracks.md) lays a track from it to the edge of the map.
 - **Adds** `rooms` and `roomShapes`, appended to those of the steps before it with ids that follow on. A square is a room of kind `'square'`, a [feature](../rooms.md#ways-into-halls-and-caverns), like a hall or a cavern: joined anywhere on its boundary, never dropped, and with a shape, its floor, that blocks nothing. It belongs to no group.
 
 ## Example map

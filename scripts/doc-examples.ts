@@ -53,6 +53,33 @@ const chapel: RoomTemplate = {
   ],
 };
 
+/** A barn that faces the yard of a farm. */
+const barn: RoomTemplate = {
+  name: 'barn',
+  placement: 'square',
+  rotate: [0, 90, 180, 270],
+  cells: [
+    [W, W, W, W, W, W, W],
+    [W, F, F, F, F, F, W],
+    [W, F, F, F, F, F, W],
+    [W, F, F, F, F, F, W],
+    [W, W, W, D, W, W, W],
+  ],
+};
+
+/** A henhouse that faces the yard of a farm. */
+const henhouse: RoomTemplate = {
+  name: 'henhouse',
+  placement: 'square',
+  rotate: [0, 90, 180, 270],
+  cells: [
+    [W, W, W, W],
+    [W, F, F, W],
+    [W, F, F, W],
+    [W, D, W, W],
+  ],
+};
+
 /** A town hall that faces the square. */
 const townHall: RoomTemplate = {
   name: 'town hall',
@@ -313,6 +340,21 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'placeBuildings' },
     ],
   },
+  'area-chance': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layHedges', options: { around: 1 } },
+      {
+        name: 'plantOrchard',
+        options: { area: { plots: ['garden'], chance: 0.3 } },
+      },
+      {
+        name: 'plantVineyard',
+        options: { area: { plots: ['garden'], chance: 0.6 } },
+      },
+    ],
+  },
   'lay-streets': { ...GRASS, steps: [{ name: 'layStreets' }] },
   'lay-ridges': { ...GRASS, steps: [{ name: 'layRidges' }] },
   hills: {
@@ -538,6 +580,24 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
       { name: 'placeTemplates', options: { templates: [ruin] } },
     ],
   },
+  'plant-orchard': { ...GRASS, steps: [{ name: 'plantOrchard' }] },
+  'plant-orchard-old': {
+    ...GRASS,
+    steps: [
+      {
+        name: 'plantOrchard',
+        options: { gap: 2, fill: 0.7, irregularity: 0.4 },
+      },
+    ],
+  },
+  'plant-orchard-gardens': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'layHedges', options: { around: 1, tile: 130 } },
+      { name: 'plantOrchard', options: { area: { plots: ['garden'] } } },
+    ],
+  },
   'plant-trees-lots': {
     ...GRASS,
     steps: [
@@ -551,6 +611,120 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
           density: { min: 0.15, max: 0.35 },
         },
       },
+    ],
+  },
+  'plant-vineyard': {
+    ...GRASS,
+    steps: [{ name: 'plantVineyard', options: { angle: 20 } }],
+  },
+  'plant-vineyard-cross-paths': {
+    ...GRASS,
+    height: 11,
+    steps: [
+      {
+        name: 'plantVineyard',
+        options: { angle: 0, bend: { min: 0, max: 0 } },
+      },
+    ],
+  },
+  'plant-vineyard-bend': {
+    ...GRASS,
+    height: 20,
+    steps: [
+      {
+        name: 'plantVineyard',
+        options: { angle: 0, bend: { min: 15, max: 15 } },
+      },
+    ],
+  },
+  'plant-vineyard-manhattan': {
+    ...GRASS,
+    height: 15,
+    steps: [
+      {
+        name: 'plantVineyard',
+        options: { angle: 40, movement: 'manhattan' },
+      },
+    ],
+  },
+  'place-buildings-yard': {
+    ...GRASS,
+    steps: [
+      {
+        name: 'layStreets',
+        options: {
+          openSides: ['top', 'bottom'],
+          blockDepth: { min: 14, max: 28 },
+          blockLength: 40,
+        },
+      },
+      { name: 'layHedges', options: { around: 1, split: 0 } },
+      {
+        name: 'placeSquares',
+        options: {
+          width: { min: 8, max: 10 },
+          height: { min: 5, max: 6 },
+          area: { plots: ['garden'] },
+          count: { min: 1, max: 1 },
+        },
+      },
+      { name: 'placeBuildings', options: { hedged: 0 } },
+    ],
+  },
+  'lay-yard-tracks': {
+    ...GRASS,
+    steps: [
+      {
+        name: 'placeSquares',
+        options: { width: { min: 8, max: 10 }, height: { min: 5, max: 6 } },
+      },
+      { name: 'placeBuildings' },
+      { name: 'plantVineyard' },
+      { name: 'layYardTracks', options: { clearance: 1 } },
+    ],
+  },
+  'lay-yard-tracks-fields': {
+    ...GRASS,
+    steps: [
+      {
+        name: 'layStreets',
+        options: {
+          openSides: ['top', 'bottom'],
+          blockDepth: { min: 14, max: 28 },
+          blockLength: 40,
+        },
+      },
+      { name: 'layHedges', options: { around: 1, split: 0 } },
+      {
+        name: 'placeSquares',
+        options: {
+          width: { min: 8, max: 10 },
+          height: { min: 5, max: 6 },
+          area: { plots: ['garden'] },
+          count: { min: 1, max: 1 },
+        },
+      },
+      { name: 'placeBuildings', options: { hedged: 0 } },
+      { name: 'plantOrchard', options: { area: { plots: ['garden'] } } },
+      { name: 'layYardTracks', options: { angle: 180, clearance: 1 } },
+    ],
+  },
+  'plant-vineyard-road': {
+    ...GRASS,
+    height: 20,
+    steps: [
+      { name: 'plantVineyard', options: { angle: 20 } },
+      {
+        name: 'layRoads',
+        options: { angle: 60, width: { min: 2, max: 2 }, clearance: 1 },
+      },
+    ],
+  },
+  'plant-vineyard-fields': {
+    ...GRASS,
+    steps: [
+      { name: 'layStreets' },
+      { name: 'plantVineyard', options: { area: { plots: ['block'] } } },
     ],
   },
   'plant-trees': { ...GRASS, steps: [{ name: 'plantTrees' }] },
@@ -586,6 +760,41 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
   'generate-swamp-stream': {
     generator: 'generateSwamp',
     options: { ...PAGE, streams: {} },
+  },
+  'generate-farmland': {
+    generator: 'generateFarmland',
+    options: { ...PAGE },
+  },
+  'generate-farmland-templates': {
+    generator: 'generateFarmland',
+    options: {
+      width: 80,
+      height: 30,
+      lanes: { blockDepth: { min: 14, max: 22 } },
+      buildings: { templates: [barn, henhouse] },
+      track: {},
+    },
+  },
+  'generate-farmland-hermit': {
+    generator: 'generateFarmland',
+    options: {
+      ...PAGE,
+      lanes: false,
+      orchards: {
+        area: {
+          width: { min: 11, max: 15 },
+          height: { min: 10, max: 13 },
+          gravity: { toward: 'left', strength: 0.8 },
+        },
+      },
+      vineyards: {
+        area: {
+          width: { min: 14, max: 18 },
+          height: { min: 10, max: 13 },
+          gravity: { toward: 'right', strength: 0.8 },
+        },
+      },
+    },
   },
   'generate-graveyard': {
     generator: 'generateGraveyard',

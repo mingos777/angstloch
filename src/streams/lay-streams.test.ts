@@ -377,6 +377,38 @@ describe('layStreams', () => {
       expect(maps.filter((map) => !reachesDeepSea(map))).toEqual([]);
     });
 
+    it('never lets a stream touch the sea and run on, to loop round to it again', () => {
+      // given
+      const river = { angle: 0, width: { min: 4, max: 6 }, delta: {} };
+
+      for (const seed of [...SEEDS, 429]) {
+        // when
+        const { streams, isSea } = layBoth(seed, { angle: 'random' }, river);
+
+        // then
+        streams.forEach(({ points, width }, index) => {
+          if (index > 0 && !isSea(points.at(-1) as Point)) {
+            return;
+          }
+          const reach = Math.floor(width / 2) + 1;
+          const touches = ({ x, y }: Point) => {
+            for (let ny = y - reach; ny <= y + reach; ++ny) {
+              for (let nx = x - reach; nx <= x + reach; ++nx) {
+                if (nx >= 0 && nx < 60 && isSea({ x: nx, y: ny })) {
+                  return true;
+                }
+              }
+            }
+            return false;
+          };
+          const first = points.findIndex(touches);
+          // it bends into the sea from there, or never comes there at all
+          const rest = first === -1 ? 0 : points.length - 1 - first;
+          expect(rest).toBeLessThanOrEqual(3 * (reach + 1));
+        });
+      }
+    });
+
     it('changes nothing else in the sea', () => {
       // given
       const shore = { windiness: 1 };

@@ -3,7 +3,7 @@ import type { Road } from '../roads/road';
 import { roadDistance } from '../roads/road-distance';
 import { roadWidthAt } from '../roads/road-width-at';
 import { stampRoadBrush } from '../roads/stamp-road-brush';
-import { traceTiles } from '../roads/trace-tiles';
+import { traceMouthLine } from './trace-mouth-line';
 
 /** What `findMouthChannel` works on, with a byte per tile, row by row, in every mask. */
 export interface MouthChannelSpec {
@@ -22,7 +22,8 @@ export interface MouthChannelSpec {
 /**
  * Finds the deep channel that joins the deep water of a stream to that of the
  * sea, through the shallows between them: as wide as the deep water at the
- * mouth, straight to the nearest deep tile of the sea. It keeps `shoreWidth`
+ * mouth, along a line that goes on the way the stream runs and bends to the deep
+ * sea (see `traceMouthLine`). It keeps `shoreWidth`
  * tiles off the land beside the mouth, but for the line in its middle, which
  * never breaks. Returns a byte per tile, 1 for the tiles of the sea it takes.
  * There is none when the stream does not end in the sea, has no deep water
@@ -41,21 +42,7 @@ export function findMouthChannel(
     return channel;
   }
 
-  // the nearest deep tile that a straight line reaches without leaving the sea
-  let line: Point[] = [];
-  let nearest = Infinity;
-  for (let at = 0; at < sea.length; ++at) {
-    const tile = { x: at % mapWidth, y: Math.floor(at / mapWidth) };
-    const away = Math.hypot(tile.x - mouth.x, tile.y - mouth.y);
-    if (away < nearest && sea[at] === 1 && isDeepSea(at)) {
-      const tiles = traceTiles(mouth, tile);
-      if (tiles.every((passed) => sea[key(passed)] === 1)) {
-        line = tiles;
-        nearest = away;
-      }
-    }
-  }
-
+  const line = traceMouthLine(stream.points, sea, mapWidth, isDeepSea);
   for (const { x, y } of line) {
     stampRoadBrush(channel, mapWidth, mapHeight, x, y, core);
   }

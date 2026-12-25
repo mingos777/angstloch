@@ -23,6 +23,8 @@ export interface AreaSpec {
   y?: AreaWindow<'top' | 'center' | 'bottom'>;
   /** A pull toward a side, a corner or the middle of the map, which stops on whatever is in the way. Cannot be given with `x` or `y`. Defaults to none. */
   gravity?: AreaGravity;
-  /** The kinds of plot to build in, such as `['block']`: the step runs once in each open plot of these kinds that earlier steps marked, or in as many as its `count` says, picked at random, and claims it. Does nothing when there is none. Cannot be given with any other field. */
+  /** The kinds of plot to build in, such as `['block']`: the step runs once in each open plot of these kinds that earlier steps marked, or in as many as its `count` says, picked at random, and claims it. Does nothing when there is none. Cannot be given with any other field but `chance`. */
   plots?: readonly string[];
+  /** The chance, from 0 to 1, that each open plot is used, drawn for one after another, so that a share of the fields stays open for later steps however many there are. Needs `plots`, and cannot be given with a `count`. Defaults to using every one, or as many as the `count` says. */
+  chance?: number;
 }

@@ -1,7 +1,7 @@
 import type { DistanceMetric } from '../core/distance-metric';
 
 /**
- * The strip beside a feature that a step keeps clear of ground cover (trees).
+ * The strip beside a feature that a step keeps clear of ground cover (trees, vines).
  * Within `clearance` tiles of the feature nothing grows; across the next
  * `falloff` tiles the chance of keeping what grows rises in equal steps, until
  * it is full.

@@ -35,6 +35,7 @@ The numeric values of `Tile` are part of the public contract and never change; n
 | `Tile.Stone`        | 12    | Natural rock above ground, such as the crests of [ridges](steps/lay-ridges.md). Impassable like a wall, but told apart from the walls of buildings.       |
 | `Tile.Grave`        | 13    | A grave of a [graveyard](steps/place-graves.md). Whether it can be walked over is yours.                                                                  |
 | `Tile.Sand`         | 14    | The beach along the [sea](steps/lay-shore.md).                                                                                                            |
+| `Tile.Vine`         | 15    | A vine in a row of a [vineyard](steps/plant-vineyard.md). Whether one can push through the row is yours.                                                  |
 
 ### Tiles of your own
 

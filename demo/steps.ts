@@ -350,6 +350,190 @@ const TOWN_WITH_WOODS: CardSpec[] = [
   ],
 ];
 
+/** An orchard on the whole map. */
+const ORCHARD: CardSpec[] = ['plantOrchard'];
+
+/** Orchards in the hedged blocks between streets. */
+const HEDGED_ORCHARDS: CardSpec[] = [
+  'layStreets',
+  ['layHedges', { around: '1' }],
+  ['plantOrchard', { areaPlots: 'garden', countMin: '', countMax: '' }],
+];
+
+/** A vineyard on the whole map. */
+const VINEYARD: CardSpec[] = ['plantVineyard'];
+
+/** Vineyards in the blocks between streets, each with rows at an angle of its own. */
+const VINEYARD_FIELDS: CardSpec[] = [
+  'layStreets',
+  ['plantVineyard', { areaPlots: 'block', countMin: '', countMax: '' }],
+];
+
+/** Hedged fields shared by two crops, with the rest left as pasture. */
+const MIXED_FIELDS: CardSpec[] = [
+  'layStreets',
+  ['layHedges', { around: '1' }],
+  [
+    'plantOrchard',
+    { areaPlots: 'garden', areaChance: '0.3', countMin: '', countMax: '' },
+  ],
+  [
+    'plantVineyard',
+    { areaPlots: 'garden', areaChance: '0.6', countMin: '', countMax: '' },
+  ],
+];
+
+/** Hedged fields, one with a farmyard and the others shared by two crops. */
+const FARMYARD: CardSpec[] = [
+  [
+    'layStreets',
+    { blockDepthMin: '14', blockDepthMax: '28', blockLength: '34' },
+  ],
+  ['layHedges', { around: '1', split: '0' }],
+  [
+    'placeSquares',
+    {
+      areaPlots: 'garden',
+      widthMin: '8',
+      widthMax: '10',
+      heightMin: '6',
+      heightMax: '7',
+    },
+  ],
+  ['placeBuildings', { hedged: '0' }],
+  [
+    'plantOrchard',
+    { areaPlots: 'garden', areaChance: '0.3', countMin: '', countMax: '' },
+  ],
+  [
+    'plantVineyard',
+    { areaPlots: 'garden', areaChance: '0.6', countMin: '', countMax: '' },
+  ],
+  'layYardTracks',
+];
+
+/** The yard of `generateFarmland`: one, in a field. */
+const FARM_SQUARE: CardSpec = [
+  'placeSquares',
+  {
+    areaPlots: 'garden,block',
+    widthMin: '8',
+    widthMax: '10',
+    heightMin: '6',
+    heightMax: '7',
+  },
+];
+
+/** The crops of `generateFarmland`, in a share of the fields each. */
+const FARM_CROPS: CardSpec[] = [
+  [
+    'plantOrchard',
+    {
+      areaPlots: 'garden,block',
+      areaChance: '0.3',
+      countMin: '',
+      countMax: '',
+    },
+  ],
+  [
+    'plantVineyard',
+    {
+      areaPlots: 'garden,block',
+      areaChance: '0.6',
+      countMin: '',
+      countMax: '',
+    },
+  ],
+];
+
+/** The lanes of `generateFarmland`. */
+const FARM_LANES: CardSpec = [
+  'layStreets',
+  {
+    mainWidthMin: '2',
+    mainWidthMax: '2',
+    laneWidthMin: '1',
+    laneWidthMax: '1',
+    blockDepthMin: '10',
+    blockDepthMax: '22',
+    blockLength: '34',
+  },
+];
+
+/** The steps of `generateFarmland`, with its defaults. */
+const FARMLAND: CardSpec[] = [
+  FARM_LANES,
+  ['layHedges', { around: '1', split: '0' }],
+  FARM_SQUARE,
+  ['placeBuildings', { along: 'squares' }],
+  ...FARM_CROPS,
+];
+
+/** Farm buildings, as the template editor exports them: a barn, a henhouse and a pigsty, all facing the yard. */
+const FARM_TEMPLATES = JSON.stringify([
+  {
+    name: 'barn',
+    placement: 'square',
+    rotate: [0, 90, 180, 270],
+    cells: [
+      [2, 2, 2, 2, 2, 2, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 1, 1, 1, 1, 1, 2],
+      [2, 2, 2, 4, 2, 2, 2],
+    ],
+  },
+  {
+    name: 'henhouse',
+    placement: 'square',
+    rotate: [0, 90, 180, 270],
+    cells: [
+      [2, 2, 2, 2],
+      [2, 1, 1, 2],
+      [2, 1, 1, 2],
+      [2, 4, 2, 2],
+    ],
+  },
+  {
+    name: 'pigsty',
+    placement: 'square',
+    rotate: [0, 90, 180, 270],
+    cells: [
+      [2, 2, 2, 2, 2],
+      [2, 1, 2, 1, 2],
+      [2, 1, 1, 1, 2],
+      [2, 2, 3, 2, 2],
+    ],
+  },
+]);
+
+/** The farmland of the preset with farm buildings from templates and a track. */
+const FARMLAND_WITH_TEMPLATES: CardSpec[] = [
+  FARM_LANES,
+  ['layHedges', { around: '1', split: '0' }],
+  FARM_SQUARE,
+  ['placeBuildings', { along: 'squares', templates: FARM_TEMPLATES }],
+  ...FARM_CROPS,
+  ['layYardTracks', { clearance: '1' }],
+];
+
+/** A farmstead on its own in a vineyard, with a track to the world outside. */
+const FARMSTEAD: CardSpec[] = [
+  [
+    'placeSquares',
+    { widthMin: '8', widthMax: '10', heightMin: '6', heightMax: '7' },
+  ],
+  'placeBuildings',
+  'plantVineyard',
+  'layYardTracks',
+];
+
+/** A vineyard with a road through it, which clears the vines beside it. */
+const VINEYARD_ROAD: CardSpec[] = [
+  'plantVineyard',
+  ['layRoads', { widthMin: '2', widthMax: '2', clearance: '1' }],
+];
+
 /** A town with one of its blocks taken as a churchyard: graves in a plot, then buildings along the rest. */
 const TOWN_WITH_CHURCHYARD: CardSpec[] = [
   'layStreets',
@@ -1595,6 +1779,42 @@ document.querySelector('#load-town-square')?.addEventListener('click', () => {
 });
 document.querySelector('#load-walled-town')?.addEventListener('click', () => {
   setGrassCards(WALLED_TOWN);
+});
+document.querySelector('#load-orchard')?.addEventListener('click', () => {
+  setGrassCards(ORCHARD);
+});
+document
+  .querySelector('#load-hedged-orchards')
+  ?.addEventListener('click', () => {
+    setGrassCards(HEDGED_ORCHARDS);
+  });
+document.querySelector('#load-vineyard')?.addEventListener('click', () => {
+  setGrassCards(VINEYARD);
+});
+document
+  .querySelector('#load-vineyard-fields')
+  ?.addEventListener('click', () => {
+    setGrassCards(VINEYARD_FIELDS);
+  });
+document.querySelector('#load-mixed-fields')?.addEventListener('click', () => {
+  setGrassCards(MIXED_FIELDS);
+});
+document.querySelector('#load-farmyard')?.addEventListener('click', () => {
+  setGrassCards(FARMYARD);
+});
+document.querySelector('#load-farmland')?.addEventListener('click', () => {
+  setGrassCards(FARMLAND);
+});
+document
+  .querySelector('#load-farmland-templates')
+  ?.addEventListener('click', () => {
+    setGrassCards(FARMLAND_WITH_TEMPLATES);
+  });
+document.querySelector('#load-farmstead')?.addEventListener('click', () => {
+  setGrassCards(FARMSTEAD);
+});
+document.querySelector('#load-vineyard-road')?.addEventListener('click', () => {
+  setGrassCards(VINEYARD_ROAD);
 });
 document.querySelector('#load-graveyard')?.addEventListener('click', () => {
   setGrassCards(GRAVEYARD);

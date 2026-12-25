@@ -1,11 +1,13 @@
 import type { Point } from '../core/point';
+import { endAtSea } from './end-at-sea';
 
 /**
- * Cuts the centerline of a stream to the part on land that passes through
- * `origin`, a tile of it on land, and makes it run into the sea. `sea` has a
- * byte per tile, 1 for the sea.
+ * Cuts the centerline of a stream of the given `width` to the part on land that
+ * passes through `origin`, a tile of it on land, and makes it run into the sea.
+ * `sea` has a byte per tile, 1 for the sea.
  *
- * - The stream ends at the first tile of the sea downstream of the origin.
+ * - The stream ends where it first meets the sea downstream of the origin,
+ *   which it does as soon as its water comes near it (see `endAtSea`).
  * - When the sea is upstream only, the stream is turned round, so that it still
  *   runs from the land to the sea.
  * - When the sea is both ways, the stream rises at the origin.
@@ -16,18 +18,16 @@ export function runToSea(
   origin: Point,
   sea: Uint8Array,
   mapWidth: number,
+  width: number,
 ): Point[] {
-  const isSea = ({ x, y }: Point) => sea[y * mapWidth + x] === 1;
   const at = Math.max(
     0,
     points.findIndex(({ x, y }) => x === origin.x && y === origin.y),
   );
-  const mouth = points.findIndex((tile, index) => index > at && isSea(tile));
-  const above = points.map(isSea).lastIndexOf(true, at);
-  if (above === -1) {
-    return mouth === -1 ? points : points.slice(0, mouth + 1);
+  const down = endAtSea(points.slice(at), sea, mapWidth, width);
+  const up = endAtSea(points.slice(0, at + 1).reverse(), sea, mapWidth, width);
+  if (!up) {
+    return down ? [...points.slice(0, at), ...down] : points;
   }
-  return mouth === -1
-    ? points.slice(above).reverse()
-    : points.slice(at, mouth + 1);
+  return down ?? [...points.slice(at + 1).reverse(), ...up];
 }

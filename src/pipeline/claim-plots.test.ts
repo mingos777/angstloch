@@ -259,4 +259,48 @@ describe('placeAreas with area.plots', () => {
     // then
     expect(boxes).toEqual([NORTH.area]);
   });
+
+  it('takes each plot by the chance, and leaves the rest open', () => {
+    // given
+    const plots = Array.from({ length: 200 }, (_, i) => ({
+      kind: 'field',
+      area: { x: (i % 20) * 2, y: Math.floor(i / 20) * 2, width: 1, height: 1 },
+    }));
+    const state = mapWith(...plots);
+    const area = { plots: ['field'], chance: 0.3 };
+
+    // when
+    const boxes = placeAreas(state, mulberry32(1), area, undefined, {
+      step: 'plant',
+    });
+
+    // then
+    expect(boxes.length).toBeGreaterThan(40);
+    expect(boxes.length).toBeLessThan(80);
+    expect(
+      state.plots
+        ?.filter(({ usedBy }) => usedBy === 'plant')
+        .map((plot) => plot.area),
+    ).toEqual(boxes);
+    expect(take(state, ['field'])).toHaveLength(200 - boxes.length);
+  });
+
+  it.each([
+    [0, []],
+    [1, [NORTH.area, SOUTH.area]],
+  ])('takes none or all of them at a chance of %i', (chance, expected) => {
+    // given
+    const state = mapWith(NORTH, SOUTH);
+
+    // when
+    const boxes = placeAreas(
+      state,
+      mulberry32(1),
+      { plots: ['block'], chance },
+      undefined,
+    );
+
+    // then
+    expect(boxes).toEqual(expected);
+  });
 });

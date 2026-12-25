@@ -50,8 +50,9 @@ function trimToLattice(area: Area): Area {
  * Picks the open plots of the `kinds` for a step to build in, claims them, and
  * returns their boxes, for `placeAreas`. A plot is open when no step has
  * claimed it and every tile of it is free. With a `count`, that many are picked
- * at random, or all there are when they are fewer; without one, every plot is
- * taken, in the order they were marked. Two that overlap are never both taken.
+ * at random, or all there are when they are fewer; with a `chance`, each is
+ * taken by it, and the rest stay open; without either, every plot is taken, in
+ * the order they were marked. Two that overlap are never both taken.
  * On a `lattice` a box is the largest in its plot that lies on the lattice, and
  * a plot that holds none is passed over, as is one that `accepts` turns down.
  *
@@ -63,7 +64,7 @@ export function claimPlots(
   state: Pick<MapState, 'grid' | 'base' | 'prunable' | 'reserved' | 'plots'>,
   random: Random,
   kinds: readonly string[],
-  count: Range | undefined,
+  { count, chance }: { count?: Range; chance?: number },
   { step = 'unnamed', lattice = false, accepts }: PlaceAreaSettings = {},
 ): Area[] {
   const { plots = [] } = state;
@@ -88,7 +89,11 @@ export function claimPlots(
     if (taken.length >= wanted) {
       break;
     }
-    if (!taken.some(({ area }) => overlaps(area, plot.area))) {
+    if (taken.some(({ area }) => overlaps(area, plot.area))) {
+      continue;
+    }
+    // drawn only with a chance, so that a step without one draws nothing
+    if (chance === undefined || random() < chance) {
       taken.push(plot);
     }
   }

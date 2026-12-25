@@ -74,6 +74,7 @@ export const TILES = [
   ['11', 'dead tree'],
   ['9', 'mud'],
   ['14', 'sand'],
+  ['15', 'vine'],
   ['130', "game's own (130)"],
 ] as const;
 
@@ -137,7 +138,13 @@ export function areaFields({ copies = true, plots = true } = {}): Field[] {
             ['lot', 'lot'],
             ['garden', 'garden'],
             ['lot,garden', 'lot and garden'],
+            ['garden,block', 'garden and block (every field)'],
           ]),
+          number('areaChance', 'Chance of each plot (needs blank copies)', '', {
+            min: '0',
+            max: '1',
+            step: '0.05',
+          }),
         ]
       : []),
     ...(copies
@@ -211,6 +218,7 @@ export class Values {
     const toward = this.text('areaGravity');
     // a card without the control, or one kept from before there was one, has none
     const plots = this.raw.areaPlots ?? 'none';
+    const chance = this.optional('areaChance');
     return {
       ...(width && { width }),
       ...(height && { height }),
@@ -232,7 +240,10 @@ export class Values {
           strength: this.number('areaGravityStrength'),
         },
       }),
-      ...(plots !== 'none' && { plots: String(plots).split(',') }),
+      ...(plots !== 'none' && {
+        plots: String(plots).split(','),
+        ...(chance !== undefined && { chance }),
+      }),
     };
   }
 

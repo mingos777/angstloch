@@ -22,6 +22,7 @@ Each generator is a ready-made composition of steps.
 - [Dungeons](generators/dungeon.md): `generateRoomDungeon`, room-first, and `generateDigDungeon`, grown out of a first room.
 - [Swamps](generators/swamp.md): `generateSwamp`, trees, pools of deep and shallow water, reeds and mud.
 - [Towns](generators/town.md): `generateTown`, a walled town with gates, a market square, streets and houses.
+- [Farmland](generators/farmland.md): `generateFarmland`, hedged fields between lanes, with orchards, vineyards and a farmyard with its buildings.
 - [Graveyards](generators/graveyard.md): `generateGraveyard`, a walled graveyard with paths, avenues, hedges, tombs and rows of graves.
 
 ## Steps
@@ -91,6 +92,15 @@ Graveyards:
 
 - [`placeTombs`](steps/place-tombs.md): tombs along the paths, small buildings with a door and graves inside.
 - [`placeGraves`](steps/place-graves.md): graves in a straight grid in each block, or in rows along the roads.
+
+Orchards and vineyards:
+
+- [`plantOrchard`](steps/plant-orchard.md): fruit trees in a straight grid, on the whole map, in an area or on plots.
+- [`plantVineyard`](steps/plant-vineyard.md): solid rows of vines at any angle, straight or curved, with paths between and across them.
+
+Farms:
+
+- [`layYardTracks`](steps/lay-yard-tracks.md): a winding track from a farmyard, or any square, to the edge of the map.
 
 Any map:
 

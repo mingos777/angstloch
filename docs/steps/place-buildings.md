@@ -33,22 +33,23 @@ const village = pipeline(
 const houses = village.roomGroups.filter(({ kind }) => kind === 'building');
 ```
 
-| Option          | Default              | Meaning                                                                                                                                                                                                                                   |
-| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frontage`      | `{ min: 5, max: 8 }` | The width of a building along the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                      |
-| `depth`         | `{ min: 4, max: 7 }` | The depth of a building away from the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                  |
-| `fill`          | `1`                  | The chance, from 0 to 1, that a lot gets a building. A building that fits is left out by the chance `1 - fill`, and its lot stays as it was (see [Empty lots](#empty-lots)). Templates are always placed.                                 |
-| `margin`        | `1`                  | The tiles of ground kept between the outer walls of a building, templates included, and the edge of the map, a whole number of at least 0. The edge of the `area` does not count (see [By the edge of the map](#by-the-edge-of-the-map)). |
-| `joined`        | `0.7`                | The chance, from 0 to 1, that the next building along a road shares its side wall with the one before. 0 leaves every building free-standing, a tile apart; 1 makes unbroken rows where there is room.                                    |
-| `setbackChance` | `0.15`               | The chance, from 0 to 1, that a building stands a tile back from the road, with a tile of ground in front of its door.                                                                                                                    |
-| `backDoors`     | `0.25`               | The chance, from 0 to 1, that a building gets a back door, in the wall opposite its front, onto open ground. A building whose yard would be cut off gets a door into it whatever this says (see [Yards](#yards)).                         |
-| `hedged`        | `1`                  | The chance, from 0 to 1, that a block with a hedge round it takes buildings, drawn for each. 0 leaves every such block a park (see [Hedged gardens](#hedged-gardens)).                                                                    |
-| `walls`         | `'gap'`              | What a building does where it reaches a town wall of [`layTownWall`](lay-town-wall.md): `'gap'` keeps a tile clear of it, `'merge'` uses it as the building's own wall (see [By a town wall](#by-a-town-wall)).                           |
-| `roomSize`      | `{ min: 2, max: 4 }` | The size of a room, as the sides of its floor in whole tiles, 1 or more: a room is split by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min` (see [Interiors](#interiors)).                  |
-| `doorChance`    | `0.5`                | The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors.                        |
-| `templates`     | none                 | [Room templates](../room-templates.md) for special buildings, such as a town hall, a church or a guildhall, placed before every other building (see [Templates](#templates)).                                                             |
-| `area`          | the whole map        | The part of the map to build in (see [areas](../composing.md#areas)). A smaller area goes on a random spot that may cover anything, since it holds the roads it builds along. It cannot be `plots`, which hold no road.                   |
-| `count`         | `{ min: 1, max: 1 }` | How many areas to build in, a `Range` of whole numbers, 0 or more.                                                                                                                                                                        |
+| Option          | Default              | Meaning                                                                                                                                                                                                                                                                                                                    |
+| --------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frontage`      | `{ min: 5, max: 8 }` | The width of a building along the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                                                                                                       |
+| `depth`         | `{ min: 4, max: 7 }` | The depth of a building away from the road, its walls included, in whole tiles, 3 or more. Drawn for each building and cut down to the room there is, never below `min`.                                                                                                                                                   |
+| `fill`          | `1`                  | The chance, from 0 to 1, that a lot gets a building. A building that fits is left out by the chance `1 - fill`, and its lot stays as it was (see [Empty lots](#empty-lots)). Templates are always placed.                                                                                                                  |
+| `margin`        | `1`                  | The tiles of ground kept between the outer walls of a building, templates included, and the edge of the map, a whole number of at least 0. The edge of the `area` does not count (see [By the edge of the map](#by-the-edge-of-the-map)).                                                                                  |
+| `joined`        | `0.7`                | The chance, from 0 to 1, that the next building along a road shares its side wall with the one before. 0 leaves every building free-standing, a tile apart; 1 makes unbroken rows where there is room.                                                                                                                     |
+| `setbackChance` | `0.15`               | The chance, from 0 to 1, that a building stands a tile back from the road, with a tile of ground in front of its door.                                                                                                                                                                                                     |
+| `backDoors`     | `0.25`               | The chance, from 0 to 1, that a building gets a back door, in the wall opposite its front, onto open ground. A building whose yard would be cut off gets a door into it whatever this says (see [Yards](#yards)).                                                                                                          |
+| `hedged`        | `1`                  | The chance, from 0 to 1, that a block with a hedge round it takes buildings, drawn for each. 0 leaves every such block a park (see [Hedged gardens](#hedged-gardens)).                                                                                                                                                     |
+| `walls`         | `'gap'`              | What a building does where it reaches a town wall of [`layTownWall`](lay-town-wall.md): `'gap'` keeps a tile clear of it, `'merge'` uses it as the building's own wall (see [By a town wall](#by-a-town-wall)).                                                                                                            |
+| `along`         | `'roads'`            | What the buildings stand along: `'roads'` is every road, street and square, `'squares'` only the squares of [`placeSquares`](place-squares.md), whether or not they lie inside a hedge, so that no lane and no opening of a hedge gets a building. [Templates](#templates) go where their own `placement` says either way. |
+| `roomSize`      | `{ min: 2, max: 4 }` | The size of a room, as the sides of its floor in whole tiles, 1 or more: a room is split by an inner wall while a side is longer than `max`, and no wall leaves a side shorter than `min` (see [Interiors](#interiors)).                                                                                                   |
+| `doorChance`    | `0.5`                | The chance, from 0 to 1, that the opening in an inner wall, or an `Exit` cell of a template, is a `Door` rather than a plain gap of `Floor`. The doors in the outer walls of the other buildings are always doors.                                                                                                         |
+| `templates`     | none                 | [Room templates](../room-templates.md) for special buildings, such as a town hall, a church or a guildhall, placed before every other building (see [Templates](#templates)).                                                                                                                                              |
+| `area`          | the whole map        | The part of the map to build in (see [areas](../composing.md#areas)). A smaller area goes on a random spot that may cover anything, since it holds the roads it builds along. It cannot be `plots`, which hold no road.                                                                                                    |
+| `count`         | `{ min: 1, max: 1 }` | How many areas to build in, a `Range` of whole numbers, 0 or more.                                                                                                                                                                                                                                                         |
 
 - **Frontage.** The frontage is every free tile with a `Road` tile right beyond it, up, down, left or right, in straight runs: a row of tiles below a road, say. The runs are walked from their start, the longest first, and get buildings one after the other.
 - **Rows.** A building starts where the last one ended: on its side wall, sharing it, by the chance `joined`, or a tile past it otherwise. Its width and depth are drawn on their own, and a building may stand a tile back, so a row of joined houses is not one long rectangle. A building that does not fit as wide as drawn is tried narrower, down to `frontage.min`; where none fits, the walk moves on a tile.
@@ -94,6 +95,7 @@ A block that [`layHedges`](lay-hedges.md) put a hedge round is a garden, read fr
 - **Behind an avenue** too: the opening may lie any number of tiles back from the road, as long as nothing but free ground is between.
 - **The other openings** stay clear, with the tile inside them, and so does the opening of a hedge across the block. No building stands on two sections.
 - **The garden stays reachable.** A house may fill the way in from its opening. If hedges block the way in your game and no other opening leads to the ground behind it, the yard rule gives the house a back door (see [Yards](#yards)).
+- **A yard** is made where a [square](place-squares.md) lies inside the hedge, whatever `hedged` says: buildings stand all round the square and face it, as they do in a town, with `joined` and `fill` applying as usual, and none behind the openings, which stay clear. This is how a farmyard is made, with `placeSquares({ area: { plots: ['garden'] }, count: { min: 1, max: 1 } })` before this step and `hedged: 0` to keep the other fields free (see the [example](#example-maps)). Where a hedge runs across the block, only the section with the square is a yard. A small field has room for a building or two only, or for none on some sides. With `along: 'squares'` the buildings keep to the yard on a map without hedges too.
 - **Templates** with the placement `'street'` or `'square'` keep out of the parks. In a garden that takes buildings one may go wherever it fits.
 
 A block with a hedge only across it is no garden, and is built along like any other.
@@ -495,6 +497,72 @@ const result = pipeline(
 """""""""""""""=T"""""TT"""T"""""""""===""""""""""""T"""""T==T"""T""""""""""""""
 """""""""""""""=TTT=TTTT"""T"""""""""===""""""""""""T"""""T==T"""T""""""""""""""
 """""""""""""""="""""""TT=TT"""""""""===""""""""""""TTT=TTT==TT=TT""""""""""""""
+```
+
+<!-- /map -->
+
+and a farmyard in one of the hedged fields:
+
+<!-- map: place-buildings-yard -->
+
+```ts
+import {
+  emptyMap,
+  pipeline,
+  Tile,
+  layStreets,
+  layHedges,
+  placeSquares,
+  placeBuildings,
+} from 'angstloch';
+
+const result = pipeline(
+  emptyMap({ width: 80, height: 25, tile: Tile.Grass }),
+  [
+    layStreets({
+      openSides: ['top', 'bottom'],
+      blockDepth: { min: 14, max: 28 },
+      blockLength: 40,
+    }),
+    layHedges({ around: 1, split: 0 }),
+    placeSquares({
+      width: { min: 8, max: 10 },
+      height: { min: 5, max: 6 },
+      area: { plots: ['garden'] },
+      count: { min: 1, max: 1 },
+    }),
+    placeBuildings({ hedged: 0 }),
+  ],
+  { random: mulberry32(1) },
+);
+```
+
+```text
+""""""""""""""""""""""""""""""""""""""""""""T===T"""""""""""""""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""""""""#######""""""""""""
+"""""""""""""""""""""""""""""""""""""""""""""===T""""""""""""#..#..#""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#######..#..#""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T==="""""""#..#..#+##.##""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#.....#.....#""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#..#..#..#..#""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#..#..#+#####""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"####"#+#####""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"#..+"========"""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"#..#"========"""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"#.##"========"""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"#..#"========"""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"#..#"========"""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"####"####+#+###"""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#....#...#"""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#....#...#"""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""####+#...#"""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#....###+#"""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""#....#"""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T""""""######"""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"""""""""""""""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"""""""""""""""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"""""""""""""""""""""""""""""""
+""""""""""""""""""""""""""""""""""""""""""""T===T"""""""""""""""""""""""""""""""
 ```
 
 <!-- /map -->

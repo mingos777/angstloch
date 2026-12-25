@@ -6,7 +6,7 @@ const LINE = Array.from({ length: 8 }, (_, x) => ({ x, y: 0 }));
 
 function run(row: string, origin: number): number[] {
   const sea = Uint8Array.from(row, (tile) => (tile === '~' ? 1 : 0));
-  return runToSea(LINE, { x: origin, y: 0 }, sea, 8).map(({ x }) => x);
+  return runToSea(LINE, { x: origin, y: 0 }, sea, 8, 1).map(({ x }) => x);
 }
 
 describe('runToSea', () => {
