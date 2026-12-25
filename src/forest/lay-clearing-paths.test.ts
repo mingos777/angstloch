@@ -1,3 +1,5 @@
+import { rebuildShoreMask } from '../shore/rebuild-shore-mask';
+import { layShore } from '../shore/lay-shore';
 import { describe, expect, it } from 'vitest';
 import { Tile } from '../core/tile';
 import { emptyMap } from '../pipeline/empty-map';
@@ -253,6 +255,36 @@ describe('layClearingPaths', () => {
     expect(grid.get(40, 38)).toBe(Tile.Wall);
   });
 
+  it('stops the path at a template anywhere on its clearing', () => {
+    // given
+    const seeds = Array.from({ length: 30 }, (_, i) => i + 1);
+    const template: RoomTemplate = {
+      ...RUIN,
+      clearing: false,
+      terrain: 'clearing',
+      count: { min: 2, max: 2 },
+    };
+    const run = (seed: number) =>
+      pipeline(
+        emptyMap({ width: 80, height: 60, tile: Tile.Grass }),
+        [
+          layRoads(),
+          placeClearings({
+            clearings: [{ radiusX: { min: 9, max: 9 }, path: true }],
+          }),
+          placeTemplates({ templates: [template] }),
+          layClearingPaths(),
+        ],
+        { random: mulberry32(seed) },
+      );
+
+    // when
+    const failures = seeds.flatMap((seed) => run(seed).failures);
+
+    // then
+    expect(failures).toEqual([]);
+  });
+
   it('throws a TemplatePlacementError for a path that runs through a template', () => {
     // given
     const fence: RoomTemplate = {
@@ -398,5 +430,31 @@ describe('layClearingPaths', () => {
     // then
     expect(a.grid.toString()).toBe(b.grid.toString());
     expect(a.roads).toEqual(b.roads);
+  });
+
+  it('ends a path at the sand of a shore, starting from a border on land', () => {
+    // given
+    const base = emptyMap({ width: 80, height: 60, tile: Tile.Grass });
+    const shoreStep = layShore({
+      angle: 0,
+      windiness: 0,
+      reach: { min: 0.5, max: 0.5 },
+    });
+    const clearings = placeClearings({
+      clearings: [{ x: 70, y: 30, radiusX: { min: 4, max: 4 }, path: true }],
+    });
+
+    // when
+    const { roads, shore } = pipeline(
+      base,
+      [shoreStep, clearings, layClearingPaths()],
+      { random: mulberry32(1) },
+    );
+
+    // then
+    const mask = rebuildShoreMask(shore, 80, 60);
+    const points = roads[0]?.points ?? [];
+    expect(points[0]).toEqual({ x: 0, y: 30 });
+    expect(points.some(({ x, y }) => mask[y * 80 + x] === 1)).toBe(false);
   });
 });

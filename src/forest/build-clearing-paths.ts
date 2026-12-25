@@ -6,19 +6,25 @@ import type { ClearingPath } from './clearing-path';
 /**
  * Finds where a path to `to` starts: the tile of a road's centerline that is
  * nearest to it, or the nearest tile on the border of the map when there are
- * no roads.
+ * no roads, off the blocked tiles of the map where there is one.
  */
 function findStart(map: RoadMap, to: Point): Point {
   const { mapWidth, mapHeight } = map;
+  const borders = [
+    { x: 0, y: to.y },
+    { x: mapWidth - 1, y: to.y },
+    { x: to.x, y: 0 },
+    { x: to.x, y: mapHeight - 1 },
+  ];
+  const open = borders.filter(
+    ({ x, y }) => map.blocked?.[y * mapWidth + x] !== 1,
+  );
   const candidates: Point[] =
     map.roads.length > 0
       ? map.roads.flatMap((road) => road.points)
-      : [
-          { x: 0, y: to.y },
-          { x: mapWidth - 1, y: to.y },
-          { x: to.x, y: 0 },
-          { x: to.x, y: mapHeight - 1 },
-        ];
+      : open.length > 0
+        ? open
+        : borders;
   let nearest = candidates[0] as Point;
   for (const tile of candidates) {
     if (

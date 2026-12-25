@@ -21,6 +21,10 @@ export function assertStreamOptions(options: StreamOptions): void {
   for (const [name, range] of [
     ['streams.tributaryWidth', options.tributaryWidth],
     ['streams.tributaryLength', options.tributaryLength],
+    ['streams.estuary.length', options.estuary?.length],
+    ['streams.estuary.width', options.estuary?.width],
+    ['streams.delta.branches', options.delta?.branches],
+    ['streams.delta.length', options.delta?.length],
   ] as const) {
     if (range) {
       assertRange(name, range, 1);

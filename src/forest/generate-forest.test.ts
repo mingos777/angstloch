@@ -440,4 +440,50 @@ describe('generateForest', () => {
     // then
     expect(run).toThrow(TemplatePlacementError);
   });
+
+  it('lays the sea before the streams, which run into it', () => {
+    // given
+    const options = { shore: { angle: 0 }, streams: LEVEL };
+
+    // when
+    const { shore, streams } = forest(options);
+
+    // then
+    expect(shore?.angle).toBe(0);
+    expect(shore?.coast).toContainEqual(streams[0]?.points.at(-1));
+  });
+
+  it('has no shore without the option', () => {
+    // given
+    const options = { streams: {} };
+
+    // when
+    const { grid, shore } = forest(options);
+
+    // then
+    expect(shore).toBeUndefined();
+    expect(count(grid, Tile.Sand)).toBe(0);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])(
+    'makes a forest with a shore and every other feature (seed %i)',
+    (seed) => {
+      // given
+      const options: Partial<ForestOptions> = {
+        shore: { windiness: 1 },
+        streams: { width: { min: 3, max: 3 }, tributaries: { min: 2, max: 2 } },
+        banks: {},
+        roads: { branches: { min: 1, max: 1 } },
+        clearings: {
+          clearings: [{ radiusX: { min: 3, max: 5 }, path: true }],
+        },
+      };
+
+      // when
+      const { failures } = forest(options, seed);
+
+      // then
+      expect(failures).toEqual([]);
+    },
+  );
 });

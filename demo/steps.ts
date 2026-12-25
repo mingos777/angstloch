@@ -522,6 +522,54 @@ const HILLS: CardSpec[] = [
   'layFootbridges',
 ];
 
+/** A coast: trees, the sea on the right with a beach, a stream that runs into it, a road that ends at the beach, and footbridges. */
+const COAST: CardSpec[] = [
+  'plantTrees',
+  ['layShore', { angle: '0' }],
+  ['layStreams', { angle: '0' }],
+  ['layRoads', { angle: '30' }],
+  'layFootbridges',
+];
+
+/** The same coast, with a river that widens into an estuary. */
+const ESTUARY: CardSpec[] = [
+  'plantTrees',
+  ['layShore', { angle: '0' }],
+  ['layStreams', { angle: '0', widthMin: '2', widthMax: '3', estuary: true }],
+  ['layRoads', { angle: '90' }],
+  'layFootbridges',
+];
+
+/** The same coast, with a wide river that splits into a delta. */
+const DELTA: CardSpec[] = [
+  'plantTrees',
+  ['layShore', { angle: '0' }],
+  ['layStreams', { angle: '0', widthMin: '4', widthMax: '6', delta: true }],
+  ['layRoads', { angle: '90' }],
+  'layFootbridges',
+];
+
+/** The coast with huts drawn to the beach. */
+const BEACH_HUTS: CardSpec[] = [
+  'plantTrees',
+  ['layShore', { angle: '0' }],
+  ['layStreams', { angle: '0' }],
+  ['layRoads', { angle: '30' }],
+  [
+    'placeTemplates',
+    {
+      kind: 'hut',
+      countMin: '3',
+      countMax: '5',
+      margin: '0',
+      clearing: false,
+      terrain: 'beach',
+      affinity: '0.5',
+    },
+  ],
+  'layFootbridges',
+];
+
 /** A village: trees, a road with two branches, and free-standing buildings along them. */
 const VILLAGE: CardSpec[] = [
   'plantTrees',
@@ -1561,6 +1609,18 @@ document
   });
 document.querySelector('#load-hills')?.addEventListener('click', () => {
   setGrassCards(HILLS);
+});
+document.querySelector('#load-coast')?.addEventListener('click', () => {
+  setGrassCards(COAST);
+});
+document.querySelector('#load-estuary')?.addEventListener('click', () => {
+  setGrassCards(ESTUARY);
+});
+document.querySelector('#load-delta')?.addEventListener('click', () => {
+  setGrassCards(DELTA);
+});
+document.querySelector('#load-beach-huts')?.addEventListener('click', () => {
+  setGrassCards(BEACH_HUTS);
 });
 document.querySelector('#load-village')?.addEventListener('click', () => {
   setGrassCards(VILLAGE);

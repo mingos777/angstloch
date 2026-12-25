@@ -1,4 +1,6 @@
 import type { Range } from '../core/range';
+import type { DeltaOptions } from './delta-options';
+import type { EstuaryOptions } from './estuary-options';
 
 /** Options of the streams of a map. A river is a stream with a larger `width`. */
 export interface StreamOptions {
@@ -20,4 +22,8 @@ export interface StreamOptions {
   tributaryAngle?: Range;
   /** The length of a tributary in tiles, as a `Range` of whole numbers of at least 1. A tributary that is not long enough to reach the edge of the map starts in the forest, as at a spring. Without it a tributary runs to the edge. */
   tributaryLength?: Range;
+  /** Widens the main stream towards its mouth where it runs into the sea, after a `layShore`; `{}` takes the defaults. A stream that does not reach the sea has no estuary. Defaults to none. */
+  estuary?: EstuaryOptions;
+  /** Splits the main stream near its mouth into distributaries that fan out to the sea, after a `layShore`; `{}` takes the defaults. With an `estuary` too, the stream widens first and then splits. A stream that does not reach the sea has no delta. Defaults to none. */
+  delta?: DeltaOptions;
 }

@@ -8,7 +8,7 @@ Currently available:
 - [`generateCave`](docs/generators/cave.md): organic caves, grown with a cellular automaton.
 - [`generateNoiseCave`](docs/generators/cave.md#noise-caves): caves cut out of noise, as rounded caverns or winding corridors.
 - [`createSimplexNoise`](docs/noise.md): smooth 2D noise that can be stretched and turned, for terrain-like maps. Forests are built on it.
-- [`generateForest`](docs/generators/forest.md): forests of scattered trees with clearings and denser stands, from noise, with roads, crossroads and paths through them, and streams and rivers that the roads bridge, their banks muddy as a riparian forest if you like.
+- [`generateForest`](docs/generators/forest.md): forests of scattered trees with clearings and denser stands, from noise, with roads, crossroads and paths through them, and streams and rivers that the roads bridge, their banks muddy as a riparian forest if you like, and the sea along one side.
 - [`generateSwamp`](docs/generators/swamp.md): swamps of trees and pools, with reeds and mud round the water and trees left standing in it, from noise.
 - [`generateMine`](docs/generators/mine.md): mines, as a main shaft with side tunnels branching off it, a web of winding veins, halls with pillars left standing, or concentric rings, dug until the map is as full as you want.
 - [`generateRoomDungeon`](docs/generators/dungeon.md): room-first dungeons: rooms are placed first and joined by corridors afterwards.

@@ -1,18 +1,23 @@
+import { roadWidthAt } from '../roads/road-width-at';
 import type { StreamLayout } from './stream-layout';
 import type { StreamTerrain } from './stream-terrain';
 
 /** How many tiles of a centerline before and after a tile tell which way the stream runs there. */
 const LEAD = 3;
 
-/** Works out the terrain of the streams that the roads are planned on. */
-export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
+/** Works out the terrain of the streams that the roads are planned on. The `blocked` tiles, a byte per tile, are neither land nor water to cross. */
+export function createStreamTerrain(
+  streams: StreamLayout,
+  blocked?: Uint8Array,
+): StreamTerrain {
   const { mapWidth, mapHeight } = streams.map;
   const { water } = streams;
   const key = (x: number, y: number) => y * mapWidth + x;
 
   const centers: StreamTerrain['centers'] = [];
   const seen = new Set<number>();
-  for (const [stream, { points, width }] of streams.map.roads.entries()) {
+  for (const [stream, road] of streams.map.roads.entries()) {
+    const { points } = road;
     points.forEach((tile, index) => {
       if (!seen.has(key(tile.x, tile.y))) {
         seen.add(key(tile.x, tile.y));
@@ -23,17 +28,18 @@ export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
           y: tile.y,
           heading: Math.atan2(after.y - before.y, after.x - before.x),
           stream,
-          width,
+          width: roadWidthAt(road, index),
         });
       }
     });
   }
 
   // the pieces of land the water cuts the map into
+  const isLand = (at: number) => water[at] !== 1 && blocked?.[at] !== 1;
   const pieces = new Int32Array(water.length).fill(-1);
   const sizes: number[] = [];
   for (let start = 0; start < water.length; ++start) {
-    if (pieces[start] !== -1 || water[start] === 1) {
+    if (pieces[start] !== -1 || !isLand(start)) {
       continue;
     }
     const piece = sizes.length;
@@ -57,7 +63,7 @@ export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
           nx < mapWidth &&
           ny < mapHeight &&
           pieces[next] === -1 &&
-          water[next] !== 1
+          isLand(next)
         ) {
           pieces[next] = piece;
           pending.push(next);
@@ -69,7 +75,7 @@ export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
 
   // which pieces lie across a band of water from which, along a row or a
   // column no longer than the widest stream allows
-  const widest = Math.max(0, ...streams.map.roads.map(({ width }) => width));
+  const widest = Math.max(0, ...centers.map(({ width }) => width));
   const neighbors = new Map<number, Set<number>>();
   const link = (one: number, other: number) => {
     neighbors.set(one, (neighbors.get(one) ?? new Set()).add(other));
@@ -92,6 +98,9 @@ export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
         if (nx >= mapWidth || ny >= mapHeight) {
           break;
         }
+        if (blocked?.[key(nx, ny)] === 1) {
+          break;
+        }
         const there = pieces[key(nx, ny)] ?? -1;
         if (there === -1) {
           continue;
@@ -109,6 +118,7 @@ export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
     mapWidth,
     mapHeight,
     water,
+    blocked,
     pieces,
     sizes,
     neighbors,
@@ -132,7 +142,7 @@ export function createStreamTerrain(streams: StreamLayout): StreamTerrain {
           }
         }
       }
-      const grown = new Uint8Array(water.length);
+      const grown = blocked?.slice() ?? new Uint8Array(water.length);
       for (let at = 0; at < water.length; ++at) {
         if (water[at] !== 1) {
           continue;

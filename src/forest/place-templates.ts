@@ -8,10 +8,12 @@ import { assertDistanceMetric } from '../core/assert-distance-metric';
 import { pruneVerge } from '../roads/prune-verge';
 import { assertForestTemplates } from './assert-forest-templates';
 import { assertTemplateFits } from './assert-template-fits';
+import { findTerrain } from './find-terrain';
+import type { TerrainExtras } from './find-terrain';
 import type { ForestTemplate } from './forest-template';
+import { measureTerrainDistance } from './measure-terrain-distance';
 import { placeForestTemplates } from './place-forest-templates';
 import type { PlaceTemplatesOptions } from './place-templates-options';
-import type { PlacedClearing } from './placed-clearing';
 import { templateTile } from './template-tile';
 
 /**
@@ -19,13 +21,15 @@ import { templateTile } from './template-tile';
  * `clearing` is centered on a free clearing from the `clearings` of the state,
  * or gets a clearing of its own at a random spot, where its box is free of trees
  * and the trees thicken over its `margin`. Any other template goes to a random
- * spot and leaves the trees round it. `Floor` and `Wall` cells are stamped,
+ * spot and leaves the trees round it. A template with a `terrain` is drawn to it
+ * as strongly as its `affinity` says, wherever the map has such ground (see
+ * `findTerrain`), and one with a `clearing` too makes its own there. `Floor` and `Wall` cells are stamped,
  * `Unused` ones leave the map as it is. The stamped cells are reserved, so a
  * later step does not dig through them. It adds `templates`.
  *
  * A template goes only where none of its cells, other than `Unused` ones, lies
  * on a tile that something has been stamped on (road, water, another template),
- * but the unreserved tiles its `buildOn` lists, so run it after the steps that
+ * but the unreserved tiles its `buildOn` lists and those of its `terrain`, so run it after the steps that
  * lay those, and after `plantTrees`. A copy
  * that finds no spot throws a `TemplatePlacementError`, which `pipeline` answers
  * with a new map. Throws a `RangeError` at once for a bad template, and for one
@@ -33,18 +37,12 @@ import { templateTile } from './template-tile';
  */
 export function placeTemplates(
   options: PlaceTemplatesOptions,
-): MapStep<
-  Partial<{ clearings: PlacedClearing[] }>,
-  { templates: ForestTemplate[] }
-> {
+): MapStep<TerrainExtras, { templates: ForestTemplate[] }> {
   const { templates } = options;
   assertForestTemplates(templates);
   assertDistanceMetric('distance', options.distance ?? 'chebyshev');
 
-  return step<
-    Partial<{ clearings: PlacedClearing[] }>,
-    { templates: ForestTemplate[] }
-  >(
+  return step<TerrainExtras, { templates: ForestTemplate[] }>(
     'placeTemplates',
     {
       adds: ['templates'],
@@ -62,16 +60,22 @@ export function placeTemplates(
       const notFree = Uint8Array.from({ length: width * height }, (_, at) =>
         isFree(state, at % width, Math.floor(at / width)) ? 0 : 1,
       );
-      // a template may also stand on the unreserved tiles of its buildOn
-      const blocked = templates.map(({ buildOn = [] }) =>
-        buildOn.length === 0
-          ? notFree
-          : notFree.map((mark, at) => {
-              const tile = state.grid.get(at % width, Math.floor(at / width));
-              const allowed =
-                state.reserved[at] === Reserve.None && buildOn.includes(tile);
-              return mark && !allowed ? 1 : 0;
-            }),
+      // the terrain that each template is drawn to, if the map has it
+      const terrains = templates.map(({ terrain, affinity = 1 }) => {
+        const mask =
+          terrain && affinity > 0 ? findTerrain(state, terrain) : undefined;
+        return mask?.includes(1) ? mask : undefined;
+      });
+      // a template may also stand on the unreserved tiles of its buildOn, and
+      // on its terrain
+      const blocked = templates.map(({ buildOn = [] }, index) =>
+        notFree.map((mark, at) => {
+          const tile = state.grid.get(at % width, Math.floor(at / width));
+          const allowed =
+            terrains[index]?.[at] === 1 ||
+            (state.reserved[at] === Reserve.None && buildOn.includes(tile));
+          return mark && !allowed ? 1 : 0;
+        }),
       );
       const footprints = placeForestTemplates(
         random,
@@ -80,6 +84,9 @@ export function placeTemplates(
         width,
         height,
         blocked,
+        terrains.map(
+          (mask) => mask && measureTerrainDistance(mask, width, height),
+        ),
       );
       for (const { placed, cells, margin } of footprints) {
         if (placed.ownClearing) {

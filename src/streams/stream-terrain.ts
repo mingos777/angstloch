@@ -4,7 +4,9 @@ export interface StreamTerrain {
   mapHeight: number;
   /** One byte per tile, row by row: 1 where there is water. */
   water: Uint8Array;
-  /** The piece of land of every tile, numbered from 0, or -1 on water. The pieces are the land that the water cuts the map into, touching along edges. */
+  /** One byte per tile, row by row: 1 where no road may run, such as the sea and its beach. Missing when there is no such tile. */
+  blocked?: Uint8Array;
+  /** The piece of land of every tile, numbered from 0, or -1 on water and where no road may run. The pieces are the land that the water cuts the map into, touching along edges. */
   pieces: Int32Array;
   /** The number of tiles of each piece of land. */
   sizes: number[];
@@ -18,6 +20,6 @@ export interface StreamTerrain {
     stream: number;
     width: number;
   }[];
-  /** The water grown by `radius` tiles: by a square a tile smaller, so that a road whose middle keeps off it never touches the water with a brush that reaches `radius - 1` tiles, and by a round shape beyond that, so that a road that goes round it bends smoothly. The tiles that a road's middle keeps off. */
+  /** The water grown by `radius` tiles: by a square a tile smaller, so that a road whose middle keeps off it never touches the water with a brush that reaches `radius - 1` tiles, and by a round shape beyond that, so that a road that goes round it bends smoothly. The blocked tiles are part of it, but not grown. The tiles that a road's middle keeps off. */
   verge(radius: number): Uint8Array;
 }

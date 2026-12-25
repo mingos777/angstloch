@@ -1,4 +1,5 @@
 import type { BaseOptions } from '../core/base-options';
+import type { LayShoreOptions } from '../shore/lay-shore-options';
 import type { LayFootbridgesOptions } from '../streams/lay-footbridges-options';
 import type { LayRoadsOptions } from '../streams/lay-roads-options';
 import type { LayStreamsOptions } from '../streams/lay-streams-options';
@@ -15,6 +16,8 @@ import type { PlantTreesOptions } from './plant-trees-options';
 export interface ForestStepOptions {
   /** The trees: the noise and the density of the woods, and the tile to plant. See `plantTrees`. Defaults to the defaults of that step. */
   trees?: Omit<PlantTreesOptions, 'area' | 'count'>;
+  /** The sea along one side of the forest, with a beach, laid before the streams, which run into it. See `layShore`. A stream meets the sea when its `angle` points there. Nothing is filled in from it: give both the same `angle` for that. Defaults to no sea. */
+  shore?: LayShoreOptions;
   /** A stream or river through the forest, laid before the roads, with the verge kept clear of trees beside its water. See `layStreams`. Defaults to no streams. */
   streams?: LayStreamsOptions;
   /** A riparian forest: mud on the banks of the streams, laid after the streams and before the roads, which cross it dry. See `floodBanks`. Only used when there are `streams`. Defaults to no mud on the banks. Nothing is filled in from it: for roads that keep off the floodplain beside a stream, give `roads` a `streamMargin` of at least the `reach.max` of the banks. */

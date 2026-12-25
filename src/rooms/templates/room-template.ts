@@ -4,6 +4,7 @@ import type { Range } from '../../core/range';
 import type { Rotation } from '../../core/rotation';
 import type { TileValue } from '../../core/tile-value';
 import type { TemplateCell } from './template-cell';
+import type { TemplateTerrain } from './template-terrain';
 
 /** A player-made room: a rectangular design that is placed in a dungeon as it is. */
 export interface RoomTemplate {
@@ -35,4 +36,8 @@ export interface RoomTemplate {
   margin?: number;
   /** Forests only (`placeTemplates`), ignored by the dungeons and rejected in towns and graveyards: the tiles besides free ground (the base tile and ground cover) that the template may stand on, such as `[Tile.Mud]` for a hut in the mud of a swamp, or `[Tile.ShallowWater, Tile.Reeds]` for one on stilts. A tile that a step reserved stays out of bounds. Defaults to none. */
   buildOn?: TileValue[];
+  /** Forests only (`placeTemplates`), ignored by the dungeons and rejected in towns and graveyards: the ground the template is drawn to, which it may stand on besides free ground: `'grassland'` (outside the clearings), `'beach'`, `'clearing'` or `'road'`. A template with a `clearing` then makes one of its own there. On a map without that terrain it goes anywhere. Defaults to none. */
+  terrain?: TemplateTerrain;
+  /** Forests only, with a `terrain`: how strongly the template is drawn to it, from 0 to 1. At 1 it stands on the terrain with as many of its cells as it can, below that it may lie partly or wholly beside it, farther the lower the number, and 0 is as if it had no `terrain`. Defaults to 1. */
+  affinity?: number;
 }

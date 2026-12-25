@@ -9,6 +9,7 @@ import { layStreams } from '../streams/lay-streams';
 import type { RoomTemplate } from '../rooms/templates/room-template';
 import { TemplateCell } from '../rooms/templates/template-cell';
 import { TemplatePlacementError } from '../rooms/templates/template-placement-error';
+import { layShore } from '../shore/lay-shore';
 import { mulberry32 } from '../test-helpers/mulberry32';
 import type { ClearingSpec } from './clearing-spec';
 import type { ForestTemplate } from './forest-template';
@@ -560,5 +561,137 @@ describe('placeTemplates', () => {
     // then
     expect(run).toThrow(TemplatePlacementError);
     expect(planted.filter((name) => name === 'plantTrees')).toHaveLength(3);
+  });
+
+  describe('with a terrain', () => {
+    const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+    const OPEN: RoomTemplate = { ...RUIN, clearing: false };
+
+    /** A forest with a beach, a road and two clearings, and the template placed on it. */
+    function settle(seed: number, template: RoomTemplate) {
+      let before = '';
+      const result = pipeline(
+        base,
+        [
+          plantTrees(),
+          layShore({ angle: 0, sandWidth: { min: 6, max: 6 } }),
+          layRoads({ angle: 90, width: { min: 5, max: 5 } }),
+          placeClearings({
+            clearings: [
+              { radiusX: { min: 8, max: 8 } },
+              { radiusX: { min: 6, max: 6 } },
+            ],
+          }),
+          placeTemplates({ templates: [template] }),
+        ],
+        {
+          random: mulberry32(seed),
+          onStep: (name, { grid }) => {
+            if (name === 'placeClearings') {
+              before = grid.toString().replaceAll('\n', '');
+            }
+          },
+        },
+      );
+      const [placed] = result.templates as [ForestTemplate];
+      const ground = RUIN.cells.flatMap((row, dy) =>
+        row.flatMap((cell, dx) =>
+          cell === U ? [] : [before[(placed.y + dy) * 80 + placed.x + dx]],
+        ),
+      );
+      return { ...result, placed, ground };
+    }
+
+    /** The mean share of the template's cells that lie on sand, over the seeds. */
+    const shareOnSand = (affinity: number) =>
+      SEEDS.reduce((sum, seed) => {
+        const { ground } = settle(seed, {
+          ...OPEN,
+          terrain: 'beach',
+          affinity,
+        });
+        return sum + ground.filter((tile) => tile === ':').length / 21;
+      }, 0) / SEEDS.length;
+
+    it.each([
+      ['beach', ':'],
+      ['road', '='],
+    ] as const)('puts all of a template on the %s', (terrain, symbol) => {
+      // given
+      const template = { ...OPEN, terrain };
+
+      // when
+      const maps = SEEDS.map((seed) => settle(seed, template));
+
+      // then
+      const whole = maps.filter(({ ground }) =>
+        ground.every((tile) => tile === symbol),
+      );
+      expect(whole.length).toBeGreaterThan(SEEDS.length * 0.9);
+    });
+
+    it('is drawn to the terrain more strongly the higher the affinity', () => {
+      // given
+      const affinities = [0, 0.25, 0.5, 0.75, 1];
+
+      // when
+      const shares = affinities.map(shareOnSand);
+
+      // then
+      expect(shares).toEqual([...shares].sort((one, other) => one - other));
+      expect(shares[0]).toBe(0);
+      expect(shares[1]).toBeGreaterThan(0);
+      expect(shares[4]).toBeGreaterThan(0.9);
+    });
+
+    it('places a template with an affinity of 0 as one without a terrain', () => {
+      // given
+      const drawn: RoomTemplate = { ...OPEN, terrain: 'beach', affinity: 0 };
+
+      // when
+      const [asked, plain] = [drawn, OPEN].map((template) =>
+        settle(3, template),
+      );
+
+      // then
+      expect(asked?.placed).toEqual(plain?.placed);
+    });
+
+    it('places a template anywhere on a map without the terrain', () => {
+      // given
+      const template: RoomTemplate = { ...OPEN, terrain: 'beach' };
+
+      // when
+      const [asked, plain] = [template, OPEN].map((one) => build([one]));
+
+      // then
+      expect(asked?.templates).toEqual(plain?.templates);
+    });
+
+    it('tells which clearing a template drawn to one stands on', () => {
+      // given
+      const template: RoomTemplate = { ...OPEN, terrain: 'clearing' };
+
+      // when
+      const { placed, clearings } = settle(1, template);
+
+      // then
+      const { x, y } = clearings[placed.clearing ?? -1] ?? { x: -99, y: -99 };
+      expect(Math.hypot(placed.x + 2 - x, placed.y + 2 - y)).toBeLessThan(8);
+      expect(placed.ownClearing).toBe(false);
+    });
+
+    it('makes a clearing of its own on the terrain for one that needs it', () => {
+      // given
+      const template: RoomTemplate = { ...RUIN, terrain: 'grassland' };
+
+      // when
+      const { placed, grid } = settle(1, template);
+
+      // then
+      expect(placed.ownClearing).toBe(true);
+      expect(placed.clearing).toBeUndefined();
+      expect(boxTiles(grid, placed)).not.toContain(Tile.Tree);
+    });
   });
 });

@@ -13,6 +13,9 @@ import { TemplatePlacementError } from '../rooms/templates/template-placement-er
 import type { AddedRoads } from '../streams/lay-roads';
 import { findBridges } from '../streams/find-bridges';
 import { findSpans } from '../streams/find-spans';
+import { rebuildSea } from '../shore/rebuild-sea';
+import { rebuildShoreMask } from '../shore/rebuild-shore-mask';
+import type { Shore } from '../shore/shore';
 import { rebuildStreamMap } from '../streams/rebuild-stream-map';
 import type { LayClearingPathsOptions } from './lay-clearing-paths-options';
 import type { ClearingPath } from './clearing-path';
@@ -43,6 +46,7 @@ export function layClearingPaths(
 ): MapStep<
   { clearings: PlacedClearing[] } & Partial<{
     roads: Road[];
+    shore: Shore;
     streams: Road[];
     templates: ForestTemplate[];
   }>,
@@ -56,6 +60,7 @@ export function layClearingPaths(
   return step<
     { clearings: PlacedClearing[] } & Partial<{
       roads: Road[];
+      shore: Shore;
       streams: Road[];
       templates: ForestTemplate[];
     }>,
@@ -67,9 +72,23 @@ export function layClearingPaths(
       const { grid } = state;
       const { width, height } = grid;
       const templates = state.templates ?? [];
-      const map = rebuildRoadMap(state.roads ?? [], width, height, random);
+      const map = rebuildRoadMap(
+        state.roads ?? [],
+        width,
+        height,
+        random,
+        undefined,
+        // a path ends before the sea and its beach, as a road does
+        state.shore && rebuildShoreMask(state.shore, width, height),
+      );
       const water =
-        state.streams && rebuildStreamMap(state.streams, width, height).water;
+        state.streams &&
+        rebuildStreamMap(
+          state.streams,
+          width,
+          height,
+          state.shore && rebuildSea(state.shore, width, height),
+        ).water;
 
       const free = (x: number, y: number) => isFree(state, x, y);
       const inBox = (x: number, y: number, box: ForestTemplate) =>
@@ -83,17 +102,21 @@ export function layClearingPaths(
           if (!path) {
             return [];
           }
-          const own = templates.find((placed) => placed.clearing === clearing);
+          const own = templates.filter(
+            (placed) => placed.clearing === clearing,
+          );
           return [
             {
               to: { x, y },
               width: path.width,
               windiness: path.windiness,
               clearing,
-              stopAt: own
-                ? (tx: number, ty: number) =>
-                    inBox(tx, ty, own) && !free(tx, ty)
-                : undefined,
+              stopAt:
+                own.length > 0
+                  ? (tx: number, ty: number) =>
+                      own.some((placed) => inBox(tx, ty, placed)) &&
+                      !free(tx, ty)
+                  : undefined,
             },
           ];
         },

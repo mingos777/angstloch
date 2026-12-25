@@ -4,8 +4,6 @@ What is wanted next, roughly in the user's order, and what was rejected. Finishe
 
 ## Next up
 
-A design for the shore (see More generators, Shore and beach) is ready to build in `designs/shore.md`.
-
 A design for the orchard and the vineyard, two steps that build on the plots (see `docs/composing.md`), is in progress in `designs/orchard.md`.
 
 ## Backlog
@@ -72,7 +70,7 @@ Wanted, not designed yet. Each needs a design talk. Prison and sewers, needed by
 - **Farmland or countryside**: a patchwork of fields split by hedges and lanes, with farmhouses from templates. The natural surround of the village.
 - **Orchard and vineyard**: rows of fruit trees or vines, with passages between the rows, as a map of its own or as fields of the farmland. Needed by the user's own game. The rows may share the code of `placeGraves` (a straight grid per block, or rows along a road, see `docs/steps/place-graves.md`); `layHedges` could close the plots in.
 - **Mountains, ravines and canyons**: noise ridges and cliffs with passes and trails. `layRidges` (rock as `Tile.Stone`, never cutting the ground apart) may be most of it, with denser, thicker ridges; a cliff tile is decided if it needs one.
-- **Shore and beach**: an area spanning the entire side of the map covered with water, with an optional beach strand. Could give rise to generators like piers or ports.
+- **More of the shore** (see `docs/steps/lay-shore.md`): piers and ports, islands and sandbars, rocks in the sea, cliffs, and the shore in other presets than the forest.
 - **Large building**: one building that fills most of its area, with halls, corridors, wings and inner courtyards, and rooms that share thin walls, which neither `placeBuildings` (small houses) nor the dungeons (rock between the rooms) make. For a manor, an inn, a monastery, barracks or a tower, and the keep of the castle (see Village, town and castle).
 - **Chasm**: a cave or dungeon split by a drop, crossed by a few narrow bridges: seen and shot across, but not walked. Needs a tile of its own; with tile options it may also make rivers of lava and underground rivers (see Water and lava).
 - **Camp**: tents round a fire in a clearing, inside a palisade, for bandits, an army or goblins. The palisade is `layTownWall` with a `tile`, and the tents are small templates; what is new is placing things in a ring round a center, which would also make stone circles and round village greens.

@@ -9,6 +9,8 @@ import type { Road } from '../roads/road';
 import type { LayFootbridgesOptions } from './lay-footbridges-options';
 import { findBridges } from './find-bridges';
 import { buildFootbridges } from './build-footbridges';
+import { rebuildSea } from '../shore/rebuild-sea';
+import type { Shore } from '../shore/shore';
 import { rebuildStreamMap } from './rebuild-stream-map';
 
 /**
@@ -18,7 +20,9 @@ import { rebuildStreamMap } from './rebuild-stream-map';
  * stream at least 2 tiles wide cuts the land, and a footbridge never lies on
  * the edge of the map. A water tile that holds `bridgeTile` already, the
  * bridge of a road, counts as land, and deep water off the streams, such as
- * the pools of a swamp, does not: no footbridge ends on it. It stamps `bridgeTile` and adds `bridges`
+ * the pools of a swamp, does not: no footbridge ends on it. With a `shore` in
+ * the state the sea is neither land nor water to bridge, so a stream that runs
+ * into it cuts the land, and the beach is land. It stamps `bridgeTile` and adds `bridges`
  * again, with the footbridges and the bridges of roads, which replaces the
  * list of `layRoads`.
  *
@@ -28,18 +32,19 @@ import { rebuildStreamMap } from './rebuild-stream-map';
  */
 export function layFootbridges(
   options: LayFootbridgesOptions = {},
-): MapStep<{ streams: Road[] }, { bridges: Point[] }> {
+): MapStep<{ shore?: Shore; streams: Road[] }, { bridges: Point[] }> {
   const { minimum = 0, bridgeTile = Tile.Bridge } = options;
   assertWholeNumber('minimum', minimum, 0);
   assertTile('bridgeTile', bridgeTile);
 
-  return step<{ streams: Road[] }, { bridges: Point[] }>(
+  return step<{ shore?: Shore; streams: Road[] }, { bridges: Point[] }>(
     'layFootbridges',
     { needs: ['streams'], adds: ['bridges'] },
     (state, { random }) => {
       const { grid } = state;
       const { width, height } = grid;
-      const layout = rebuildStreamMap(state.streams, width, height);
+      const sea = state.shore && rebuildSea(state.shore, width, height);
+      const layout = rebuildStreamMap(state.streams, width, height, sea);
       const { water } = layout;
       // the bridges that roads made count as land
       const crossed = Uint8Array.from(water, (wet, at) =>
@@ -55,7 +60,14 @@ export function layFootbridges(
           ? 1
           : 0,
       );
-      const foot = buildFootbridges(layout, crossed, random, minimum, sunken);
+      const foot = buildFootbridges(
+        layout,
+        crossed,
+        random,
+        minimum,
+        sunken,
+        sea,
+      );
       const surface = Uint8Array.from(
         foot,
         (tile, at) => tile | (crossed[at] ?? 0),

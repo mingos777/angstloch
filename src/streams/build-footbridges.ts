@@ -1,11 +1,12 @@
 import type { Point } from '../core/point';
 import type { Random } from '../core/random';
 import { randomInt } from '../core/random-int';
-import { extendPastBorder } from '../roads/extend-past-border';
+import { roadWidthAt } from '../roads/road-width-at';
 import { stampRoadBrush } from '../roads/stamp-road-brush';
 import { traceTiles } from '../roads/trace-tiles';
 import { findBridges } from './find-bridges';
 import type { StreamLayout } from './stream-layout';
+import { traceStreamBrush } from './trace-stream-brush';
 
 /** Tiles that a footbridge is kept from the bridges that are there already, along a row or a column. */
 const BRIDGE_GAP = 8;
@@ -51,6 +52,9 @@ interface Crossing {
  * footbridge can join stay apart. `crossed` marks the tiles of the roads.
  * `sunken` marks deep water off the streams, such as the pools of a swamp:
  * it is not land, and no footbridge ends on it.
+ * `sea` marks the sea, shallow or deep, that the streams were laid with: it is
+ * neither land to reach nor water to bridge, so a stream that runs into it cuts
+ * the land in two.
  * Returns one byte per tile, row by row, 1 where a footbridge lies.
  */
 export function buildFootbridges(
@@ -59,6 +63,7 @@ export function buildFootbridges(
   random: Random,
   minimum: number,
   sunken?: Uint8Array,
+  sea?: Uint8Array,
 ): Uint8Array {
   const { mapWidth, mapHeight } = streams.map;
   const { water } = streams;
@@ -73,28 +78,33 @@ export function buildFootbridges(
   const wet = (at: number) =>
     water[at] === 1 && roads[at] !== 1 && foot[at] !== 1;
 
+  // where no footbridge may end
+  const open = (at: number) => sunken?.[at] === 1 || sea?.[at] === 1;
+
   // the water of the streams wide enough to cut the land
   const cutting = new Uint8Array(water.length);
-  for (const { width, points } of streams.map.roads) {
-    if (width < 2) {
-      continue;
-    }
-    for (const { x, y } of [
-      ...points,
-      ...extendPastBorder(points, mapWidth, mapHeight),
-    ]) {
-      stampRoadBrush(cutting, mapWidth, mapHeight, x, y, width);
+  for (const stream of streams.map.roads) {
+    for (const { x, y, width } of traceStreamBrush(
+      stream,
+      mapWidth,
+      mapHeight,
+      sea,
+    )) {
+      if (width >= 2) {
+        stampRoadBrush(cutting, mapWidth, mapHeight, x, y, width);
+      }
     }
   }
 
   // every tile of a stream's centerline, with the way across it there
-  const centers = streams.map.roads.flatMap(({ points, width }) =>
-    points.map((tile, index) => {
-      const before = points[Math.max(0, index - LEAD)] ?? tile;
-      const after = points[Math.min(points.length - 1, index + LEAD)] ?? tile;
+  const centers = streams.map.roads.flatMap((stream) =>
+    stream.points.map((tile, index) => {
+      const before = stream.points[Math.max(0, index - LEAD)] ?? tile;
+      const after =
+        stream.points[Math.min(stream.points.length - 1, index + LEAD)] ?? tile;
       return {
         tile,
-        width,
+        width: roadWidthAt(stream, index),
         across:
           Math.atan2(after.y - before.y, after.x - before.x) + Math.PI / 2,
       };
@@ -133,14 +143,14 @@ export function buildFootbridges(
       return undefined;
     }
     const length = Math.hypot(to.x - from.x, to.y - from.y) - 1;
-    const tiles = traceTiles(from, to)
-      .slice(1, -1)
-      .filter((tile) => wet(key(tile)));
+    const line = traceTiles(from, to).slice(1, -1);
+    const tiles = line.filter((tile) => wet(key(tile)));
     return length > longest ||
       tiles.length === 0 ||
       tiles.some(onEdge) ||
-      sunken?.[key(from)] === 1 ||
-      sunken?.[key(to)] === 1
+      line.some((tile) => sea?.[key(tile)] === 1) ||
+      open(key(from)) ||
+      open(key(to))
       ? undefined
       : { from, to, tiles, length };
   };
@@ -149,8 +159,7 @@ export function buildFootbridges(
   const label = () => {
     const labels = new Int32Array(water.length).fill(-1);
     const sizes: number[] = [];
-    const land = (at: number) =>
-      (cutting[at] !== 1 || !wet(at)) && sunken?.[at] !== 1;
+    const land = (at: number) => (cutting[at] !== 1 || !wet(at)) && !open(at);
     for (let start = 0; start < water.length; ++start) {
       if (labels[start] !== -1 || !land(start)) {
         continue;

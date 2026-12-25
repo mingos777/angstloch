@@ -71,8 +71,16 @@ export function planCrossings(
   angle: Range,
   margin: number,
 ): CrossingPlan | undefined {
-  const { mapWidth, mapHeight, pieces, sizes, neighbors, centers, water } =
-    terrain;
+  const {
+    mapWidth,
+    mapHeight,
+    pieces,
+    sizes,
+    neighbors,
+    centers,
+    water,
+    blocked,
+  } = terrain;
   const key = ({ x, y }: Point) => y * mapWidth + x;
   const inside = ({ x, y }: Point) =>
     x >= 0 && y >= 0 && x < mapWidth && y < mapHeight;
@@ -374,6 +382,9 @@ export function planCrossings(
         }
         // a bridge goes across the water, not along it
         const line = traceTiles(entry, exit);
+        if (line.some((tile) => blocked?.[key(tile)] === 1)) {
+          continue;
+        }
         const wet = line.filter((tile) => water[key(tile)] === 1);
         const runs = line.filter(
           (tile, at) =>

@@ -2,6 +2,7 @@ import type { Grid } from '../core/grid';
 import type { Point } from '../core/point';
 import type { PipelineFailure } from '../pipeline/pipeline-failure';
 import type { Road } from '../roads/road';
+import type { Shore } from '../shore/shore';
 import type { ForestTemplate } from './forest-template';
 import type { PlacedClearing } from './placed-clearing';
 
@@ -14,6 +15,8 @@ export interface ForestResult {
   junctions: Point[];
   /** The tiles on the map border where a road leaves the map. */
   exits: Point[];
+  /** The sea: its side and its waterline. Undefined without the `shore` option. */
+  shore?: Shore;
   /** The streams that were laid, with their centerlines and widths, the water flowing from the first point to the last. Empty without the `streams` option. */
   streams: Road[];
   /** The bridges, one for every place where a road or a footbridge crosses water, at the tile nearest to the middle of the bridge. */

@@ -5,6 +5,9 @@ import { plantTrees } from '../forest/plant-trees';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
 import { step } from '../pipeline/step';
+import { layShore } from '../shore/lay-shore';
+import type { LayShoreOptions } from '../shore/lay-shore-options';
+import { rebuildSea } from '../shore/rebuild-sea';
 import { mulberry32 } from '../test-helpers/mulberry32';
 import { layFootbridges } from './lay-footbridges';
 import type { LayFootbridgesOptions } from './lay-footbridges-options';
@@ -314,5 +317,156 @@ describe('layFootbridges', () => {
     // then
     expect(badMinimum).toThrow(RangeError);
     expect(badTile).toThrow(RangeError);
+  });
+
+  describe('with a shore', () => {
+    const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
+
+    /** Lays a shore, streams 3 tiles wide and footbridges, and works out the sea. */
+    function buildCoast(
+      seed: number,
+      shoreOptions: LayShoreOptions,
+      streams: LayStreamsOptions,
+      minimum = 0,
+    ) {
+      const result = pipeline(
+        base,
+        [
+          layShore(shoreOptions),
+          layStreams({ width: { min: 3, max: 3 }, ...streams }),
+          layFootbridges({ minimum }),
+        ],
+        { random: mulberry32(seed) },
+      );
+      return { ...result, sea: rebuildSea(result.shore, 80, 60) };
+    }
+
+    /** The number of pieces of at least 20 tiles that the dry land and the bridges make, joined along edges. */
+    function largePieces(grid: Grid): number {
+      const seen = new Set<number>();
+      let total = 0;
+      for (let start = 0; start < grid.width * grid.height; ++start) {
+        let size = 0;
+        const pending = [start];
+        for (let at = pending.pop(); at !== undefined; at = pending.pop()) {
+          const x = at % grid.width;
+          const y = Math.floor(at / grid.width);
+          const tile = grid.get(x, y);
+          if (
+            seen.has(at) ||
+            tile === Tile.ShallowWater ||
+            tile === Tile.DeepWater
+          ) {
+            continue;
+          }
+          seen.add(at);
+          ++size;
+          for (const [nx, ny] of [
+            [x - 1, y],
+            [x + 1, y],
+            [x, y - 1],
+            [x, y + 1],
+          ] as const) {
+            if (grid.inBounds(nx, ny)) {
+              pending.push(ny * grid.width + nx);
+            }
+          }
+        }
+        total += size >= 20 ? 1 : 0;
+      }
+      return total;
+    }
+
+    it('joins the land on both sides of a stream that runs into the sea', () => {
+      // given
+      const shore = { angle: 0, windiness: 0 };
+
+      // when
+      const { bridges, grid } = buildCoast(1, shore, LEVEL);
+
+      // then
+      expect(bridges).toHaveLength(1);
+      expect(largePieces(grid)).toBe(1);
+    });
+
+    it('makes the land one piece, whatever the coast and the streams', () => {
+      // given
+      const tributaries = { min: 2, max: 2 };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        buildCoast(
+          seed,
+          { windiness: 1 },
+          { tributaries, tributaryWidth: { min: 2, max: 2 } },
+        ),
+      );
+
+      // then
+      expect(maps.map(({ grid }) => largePieces(grid))).toEqual(
+        SEEDS.map(() => 1),
+      );
+    });
+
+    it('joins the land between the branches of a delta', () => {
+      // given
+      const shore = { windiness: 1 };
+      const streams = { width: { min: 6, max: 8 }, delta: {} };
+
+      // when
+      const maps = SEEDS.map((seed) => buildCoast(seed, shore, streams));
+
+      // then
+      expect(maps.map(({ grid }) => largePieces(grid))).toEqual(
+        SEEDS.map(() => 1),
+      );
+    });
+
+    it('joins the land on both sides of an estuary', () => {
+      // given
+      const shore = { windiness: 1 };
+      const streams = { width: { min: 2, max: 3 }, estuary: {} };
+
+      // when
+      const maps = SEEDS.map((seed) => buildCoast(seed, shore, streams));
+
+      // then
+      expect(maps.map(({ grid }) => largePieces(grid))).toEqual(
+        SEEDS.map(() => 1),
+      );
+    });
+
+    it('never bridges the sea nor ends in it', () => {
+      // given
+      const shore = { angle: 0, windiness: 1 };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        buildCoast(seed, shore, { angle: 0 }, 6),
+      );
+
+      // then
+      for (const { grid, sea } of maps) {
+        const wrong: number[] = [];
+        for (let at = 0; at < sea.length; ++at) {
+          const [x, y] = [at % 80, Math.floor(at / 80)];
+          if (sea[at] === 1 && grid.get(x, y) === Tile.Bridge) {
+            wrong.push(at);
+          }
+        }
+        expect(wrong).toEqual([]);
+      }
+    });
+
+    it('needs no footbridge for a spring that runs into the sea', () => {
+      // given
+      const shore = { angle: 0, windiness: 0 };
+
+      // when
+      const { bridges } = buildCoast(1, shore, { ...LEVEL, spring: true });
+
+      // then
+      expect(bridges).toEqual([]);
+    });
   });
 });

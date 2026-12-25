@@ -65,7 +65,9 @@ export function codeLiteral(
   }
   if (typeof value === 'number') {
     const name =
-      key === 'tile' || key === 'buildOn' ? tileName(value) : undefined;
+      key === 'tile' || key === 'buildOn' || key?.endsWith('Tile')
+        ? tileName(value)
+        : undefined;
     return name ? `Tile.${name}` : String(value);
   }
   if (typeof value !== 'object' || value === null) {

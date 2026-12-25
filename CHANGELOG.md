@@ -26,6 +26,12 @@ All notable changes to Angstloch are listed here, newest first. The format follo
 - `layHedges` step: hedges round and across the blocks of `layStreets`.
 - `placeTombs` step: tombs along the paths, with graves inside; `'tomb'` room kind.
 - `placeGraves` step: graves in a straight grid in each block, or in rows along the roads, with trees among them and templates along the paths.
+- `layShore` step: the sea along one side of the map, with a beach; `shore` extra, `Shore` type.
+- `generateForest` key `shore`: a forest by the sea, with streams that run into it and roads that end at the beach.
+- `layStreams` option `estuary`: the stream widens towards the sea; `Road` field `widths`, `EstuaryOptions` type.
+- `layStreams` option `delta`: the stream splits into branches at the sea; `DeltaOptions` type.
+- `RoomTemplate` fields `terrain` and `affinity`: templates drawn to the grassland, the beach, the clearings or the roads; `TemplateTerrain` type.
+- `Tile.Sand`.
 - `area.plots`: steps build in ground that earlier steps marked; `plots` extra, `Plot` type, from the blocks of `layStreets`, the empty lots of `placeBuildings` and the gardens of `layHedges`.
 - `plantTrees` options `area` and `count`: trees in part of the map, or on plots.
 - `placeBuildings` option `fill`: the chance a plot gets a building, leaving empty plots.

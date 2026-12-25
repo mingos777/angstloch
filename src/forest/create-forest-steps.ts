@@ -1,4 +1,5 @@
 import type { AnyStep } from '../pipeline/pipeline-chain';
+import { layShore } from '../shore/lay-shore';
 import { layFootbridges } from '../streams/lay-footbridges';
 import { layRoads } from '../streams/lay-roads';
 import { layStreams } from '../streams/lay-streams';
@@ -11,7 +12,7 @@ import { plantTrees } from './plant-trees';
 
 /**
  * The steps of a forest, in the order that they need: `plantTrees`, then
- * `layStreams`, `floodBanks` (when there are streams and `banks`), `layRoads`,
+ * `layShore`, `layStreams`, `floodBanks` (when there are streams and `banks`), `layRoads`,
  * `placeClearings`, `placeTemplates`, `layClearingPaths` (when a clearing asks
  * for a path) and `layFootbridges` (when there are streams, unless
  * `footbridges` is `false`). A step whose
@@ -22,6 +23,7 @@ import { plantTrees } from './plant-trees';
 export function createForestSteps(options: ForestStepOptions): AnyStep[] {
   const {
     trees,
+    shore,
     streams,
     banks,
     roads,
@@ -31,6 +33,9 @@ export function createForestSteps(options: ForestStepOptions): AnyStep[] {
     footbridges,
   } = options;
   const steps: AnyStep[] = [plantTrees(trees)];
+  if (shore) {
+    steps.push(layShore(shore));
+  }
   if (streams) {
     steps.push(layStreams(streams));
   }

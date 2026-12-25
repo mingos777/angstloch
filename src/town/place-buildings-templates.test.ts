@@ -339,6 +339,8 @@ describe('placeBuildings with templates', () => {
       { margin: 1 },
       { positionAccuracy: 1 },
       { buildOn: [Tile.Mud] },
+      { terrain: 'road' as const },
+      { affinity: 1 },
     ]) {
       // given
       const options = { templates: [{ ...HALL, ...field }] };

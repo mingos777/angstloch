@@ -31,6 +31,7 @@ import {
   placeSquares,
   layTownWall,
   layRidges,
+  layShore,
   layAvenues,
   layHedges,
   placeGraves,
@@ -54,6 +55,7 @@ import type {
   RoomConnection,
   RoomTemplate,
   TownSide,
+  TemplateTerrain,
 } from '../src';
 import { FOREST_TEMPLATES } from './forest-templates';
 import {
@@ -326,6 +328,33 @@ export const STEP_DEFS: StepDef[] = [
       }),
   },
   {
+    name: 'layShore',
+    summary: 'the sea along one side of the map, with a beach',
+    fields: [
+      number('angle', 'Angle (blank: random)', '', { step: '5' }),
+      ...pair('reach', 'Reach', 0.25, 0.4, {
+        min: '0.05',
+        max: '0.95',
+        step: '0.05',
+      }),
+      number('windiness', 'Windiness', 0.5, FRACTION),
+      ...pair('shoreWidth', 'Shore width', 2, 4, { min: '0' }),
+      ...pair('sandWidth', 'Sand width', 1, 4, { min: '0' }),
+      select('sandTile', 'Sand tile', '14', TILES),
+      ...vergeFields(0, 2),
+    ],
+    make: (v) =>
+      withOptions(layShore, {
+        angle: v.optional('angle') ?? 'random',
+        reach: v.range('reach'),
+        windiness: v.number('windiness'),
+        shoreWidth: v.range('shoreWidth'),
+        sandWidth: v.range('sandWidth'),
+        sandTile: v.tile('sandTile'),
+        ...v.verge(),
+      }),
+  },
+  {
     name: 'layStreams',
     summary: 'a stream or river, with tributaries',
     fields: [
@@ -346,6 +375,12 @@ export const STEP_DEFS: StepDef[] = [
         '',
         POSITIVE,
       ),
+      check('estuary', 'Estuary (with a shore)', false),
+      ...pair('estuaryLength', 'Estuary length', 10, 20, POSITIVE),
+      ...pair('estuaryWidth', 'Estuary width', 8, 12, POSITIVE),
+      check('delta', 'Delta (with a shore)', false),
+      ...pair('deltaBranches', 'Delta branches', 2, 4, POSITIVE),
+      ...pair('deltaLength', 'Delta length', 15, 25, POSITIVE),
       ...vergeFields(0, 2),
     ],
     make: (v) =>
@@ -359,6 +394,18 @@ export const STEP_DEFS: StepDef[] = [
         tributaryWidth: v.range('tributaryWidth'),
         tributaryAngle: v.range('tributaryAngle'),
         tributaryLength: v.fixed('tributaryLength'),
+        ...(v.flag('estuary') && {
+          estuary: {
+            length: v.range('estuaryLength'),
+            width: v.range('estuaryWidth'),
+          },
+        }),
+        ...(v.flag('delta') && {
+          delta: {
+            branches: v.range('deltaBranches'),
+            length: v.range('deltaLength'),
+          },
+        }),
         ...v.verge(),
       }),
   },
@@ -813,6 +860,14 @@ export const STEP_DEFS: StepDef[] = [
       check('buildOnMud', 'Build on mud', false),
       check('buildOnShallow', 'Build on shallow water', false),
       check('buildOnReeds', 'Build on reeds', false),
+      select('terrain', 'Terrain', '', [
+        ['', 'any'],
+        ['grassland', 'grassland'],
+        ['beach', 'beach'],
+        ['clearing', 'clearing'],
+        ['road', 'road'],
+      ]),
+      number('affinity', 'Affinity (with a terrain)', 1, FRACTION),
       select('distance', 'Distance', 'chebyshev', [
         ['chebyshev', 'chebyshev'],
         ['manhattan', 'manhattan'],
@@ -829,6 +884,10 @@ export const STEP_DEFS: StepDef[] = [
             margin: v.number('margin'),
             clearing: v.flag('clearing'),
             ...buildOn(v),
+            ...(v.text('terrain') !== '' && {
+              terrain: v.text('terrain') as TemplateTerrain,
+              affinity: v.number('affinity'),
+            }),
           },
         ],
         distance: v.verge().distance,

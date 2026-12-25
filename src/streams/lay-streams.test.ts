@@ -4,8 +4,14 @@ import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
 import { step } from '../pipeline/step';
 import { plantTrees } from '../forest/plant-trees';
+import type { Point } from '../core/point';
+import { layShore } from '../shore/lay-shore';
+import type { LayShoreOptions } from '../shore/lay-shore-options';
+import { rebuildSea } from '../shore/rebuild-sea';
 import { mulberry32 } from '../test-helpers/mulberry32';
 import { layStreams } from './lay-streams';
+import type { LayStreamsOptions } from './lay-streams-options';
+import { rebuildStreamMap } from './rebuild-stream-map';
 
 const base = emptyMap({ width: 60, height: 40, tile: Tile.Grass });
 
@@ -245,5 +251,505 @@ describe('layStreams', () => {
 
     // then
     expect(call).toThrow(RangeError);
+  });
+
+  describe('with a shore', () => {
+    const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
+    const wide = { width: { min: 3, max: 3 } };
+
+    /** Lays a shore, then streams, and also returns the sea and the map as it was before the streams. */
+    function layBoth(
+      seed: number,
+      shoreOptions: LayShoreOptions,
+      streamOptions: LayStreamsOptions,
+    ) {
+      let before = '';
+      const result = pipeline(
+        base,
+        [layShore(shoreOptions), layStreams(streamOptions)],
+        {
+          random: mulberry32(seed),
+          onStep: (name, { grid }) => {
+            if (name === 'layShore') {
+              before = grid.toString();
+            }
+          },
+        },
+      );
+      const { shore } = result;
+      const sea = rebuildSea(shore, 60, 40);
+      return {
+        ...result,
+        before: before.replaceAll('\n', ''),
+        isSea: ({ x, y }: Point) => sea[y * 60 + x] === 1,
+      };
+    }
+
+    it('ends the main stream at the first tile of the sea it meets', () => {
+      // given
+      const angle = { angle: 0 };
+
+      // when
+      const maps = SEEDS.map((seed) => layBoth(seed, angle, angle));
+
+      // then
+      for (const { streams, shore, isSea } of maps) {
+        const points = streams[0]?.points ?? [];
+        expect(points.findIndex(isSea)).toBe(points.length - 1);
+        expect(shore.coast).toContainEqual(points.at(-1));
+      }
+    });
+
+    it.each([0, 180, 'random'] as const)(
+      'never lets water come out of the sea (angle %s)',
+      (angle) => {
+        // given
+        const shore = { windiness: 1 };
+
+        // when
+        const maps = SEEDS.map((seed) => layBoth(seed, shore, { angle }));
+
+        // then
+        for (const { streams, isSea } of maps) {
+          for (const { points } of streams) {
+            expect(points.slice(0, -1).some(isSea)).toBe(false);
+          }
+        }
+      },
+    );
+
+    /** The tiles of the sea that the streams changed, as what each was and is. */
+    function changesOfSea({
+      grid,
+      before,
+      isSea,
+    }: ReturnType<typeof layBoth>): string[] {
+      const after = Array.from(grid.toString().replaceAll('\n', ''));
+      return after.flatMap((tile, at) =>
+        isSea({ x: at % 60, y: Math.floor(at / 60) }) && tile !== before[at]
+          ? [`${before[at] ?? ''}${tile}`]
+          : [],
+      );
+    }
+
+    /** Whether deep water runs unbroken from the last tile on land of the main stream to the deep sea. */
+    function reachesDeepSea({
+      grid,
+      streams,
+      before,
+      isSea,
+    }: ReturnType<typeof layBoth>): boolean {
+      const pending = streams[0]?.points.slice(-2, -1) ?? [];
+      const seen = new Set<number>();
+      for (let tile = pending.pop(); tile; tile = pending.pop()) {
+        const { x, y } = tile;
+        const at = y * 60 + x;
+        if (seen.has(at) || grid.get(x, y) !== Tile.DeepWater) {
+          continue;
+        }
+        if (isSea(tile) && before[at] === '≈') {
+          return true;
+        }
+        seen.add(at);
+        pending.push(
+          { x: x + 1, y },
+          { x: x - 1, y },
+          { x, y: y + 1 },
+          { x, y: y - 1 },
+        );
+      }
+      return false;
+    }
+
+    it.each([
+      ['a stream', wide],
+      ['an estuary', { width: { min: 1, max: 3 }, estuary: {} }],
+    ])('joins the deep water of %s to that of the sea', (_name, options) => {
+      // given
+      const shore = { angle: 0, windiness: 1 };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        layBoth(seed, shore, { angle: 0, ...options }),
+      );
+
+      // then
+      expect(maps.filter((map) => !reachesDeepSea(map))).toEqual([]);
+    });
+
+    it('changes nothing else in the sea', () => {
+      // given
+      const shore = { windiness: 1 };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        layBoth(seed, shore, { ...wide, estuary: {}, delta: {} }),
+      );
+
+      // then
+      expect(new Set(maps.flatMap(changesOfSea))).toEqual(new Set(['~≈']));
+    });
+
+    it.each<[string, LayShoreOptions, LayStreamsOptions]>([
+      ['the stream is all shallow', {}, { width: { min: 2, max: 2 } }],
+      ['the sea is all shallow', { shoreWidth: { min: 60, max: 60 } }, wide],
+      ['the sea has another deep tile', { deepTile: 200 }, wide],
+    ])('leaves the sea as it was when %s', (_name, shore, stream) => {
+      // given
+      const angle = { angle: 0 };
+
+      // when
+      const map = layBoth(1, { ...angle, ...shore }, { ...angle, ...stream });
+
+      // then
+      expect(changesOfSea(map)).toEqual([]);
+    });
+
+    it('cuts the mouth across the sand', () => {
+      // given
+      const shore = {
+        angle: 0,
+        windiness: 0,
+        sandWidth: { min: 4, max: 4 },
+      };
+      const stream = { angle: 0, windiness: 0, ...wide };
+
+      // when
+      const { grid, streams } = layBoth(1, shore, stream);
+
+      // then
+      const mouth = streams[0]?.points.at(-1) as Point;
+      expect(grid.get(mouth.x - 1, mouth.y)).toBe(Tile.DeepWater);
+      expect(grid.get(mouth.x - 1, mouth.y - 1)).toBe(Tile.ShallowWater);
+      expect(grid.get(mouth.x - 1, mouth.y + 2)).toBe(Tile.Sand);
+    });
+
+    it('keeps the tributaries off the sea', () => {
+      // given
+      const options = { tributaries: { min: 3, max: 3 } };
+
+      // when
+      const maps = SEEDS.map((seed) => layBoth(seed, {}, options));
+
+      // then
+      const tributaries = maps.flatMap(({ streams, isSea }) =>
+        streams.slice(1).map(({ points }) => ({ points, isSea })),
+      );
+      expect(tributaries.length).toBeGreaterThan(SEEDS.length);
+      for (const { points, isSea } of tributaries) {
+        expect(points.some(isSea)).toBe(false);
+      }
+    });
+
+    it('raises springs on land', () => {
+      // given
+      const shore = { angle: 0, reach: { min: 0.7, max: 0.7 } };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        layBoth(seed, shore, { angle: 0, spring: true }),
+      );
+
+      // then
+      for (const { streams, isSea } of maps) {
+        expect(isSea(streams[0]?.points[0] as Point)).toBe(false);
+      }
+    });
+
+    it.each([
+      ['a plain mouth', {}],
+      ['an estuary', { estuary: {} }],
+      ['a delta', { delta: {} }],
+      ['an estuary and a delta', { estuary: {}, delta: {} }],
+    ])('tells later steps the water it laid, with %s', (_name, mouth) => {
+      // given
+      const options = { ...wide, tributaries: { min: 2, max: 2 }, ...mouth };
+
+      // when
+      const maps = SEEDS.map((seed) => layBoth(seed, {}, options));
+
+      // then
+      for (const { grid, streams, shore, isSea } of maps) {
+        const { water } = rebuildStreamMap(
+          streams,
+          60,
+          40,
+          rebuildSea(shore, 60, 40),
+        );
+        const laid = Array.from(water, (_, at) => {
+          const tile = { x: at % 60, y: Math.floor(at / 60) };
+          const there = grid.get(tile.x, tile.y);
+          return !isSea(tile) &&
+            (there === Tile.ShallowWater || there === Tile.DeepWater)
+            ? 1
+            : 0;
+        });
+        expect([...water]).toEqual(laid);
+      }
+    });
+
+    describe('with an estuary', () => {
+      const EVEN = {
+        length: { min: 12, max: 12 },
+        width: { min: 9, max: 9 },
+      };
+
+      it('widens the stream to the width of the estuary at its mouth', () => {
+        // given
+        const options = { angle: 0, ...wide, estuary: EVEN };
+
+        // when
+        const { streams } = layBoth(1, { angle: 0 }, options);
+
+        // then
+        const { width, widths, points } = streams[0] ?? {};
+        expect(width).toBe(3);
+        expect(widths).toHaveLength(points?.length ?? 0);
+        expect(widths?.slice(0, -12).every((tiles) => tiles === 3)).toBe(true);
+        expect(widths?.at(-1)).toBe(9);
+      });
+
+      it('opens the banks at the mouth, deep in the middle', () => {
+        // given
+        const shore = {
+          angle: 0,
+          windiness: 0,
+          sandWidth: { min: 2, max: 2 },
+        };
+        const options = { angle: 0, windiness: 0, ...wide, estuary: EVEN };
+
+        // when
+        const { grid, streams } = layBoth(1, shore, options);
+
+        // then
+        const mouth = streams[0]?.points.at(-1) as Point;
+        const column = Array.from({ length: 11 }, (_, i) =>
+          grid.get(mouth.x - 1, mouth.y - 5 + i),
+        );
+        expect(column).toEqual([
+          Tile.Sand,
+          Tile.ShallowWater,
+          ...Array.from({ length: 7 }, () => Tile.DeepWater),
+          Tile.ShallowWater,
+          Tile.Sand,
+        ]);
+      });
+
+      it('never narrows a stream that is wider than the estuary', () => {
+        // given
+        const estuary = { width: { min: 2, max: 2 } };
+
+        // when
+        const { streams } = layBoth(
+          1,
+          { angle: 0 },
+          {
+            angle: 0,
+            width: { min: 5, max: 5 },
+            estuary,
+          },
+        );
+
+        // then
+        expect(new Set(streams[0]?.widths)).toEqual(new Set([5]));
+      });
+
+      it('gives no estuary to a stream that misses the sea', () => {
+        // given
+        const shore = { angle: 0, windiness: 0, reach: { min: 0.1, max: 0.1 } };
+        const stream = { angle: 90, windiness: 0 };
+
+        // when
+        const plain = layBoth(1, shore, stream);
+        const asked = layBoth(1, shore, { ...stream, estuary: {} });
+
+        // then
+        expect(asked.streams).toEqual(plain.streams);
+        expect(asked.grid.toString()).toBe(plain.grid.toString());
+      });
+
+      it('changes nothing on a map without a sea', () => {
+        // given
+        const tributaries = { min: 1, max: 1 };
+
+        // when
+        const [plain, asked] = [undefined, {}].map((estuary) =>
+          pipeline(base, [layStreams({ tributaries, estuary })], {
+            random: mulberry32(4),
+          }),
+        );
+
+        // then
+        expect(asked?.grid.toString()).toBe(plain?.grid.toString());
+      });
+
+      it('widens the main stream alone', () => {
+        // given
+        const options = { tributaries: { min: 2, max: 2 }, estuary: {} };
+
+        // when
+        const maps = SEEDS.map((seed) =>
+          layBoth(seed, { angle: 0 }, { angle: 0, ...options }),
+        );
+
+        // then
+        for (const { streams } of maps) {
+          expect(streams[0]?.widths).toBeDefined();
+          expect(streams.slice(1).some(({ widths }) => widths)).toBe(false);
+        }
+      });
+    });
+
+    describe('with a delta', () => {
+      const THREE = { branches: { min: 3, max: 3 } };
+      const river = { angle: 0, width: { min: 5, max: 5 }, delta: THREE };
+      const layAll = (options: LayStreamsOptions) =>
+        SEEDS.map((seed) => layBoth(seed, { angle: 0 }, options));
+
+      it('splits the stream into distributaries that run to the sea', () => {
+        // given
+        const options = river;
+
+        // when
+        const maps = layAll(options);
+
+        // then
+        const split = maps.filter(({ streams }) => streams.length > 1);
+        expect(split.length).toBeGreaterThan(SEEDS.length * 0.8);
+        for (const { streams, isSea } of split) {
+          const [main, ...distributaries] = streams;
+          for (const { kind, points } of distributaries) {
+            expect(kind).toBe('branch');
+            expect(main?.points).toContainEqual(points[0]);
+            expect(points.findIndex(isSea)).toBe(points.length - 1);
+          }
+        }
+      });
+
+      it('makes no more mouths than it is asked for', () => {
+        // given
+        const options = river;
+
+        // when
+        const maps = layAll(options);
+
+        // then
+        const mouths = maps.map(({ streams }) => streams.length);
+        expect(Math.max(...mouths)).toBe(3);
+      });
+
+      it('makes every branch narrower than the stream', () => {
+        // given
+        const options = river;
+
+        // when
+        const maps = layAll(options);
+
+        // then
+        for (const { streams } of maps) {
+          const [main, ...distributaries] = streams;
+          for (const { width } of distributaries) {
+            expect(width).toBe(2);
+            expect(main?.widths?.[0]).toBe(5);
+            expect(main?.widths?.at(-1)).toBe(2);
+          }
+        }
+      });
+
+      it('keeps land between the mouths', () => {
+        // given
+        const options = river;
+
+        // when
+        const maps = layAll(options);
+
+        // then
+        for (const { streams } of maps) {
+          const mouths = streams.map(({ points }) => points.at(-1) as Point);
+          const gaps = mouths.flatMap((one, i) =>
+            mouths
+              .slice(i + 1)
+              .map((other) =>
+                Math.max(Math.abs(one.x - other.x), Math.abs(one.y - other.y)),
+              ),
+          );
+          expect(gaps.every((gap) => gap >= 5)).toBe(true);
+        }
+      });
+
+      it('widens into the estuary first, then splits', () => {
+        // given
+        const options = {
+          ...river,
+          width: { min: 2, max: 2 },
+          estuary: { width: { min: 8, max: 8 } },
+        };
+
+        // when
+        const maps = layAll(options);
+
+        // then
+        const split = maps.filter(({ streams }) => streams.length > 1);
+        expect(split.length).toBeGreaterThan(0);
+        for (const { streams } of split) {
+          const widths = streams[0]?.widths ?? [];
+          expect(widths[0]).toBe(2);
+          expect(Math.max(...widths)).toBe(8);
+          expect(widths.at(-1)).toBe(4);
+        }
+      });
+
+      it('leaves the stream whole with a single branch', () => {
+        // given
+        const delta = { branches: { min: 1, max: 1 } };
+
+        // when
+        const { streams } = layBoth(1, { angle: 0 }, { ...river, delta });
+
+        // then
+        expect(streams).toHaveLength(1);
+        expect(streams[0]?.widths).toBeUndefined();
+      });
+
+      it('keeps the tributaries off the delta', () => {
+        // given
+        const options = { ...river, tributaries: { min: 2, max: 2 } };
+
+        // when
+        const maps = layAll(options);
+
+        // then
+        for (const { streams, isSea } of maps) {
+          const ends = (points: Point[]) => isSea(points.at(-1) as Point);
+          const branches = streams.slice(1);
+          const delta = branches
+            .filter(({ points }) => ends(points))
+            .flatMap(({ points }) => points);
+          for (const { points } of branches) {
+            if (!ends(points)) {
+              const touching = points.filter(({ x, y }) =>
+                delta.some((tile) => tile.x === x && tile.y === y),
+              );
+              expect(touching).toEqual([]);
+            }
+          }
+        }
+      });
+
+      it('changes nothing on a map without a sea', () => {
+        // given
+        const tributaries = { min: 1, max: 1 };
+
+        // when
+        const [plain, asked] = [undefined, {}].map((delta) =>
+          pipeline(base, [layStreams({ tributaries, delta })], {
+            random: mulberry32(4),
+          }),
+        );
+
+        // then
+        expect(asked?.grid.toString()).toBe(plain?.grid.toString());
+      });
+    });
   });
 });

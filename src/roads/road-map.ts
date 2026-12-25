@@ -12,6 +12,8 @@ export interface RoadMap {
   noise: NoiseFunction;
   /** One byte per tile, row by row: 1 where a road runs. */
   covered: Uint8Array;
+  /** One byte per tile, row by row: 1 where no road may run, such as the sea and its beach. Roads end before it, see `cutAtBlocked`. Missing when roads may run anywhere. */
+  blocked?: Uint8Array;
   /** The index in `roads` of the road whose centerline took each tile first, row by row, or -1. */
   owner: Int32Array;
   roads: Road[];

@@ -3,9 +3,15 @@ import type { Random } from '../core/random';
 import { randomInt } from '../core/random-int';
 import { addRoad } from './add-road';
 import { findAttachPoint } from './find-attach-point';
+import type { CutEnds } from './cut-ends';
+import { pickThroughOrigin } from './pick-through-origin';
+import { roadDistance } from './road-distance';
 import { layRoadEntries } from './lay-road-entries';
 import type { RoadMap } from './road-map';
 import type { RoadOptions } from './road-options';
+
+/** How many tiles off the blocked tiles of the map a branch leaves its road, so that it is no mere stub. */
+const BRANCH_GAP = 4;
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
@@ -15,14 +21,14 @@ const radians = (degrees: number) => (degrees * Math.PI) / 180;
  * Crossings and then branches are attached to the roads that are there. The
  * options must be valid, and `windiness` is the one of the map. When the
  * options have `specs`, those roads are laid instead. `reshape` changes the
- * centerline of every generated road before it is laid, and is told its width, and does not apply to
- * the roads of `specs`.
+ * centerline of every generated road before it is laid, and is told its width and
+ * which of its ends were cut, and does not apply to the roads of `specs`. No road runs over the blocked tiles of the map.
  */
 export function layRoadNetwork(
   map: RoadMap,
   random: Random,
   options: RoadOptions,
-  reshape?: (points: Point[], width: number) => Point[],
+  reshape?: (points: Point[], width: number, cut: CutEnds) => Point[],
 ): void {
   if (options.specs) {
     layRoadEntries(map, random, options.specs);
@@ -44,10 +50,7 @@ export function layRoadNetwork(
   addRoad(map, {
     kind: 'road',
     width: randomInt(random, width.min, width.max),
-    origin: {
-      x: mapWidth * (0.25 + 0.5 * random()),
-      y: mapHeight * (0.25 + 0.5 * random()),
-    },
+    origin: pickThroughOrigin(map, random, radians(degrees)),
     angle: radians(degrees),
     directions: [-1, 1],
     reshape,
@@ -73,8 +76,15 @@ export function layRoadNetwork(
     });
   }
 
+  const away =
+    map.blocked &&
+    roadDistance(map.blocked, mapWidth, mapHeight, 'chebyshev', BRANCH_GAP);
   for (let n = randomInt(random, branches.min, branches.max); n > 0; --n) {
-    const attach = findAttachPoint(map, random);
+    const attach = findAttachPoint(
+      map,
+      random,
+      ({ x, y }) => (away?.[y * mapWidth + x] ?? Infinity) > BRANCH_GAP,
+    );
     if (!attach) {
       break;
     }

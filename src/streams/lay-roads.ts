@@ -20,6 +20,9 @@ import { createSteerAcrossStreams } from './create-steer-across-streams';
 import type { CrossingPlan } from './crossing-plan';
 import { findBridges } from './find-bridges';
 import { findSpans } from './find-spans';
+import { rebuildSea } from '../shore/rebuild-sea';
+import { rebuildShoreMask } from '../shore/rebuild-shore-mask';
+import type { Shore } from '../shore/shore';
 import { rebuildStreamMap } from './rebuild-stream-map';
 
 /** What `layRoads` adds to the state. */
@@ -45,13 +48,15 @@ export interface AddedRoads {
  * keeping `streamMargin` tiles off the water elsewhere, and
  * a road tile over water becomes a bridge where the crossing plan says so, or
  * where the road spans the water; any other road over water gives way to it.
- * So `layStreams` must come first. Reports every road as it was grown, and
+ * So `layStreams` must come first. With a `shore` in the state every road ends
+ * where the sand starts, or the water where there is no sand; such an end is
+ * no exit. Reports every road as it was grown, and
  * every crossing plan, through `trace('layRoads', { grown, plans })`. Throws a
  * `RangeError` at once for a bad option.
  */
 export function layRoads(
   options: LayRoadsOptions = {},
-): MapStep<Partial<{ streams: Road[] }>, AddedRoads> {
+): MapStep<Partial<{ shore: Shore; streams: Road[] }>, AddedRoads> {
   const {
     roadTile = Tile.Road,
     bridgeTile = Tile.Bridge,
@@ -65,19 +70,35 @@ export function layRoads(
   assertTile('bridgeTile', bridgeTile);
   assertVerge('layRoads', options);
 
-  return step<Partial<{ streams: Road[] }>, AddedRoads>(
+  return step<Partial<{ shore: Shore; streams: Road[] }>, AddedRoads>(
     'layRoads',
     { adds: ['roads', 'junctions', 'exits', 'bridges'] },
     (state, { random, trace }) => {
       const { grid } = state;
       const { width, height } = grid;
       const streams =
-        state.streams && rebuildStreamMap(state.streams, width, height);
+        state.streams &&
+        rebuildStreamMap(
+          state.streams,
+          width,
+          height,
+          state.shore && rebuildSea(state.shore, width, height),
+        );
+
+      // the sea and its beach, which the roads end before
+      const blocked =
+        state.shore && rebuildShoreMask(state.shore, width, height);
 
       // the streams were laid first, and the roads that are generated bend to cross them
       const plans: CrossingPlan[] = [];
       const grown: Point[][] = [];
-      const map = createRoadMap(width, height, random, options.windiness);
+      const map = createRoadMap(
+        width,
+        height,
+        random,
+        options.windiness,
+        blocked,
+      );
       const steer =
         streams &&
         createSteerAcrossStreams(
@@ -87,15 +108,16 @@ export function layRoads(
           streamMargin,
           { noise: map.noise, windiness: map.windiness },
           (plan) => plans.push(plan),
+          blocked,
         );
       layRoadNetwork(
         map,
         random,
         options,
         trace || steer
-          ? (points, roadWidth) => {
+          ? (points, roadWidth, cut) => {
               grown.push(points);
-              return steer ? steer(points, roadWidth) : points;
+              return steer ? steer(points, roadWidth, cut) : points;
             }
           : undefined,
       );

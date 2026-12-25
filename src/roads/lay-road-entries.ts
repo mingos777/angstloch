@@ -2,6 +2,7 @@ import type { Point } from '../core/point';
 import type { Random } from '../core/random';
 import { addPath } from './add-path';
 import { addRoad } from './add-road';
+import { pickRoadOrigin } from './pick-road-origin';
 import type { RoadEntry } from './road-entry';
 import type { RoadMap } from './road-map';
 
@@ -43,10 +44,8 @@ function findStart(map: RoadMap, random: Random, entry: RoadEntry): Start {
   return {
     point: clampPoint(
       map,
-      entry.origin ?? {
-        x: map.mapWidth * (0.25 + 0.5 * random()),
-        y: map.mapHeight * (0.25 + 0.5 * random()),
-      },
+      entry.origin ??
+        pickRoadOrigin(map.mapWidth, map.mapHeight, random, map.blocked),
     ),
   };
 }
@@ -54,7 +53,8 @@ function findStart(map: RoadMap, random: Random, entry: RoadEntry): Start {
 /**
  * Lays the roads the caller asked for, one after another, on the road map.
  * The entries must be valid. An entry is laid as best it can be: points off
- * the map are moved onto it, and a road that runs out of map is cut short.
+ * the map are moved onto it, and a road that runs out of map or into its
+ * blocked tiles is cut short.
  */
 export function layRoadEntries(
   map: RoadMap,

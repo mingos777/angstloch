@@ -31,6 +31,7 @@ The steps that make the maps, grouped by the map they were made for, though any 
 Forests:
 
 - [`plantTrees`](steps/plant-trees.md): plants trees by noise on the base tile.
+- [`layShore`](steps/lay-shore.md): lays the sea along one side of the map, with a beach.
 - [`layStreams`](steps/lay-streams.md): lays streams and rivers, with banks and tributaries.
 - [`layRoads`](steps/lay-roads.md): lays roads, with crossings, branches and bridges over streams.
 - [`placeClearings`](steps/place-clearings.md): clears ragged glades.

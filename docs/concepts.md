@@ -11,7 +11,7 @@ grid.get(x, y); // the tile at the position; anything outside the grid is a Wall
 grid.set(x, y, Tile.Floor); // throws a RangeError outside the grid
 grid.inBounds(x, y);
 grid.clone();
-grid.toString(); // '#' wall, '.' floor, '+' door, '"' grass, 'T' tree, '=' road, '~' shallow water, '≈' deep water, '%' bridge, ',' mud, '|' reeds, 't' dead tree, '^' stone, '†' grave, '?' a tile of your own, one line per row
+grid.toString(); // '#' wall, '.' floor, '+' door, '"' grass, 'T' tree, '=' road, '~' shallow water, '≈' deep water, '%' bridge, ',' mud, '|' reeds, 't' dead tree, '^' stone, '†' grave, ':' sand, '?' a tile of your own, one line per row
 ```
 
 Positions are plain `{ x, y }` objects (`Point`). `x` grows to the right and `y` grows downwards.
@@ -34,6 +34,7 @@ The numeric values of `Tile` are part of the public contract and never change; n
 | `Tile.DeadTree`     | 11    | A dead trunk, standing in the water or on dry ground.                                                                                                     |
 | `Tile.Stone`        | 12    | Natural rock above ground, such as the crests of [ridges](steps/lay-ridges.md). Impassable like a wall, but told apart from the walls of buildings.       |
 | `Tile.Grave`        | 13    | A grave of a [graveyard](steps/place-graves.md). Whether it can be walked over is yours.                                                                  |
+| `Tile.Sand`         | 14    | The beach along the [sea](steps/lay-shore.md).                                                                                                            |
 
 ### Tiles of your own
 

@@ -9,6 +9,8 @@ import { TemplatePlacementError } from '../rooms/templates/template-placement-er
 import type { TemplateVariant } from '../rooms/templates/template-variant';
 import { assertTemplateFits } from './assert-template-fits';
 import type { ForestFootprint } from './forest-footprint';
+import { isInClearing } from './is-in-clearing';
+import { pickTerrainSpot } from './pick-terrain-spot';
 
 /** How many random spots are tried for a template that goes anywhere. */
 const ATTEMPTS = 200;
@@ -22,6 +24,9 @@ const ATTEMPTS = 200;
  * template in `blocked` marks (roads and water, but the tiles of its
  * `buildOn`) or on a cell of another template. Each copy is placed with the
  * `chance` of its template, and a clearing holds one template at most.
+ * A template with `distances`, how far each tile is from its `terrain`, goes to
+ * a spot as near to it as its `affinity` asks, not to the center of one of
+ * `clearings`: it makes a clearing of its own there when it has a `clearing`.
  * Throws a `TemplatePlacementError` for a copy that finds no place.
  */
 export function placeForestTemplates(
@@ -31,6 +36,7 @@ export function placeForestTemplates(
   width: number,
   height: number,
   blocked: readonly Uint8Array[],
+  distances: readonly (Float32Array | undefined)[] = [],
 ): ForestFootprint[] {
   const footprints: ForestFootprint[] = [];
   const taken = new Uint8Array(width * height);
@@ -72,9 +78,12 @@ export function placeForestTemplates(
       const variants = shuffle(random, createTemplateVariants(template));
       const blocks = blocked[index] as Uint8Array;
       // a template that needs a clearing makes its own when none is free
-      const found = template.clearing
-        ? (onClearing(variants, blocks) ?? anywhere(variants, true, blocks))
-        : anywhere(variants, false, blocks);
+      const terrain = distances[index];
+      const found = terrain
+        ? drawnTo(terrain, template, variants, blocks)
+        : template.clearing
+          ? (onClearing(variants, blocks) ?? anywhere(variants, true, blocks))
+          : anywhere(variants, false, blocks);
       if (!found) {
         throw new TemplatePlacementError(index, template.name, 'no free spot');
       }
@@ -126,6 +135,43 @@ export function placeForestTemplates(
       }
     }
     return undefined;
+  }
+
+  /** A spot that a variant fits on, near the terrain of the template. */
+  function drawnTo(
+    terrain: Float32Array,
+    { affinity = 1, clearing: own = false, terrain: kind }: RoomTemplate,
+    variants: readonly TemplateVariant[],
+    blocks: Uint8Array,
+  ) {
+    const spot = pickTerrainSpot(
+      {
+        variants,
+        width,
+        height,
+        distances: terrain,
+        affinity,
+        fits: (variant, x, y) => fits(variant, x, y, blocks),
+      },
+      random,
+    );
+    if (!spot) {
+      return undefined;
+    }
+    // the clearing it stands on, wholly or in part, so that a path to it ends
+    // at the template
+    const on = clearings.findIndex(
+      (clearing) =>
+        kind === 'clearing' &&
+        spot.variant.cells.some((row, dy) =>
+          row.some(
+            (cell, dx) =>
+              cell !== TemplateCell.Unused &&
+              isInClearing(clearing, spot.x + dx, spot.y + dy),
+          ),
+        ),
+    );
+    return { ...spot, clearing: on === -1 ? undefined : on, own };
   }
 
   /** A random spot that a random variant fits on, which is the spot of the clearing the template makes for itself when `own` says so. */

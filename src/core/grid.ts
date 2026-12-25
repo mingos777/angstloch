@@ -17,6 +17,7 @@ const SYMBOLS: Readonly<Record<number, string>> = {
   [Tile.DeadTree]: 't',
   [Tile.Stone]: '^',
   [Tile.Grave]: '†',
+  [Tile.Sand]: ':',
 };
 
 /** A rectangular grid of tiles, stored row by row in a flat typed array. */

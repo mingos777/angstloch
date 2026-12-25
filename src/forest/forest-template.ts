@@ -16,7 +16,7 @@ export interface ForestTemplate {
   rotation: Rotation;
   /** Whether the template was placed mirrored left to right. */
   mirrored: boolean;
-  /** Position of the clearing the template stands on in the `clearings` result, or nothing for a template placed anywhere. */
+  /** Position of the clearing the template stands on in the `clearings` result, or nothing for a template placed anywhere. One drawn to the `'clearing'` terrain may stand on part of it, and with others. */
   clearing?: number;
   /** Whether the template got a clearing of its own: its box is free of trees, with the template's `margin` of thinning trees beyond it. That clearing is not in the `clearings` result. */
   ownClearing: boolean;

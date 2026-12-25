@@ -13,6 +13,8 @@ import { Reserve } from '../pipeline/reserve';
 import { step } from '../pipeline/step';
 import type { Road } from '../roads/road';
 import { roadDistance } from '../roads/road-distance';
+import { rebuildSea } from '../shore/rebuild-sea';
+import type { Shore } from '../shore/shore';
 import { rebuildStreamMap } from '../streams/rebuild-stream-map';
 import { isFree } from '../pipeline/is-free';
 import { assertNoiseLevel } from './assert-noise-level';
@@ -86,7 +88,7 @@ function resolvePools(pools: BankPools): WetlandBands {
  */
 export function floodBanks(
   options: FloodBanksOptions = {},
-): MapStep<{ streams: Road[] }> {
+): MapStep<{ shore?: Shore; streams: Road[] }> {
   const {
     reach = { min: 4, max: 10 },
     reachScale = 50,
@@ -132,7 +134,7 @@ export function floodBanks(
   buildNoise(() => 0);
   buildReachNoise(() => 0);
 
-  return step<{ streams: Road[] }>(
+  return step<{ shore?: Shore; streams: Road[] }>(
     'floodBanks',
     { needs: ['streams'] },
     (state, { random }) => {
@@ -140,7 +142,12 @@ export function floodBanks(
       const { width, height } = grid;
       const noise = buildNoise(random);
       const reachNoise = buildReachNoise(random);
-      const { water } = rebuildStreamMap(state.streams, width, height);
+      const { water } = rebuildStreamMap(
+        state.streams,
+        width,
+        height,
+        state.shore && rebuildSea(state.shore, width, height),
+      );
       const distances = roadDistance(
         water,
         width,

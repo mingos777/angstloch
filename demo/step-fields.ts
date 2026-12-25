@@ -73,6 +73,7 @@ export const TILES = [
   ['3', 'grass'],
   ['11', 'dead tree'],
   ['9', 'mud'],
+  ['14', 'sand'],
   ['130', "game's own (130)"],
 ] as const;
 

@@ -19,12 +19,14 @@ export interface AttachPoint {
 /**
  * Picks a place on one of the roads to attach another road to: a tile away
  * from the ends of the road and from the junctions, so roads do not pile up.
- * Longer roads are more likely to be chosen. Returns `undefined` when there
+ * Longer roads are more likely to be chosen, and `accepts` may turn a tile
+ * down. Returns `undefined` when there
  * is no such place, which is the case on a small map.
  */
 export function findAttachPoint(
   map: RoadMap,
   random: Random,
+  accepts: (tile: Point) => boolean = () => true,
 ): AttachPoint | undefined {
   const spots = map.roads.map((road) =>
     Math.max(0, road.points.length - 2 * END_MARGIN),
@@ -45,6 +47,7 @@ export function findAttachPoint(
       !tile ||
       !before ||
       !after ||
+      !accepts(tile) ||
       map.junctions.some(
         (j) =>
           Math.max(Math.abs(j.x - tile.x), Math.abs(j.y - tile.y)) <

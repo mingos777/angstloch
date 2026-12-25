@@ -3,13 +3,14 @@ import { joinTiles } from './join-tiles';
 import type { PathSpec } from './path-spec';
 import type { Road } from './road';
 import type { RoadMap } from './road-map';
-import { stampRoad } from './stamp-road';
+import { stampGrownRoad } from './stamp-grown-road';
 
 /**
  * Lays a winding path from one point to another on the road map and returns
  * it. Unlike `addRoad`, which grows a road from one end, both ends of a path
  * are fixed, so it can join a road to a place, or end a road in one. The
- * path makes junctions with the roads it meets, as a road does.
+ * path makes junctions with the roads it meets, as a road does. A path that
+ * meets a blocked tile of the map ends before it, short of its goal.
  */
 export function addPath(map: RoadMap, spec: PathSpec): Road {
   const { mapWidth, mapHeight, noise, roads } = map;
@@ -25,5 +26,8 @@ export function addPath(map: RoadMap, spec: PathSpec): Road {
       lane: 0.5 + roads.length * 7.31,
     }),
   );
-  return stampRoad(map, spec.kind, spec.width, points);
+  return stampGrownRoad(map, spec, points, {
+    x: Math.floor(spec.from.x),
+    y: Math.floor(spec.from.y),
+  });
 }

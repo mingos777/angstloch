@@ -5,6 +5,10 @@ import { plantTrees } from '../forest/plant-trees';
 import { emptyMap } from '../pipeline/empty-map';
 import { pipeline } from '../pipeline/pipeline';
 import { brushOffsets } from '../roads/brush-offsets';
+import type { Point } from '../core/point';
+import { layShore } from '../shore/lay-shore';
+import type { LayShoreOptions } from '../shore/lay-shore-options';
+import { rebuildShoreMask } from '../shore/rebuild-shore-mask';
 import { mulberry32 } from '../test-helpers/mulberry32';
 import { layRoads } from './lay-roads';
 import type { LayRoadsOptions } from './lay-roads-options';
@@ -528,5 +532,158 @@ describe('layRoads', () => {
     // then
     expect(call).toThrow(RangeError);
     expect(call).toThrow(name);
+  });
+
+  describe('with a shore', () => {
+    const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1);
+    const TWO = { min: 2, max: 2 };
+    const onBorder = ({ x, y }: Point) =>
+      x === 0 || y === 0 || x === 79 || y === 59;
+
+    /** Lays a shore, a stream when it is given, and roads, and works out the mask of the shore. */
+    function layAll(
+      seed: number,
+      shoreOptions: LayShoreOptions,
+      roadOptions: LayRoadsOptions,
+      streamOptions?: LayStreamsOptions,
+    ) {
+      const result = pipeline(
+        base,
+        streamOptions
+          ? [
+              layShore(shoreOptions),
+              layStreams(streamOptions),
+              layRoads(roadOptions),
+            ]
+          : [layShore(shoreOptions), layRoads(roadOptions)],
+        { random: mulberry32(seed) },
+      );
+      const mask = rebuildShoreMask(result.shore, 80, 60);
+      return {
+        ...result,
+        isShore: ({ x, y }: Point) => mask[y * 80 + x] === 1,
+      };
+    }
+
+    it('ends a road at the last tile before the sand', () => {
+      // given
+      const shore = { angle: 0, windiness: 0 };
+      const road = { angle: 0, windiness: 0 };
+
+      // when
+      const { roads, isShore } = layAll(1, shore, road);
+
+      // then
+      const end = roads[0]?.points.at(-1) as Point;
+      expect(isShore(end)).toBe(false);
+      expect(isShore({ x: end.x + 1, y: end.y })).toBe(true);
+    });
+
+    it('does not count that end as an exit', () => {
+      // given
+      const shore = { angle: 0, windiness: 0 };
+      const road = { angle: 0, windiness: 0 };
+
+      // when
+      const { exits, roads } = layAll(1, shore, road);
+
+      // then
+      expect(exits).toEqual([roads[0]?.points[0]]);
+    });
+
+    it.each<[string, LayStreamsOptions | undefined]>([
+      ['no stream', undefined],
+      ['a stream', { width: { min: 3, max: 3 }, tributaries: TWO }],
+    ])('keeps every road off the sea and the sand, with %s', (_, stream) => {
+      // given
+      const roads = { crossings: TWO, branches: TWO };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        layAll(seed, { windiness: 1 }, roads, stream),
+      );
+
+      // then
+      for (const { grid, roads: laid, isShore } of maps) {
+        const wrong: Point[] = laid.flatMap(({ points }) =>
+          points.filter(isShore),
+        );
+        for (let y = 0; y < 60; ++y) {
+          for (let x = 0; x < 80; ++x) {
+            const tile = grid.get(x, y);
+            if (tile === Tile.Road && isShore({ x, y })) {
+              wrong.push({ x, y });
+            }
+          }
+        }
+        expect(wrong).toEqual([]);
+      }
+    });
+
+    it('lists as exits only the ends on the border where a road leaves the map', () => {
+      // given
+      const roads = { crossings: TWO, windiness: 1 };
+
+      // when
+      const maps = SEEDS.map((seed) => layAll(seed, { windiness: 1 }, roads));
+
+      // then
+      for (const { exits, roads: laid, isShore } of maps) {
+        const ends = laid.flatMap(({ points }) => [points[0], points.at(-1)]);
+        for (const exit of exits) {
+          expect(onBorder(exit) && !isShore(exit)).toBe(true);
+          expect(ends).toContainEqual(exit);
+        }
+      }
+    });
+
+    it('takes the main road to the border at one end at least', () => {
+      // given
+      const roads = { angle: 90 };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        layAll(seed, { angle: 0, windiness: 1 }, roads),
+      );
+
+      // then
+      expect(maps.filter(({ exits }) => exits.length === 0)).toEqual([]);
+    });
+
+    it('ends no road at the sand over the water of a delta', () => {
+      // given
+      const delta = { branches: TWO, length: { min: 15, max: 25 } };
+      const stream = { angle: 0, width: { min: 4, max: 6 }, delta };
+
+      // when
+      const maps = SEEDS.map((seed) =>
+        layAll(seed, { angle: 0 }, { angle: 30 }, stream),
+      );
+
+      // then
+      for (const { grid, roads } of maps) {
+        for (const end of [roads[0]?.points[0], roads[0]?.points.at(-1)]) {
+          expect(grid.get(end?.x ?? 0, end?.y ?? 0)).toBe(Tile.Road);
+        }
+      }
+    });
+
+    it('ends the exact roads at the sand, and leaves out one that is all on it', () => {
+      // given
+      const shore = { angle: 0, windiness: 0, reach: { min: 0.5, max: 0.5 } };
+      const specs = [
+        { origin: { x: 5, y: 10 }, to: { x: 75, y: 10 }, windiness: 0 },
+        { origin: { x: 60, y: 30 }, to: { x: 75, y: 30 }, windiness: 0 },
+      ];
+
+      // when
+      const { roads, isShore } = layAll(1, shore, { specs });
+
+      // then
+      expect(roads).toHaveLength(1);
+      const end = roads[0]?.points.at(-1) as Point;
+      expect(roads[0]?.points[0]).toEqual({ x: 5, y: 10 });
+      expect(isShore({ x: end.x + 1, y: end.y })).toBe(true);
+    });
   });
 });

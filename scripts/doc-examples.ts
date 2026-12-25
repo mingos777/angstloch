@@ -347,9 +347,53 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     ...GRASS,
     steps: [{ name: 'plantTrees' }, { name: 'layRoads' }],
   },
+  'lay-shore': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layShore', options: { angle: 0 } },
+    ],
+  },
+  'lay-shore-corner': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      {
+        name: 'layShore',
+        options: {
+          angle: 45,
+          windiness: 1,
+          sandWidth: { min: 0, max: 6 },
+          falloff: 4,
+        },
+      },
+    ],
+  },
   'lay-streams': {
     ...GRASS,
     steps: [{ name: 'plantTrees' }, { name: 'layStreams' }],
+  },
+  'lay-streams-delta': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layShore', options: { angle: 0 } },
+      {
+        name: 'layStreams',
+        options: { angle: 20, width: { min: 4, max: 4 }, delta: {} },
+      },
+    ],
+  },
+  'lay-streams-estuary': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layShore', options: { angle: 0 } },
+      {
+        name: 'layStreams',
+        options: { angle: 20, width: { min: 2, max: 2 }, estuary: {} },
+      },
+    ],
   },
   'open-exits': {
     ...HALF_ROCK,
@@ -467,6 +511,26 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
     ...ROCK,
     steps: [{ name: 'placeScatteredRooms' }],
   },
+  'place-templates-beach': {
+    ...GRASS,
+    steps: [
+      { name: 'plantTrees' },
+      { name: 'layShore', options: { angle: 0 } },
+      {
+        name: 'placeTemplates',
+        options: {
+          templates: [
+            {
+              ...hut,
+              count: { min: 3, max: 3 },
+              terrain: 'beach',
+              affinity: 0.5,
+            },
+          ],
+        },
+      },
+    ],
+  },
   'place-templates': {
     ...GRASS,
     steps: [
@@ -498,6 +562,15 @@ export const DOC_EXAMPLES: Record<string, DocExample> = {
   'generate-forest': {
     generator: 'generateForest',
     options: { ...PAGE, streams: {}, roads: {} },
+  },
+  'generate-forest-shore': {
+    generator: 'generateForest',
+    options: {
+      ...PAGE,
+      shore: { angle: 0 },
+      streams: { angle: 0, width: { min: 3, max: 3 } },
+      roads: { angle: 30 },
+    },
   },
   'generate-forest-banks': {
     generator: 'generateForest',

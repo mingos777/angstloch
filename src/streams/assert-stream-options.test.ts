@@ -23,6 +23,10 @@ describe('assertStreamOptions', () => {
     ['tributaries', { tributaries: { min: -1, max: 2 } }],
     ['tributaryWidth', { tributaryWidth: { min: 0, max: 2 } }],
     ['tributaryLength', { tributaryLength: { min: 0, max: 5 } }],
+    ['estuary.length', { estuary: { length: { min: 0, max: 5 } } }],
+    ['delta.branches', { delta: { branches: { min: 0, max: 3 } } }],
+    ['delta.length', { delta: { length: { min: 9, max: 8 } } }],
+    ['estuary.width', { estuary: { width: { min: 9, max: 8 } } }],
     ['tributaryAngle', { tributaryAngle: { min: 0, max: 60 } }],
     ['tributaryAngle', { tributaryAngle: { min: 30, max: 180 } }],
   ])('rejects an invalid %s', (name, options) => {

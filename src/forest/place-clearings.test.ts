@@ -1,3 +1,4 @@
+import { layShore } from '../shore/lay-shore';
 import { describe, expect, it } from 'vitest';
 import { Tile } from '../core/tile';
 import { emptyMap } from '../pipeline/empty-map';
@@ -632,5 +633,29 @@ describe('placeClearings', () => {
       // then
       expect(round).toBeGreaterThan(square);
     });
+  });
+
+  it('changes nothing on the beach or in the sea', () => {
+    // given
+    const shore = layShore({ angle: 0, windiness: 0 });
+    const clearings = placeClearings({
+      clearings: [{ x: 45, y: 20, radiusX: { min: 12, max: 12 } }],
+    });
+    let before = '';
+
+    // when
+    const { grid } = pipeline(
+      emptyMap({ width: 60, height: 40, tile: Tile.Grass }),
+      [shore, clearings],
+      {
+        random: mulberry32(1),
+        onStep: (name, state) => {
+          before = name === 'layShore' ? state.grid.toString() : before;
+        },
+      },
+    );
+
+    // then
+    expect(grid.toString()).toBe(before);
   });
 });

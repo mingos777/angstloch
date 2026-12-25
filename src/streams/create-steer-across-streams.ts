@@ -2,6 +2,7 @@ import type { Point } from '../core/point';
 import type { Random } from '../core/random';
 import type { Range } from '../core/range';
 import type { NoiseFunction } from '../noise/noise-function';
+import type { CutEnds } from '../roads/cut-ends';
 import { sharpestTurn } from '../roads/sharpest-turn';
 import { traceTiles } from '../roads/trace-tiles';
 import { createStreamTerrain } from './create-stream-terrain';
@@ -12,6 +13,7 @@ import type { StreamLayout } from './stream-layout';
 import { planCrossings } from './plan-crossings';
 import { smoothPath } from './smooth-path';
 import { splineTiles } from './spline-tiles';
+import { trimCutEnds } from './trim-cut-ends';
 
 /** How many tiles of the road before and after a stretch tell which way the road is going. */
 const LEAD = 4;
@@ -58,7 +60,9 @@ export interface Winding {
  * when a gentler curve keeps the other rules; where none does, the leg goes round the water by a path pulled
  * taut. A road that needs no crossing is laid again only where it came near
  * the water. `onPlan` is told every plan, for the playground. A road that
- * cannot be planned is left as it is.
+ * cannot be planned is left as it is. A plan keeps off the `blocked` tiles, a
+ * byte per tile, as off the water, and never bridges them. An end of a road
+ * that was `cut` there is first taken back to its last tile clear of the verge.
  */
 export function createSteerAcrossStreams(
   streams: StreamLayout,
@@ -67,8 +71,9 @@ export function createSteerAcrossStreams(
   margin: number,
   winding?: Winding,
   onPlan?: (plan: CrossingPlan) => void,
-): (points: Point[], width: number) => Point[] {
-  const terrain = createStreamTerrain(streams);
+  blocked?: Uint8Array,
+): (points: Point[], width: number, cut?: CutEnds) => Point[] {
+  const terrain = createStreamTerrain(streams, blocked);
   const { mapWidth, mapHeight } = terrain;
   const key = ({ x, y }: Point) => y * mapWidth + x;
   const inside = ({ x, y }: Point) =>
@@ -303,15 +308,19 @@ export function createSteerAcrossStreams(
     return laid;
   };
 
-  return (points, width) => {
+  return (grown, width, cut = { start: false, end: false }) => {
     // a lane of the noise for every road, apart from those it was grown on
     const lane = 100.5 + roads * 7.31;
     ++roads;
     const verge = terrain.verge(Math.floor(width / 2) + margin);
     if (
       terrain.centers.length === 0 ||
-      points.every((tile) => verge[key(tile)] !== 1)
+      grown.every((tile) => verge[key(tile)] !== 1)
     ) {
+      return grown;
+    }
+    const points = trimCutEnds(terrain, grown, verge, cut);
+    if (points.every((tile) => verge[key(tile)] !== 1)) {
       return points;
     }
     const plan = planCrossings(terrain, points, width, random, angle, margin);

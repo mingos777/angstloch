@@ -129,6 +129,24 @@ describe('assertForestTemplates', () => {
     expect(assert).toThrow('positions and areas');
   });
 
+  it.each<[string, Partial<RoomTemplate>]>([
+    ['terrain', { terrain: 'swamp' as 'beach' }],
+    ['affinity', { terrain: 'beach', affinity: 1.5 }],
+    ['affinity needs a terrain', { affinity: 0.5 }],
+  ])('rejects a bad %s', (message, fields) => {
+    // given
+    const templates = [{ ...FLOOR, ...fields }];
+
+    // when
+    const assert = () => {
+      assertForestTemplates(templates);
+    };
+
+    // then
+    expect(assert).toThrow(RangeError);
+    expect(assert).toThrow(message);
+  });
+
   it('names a template in its message', () => {
     // given
     const templates = [{ name: 'camp', cells: [] }];

@@ -11,7 +11,8 @@ import { stampRoad } from './stamp-road';
  * the roads were laid on. The map's noise is new, made from `random`, so
  * paths that are added to it wind differently than the roads before them.
  * Steps that need distances to roads, the ends of branches, or a place to lay
- * a path start from it.
+ * a path start from it. Paths that are added to it end before the `blocked`
+ * tiles.
  */
 export function rebuildRoadMap(
   roads: readonly Road[],
@@ -19,8 +20,9 @@ export function rebuildRoadMap(
   mapHeight: number,
   random: Random,
   windiness?: number,
+  blocked?: Uint8Array,
 ): RoadMap {
-  const map = createRoadMap(mapWidth, mapHeight, random, windiness);
+  const map = createRoadMap(mapWidth, mapHeight, random, windiness, blocked);
   for (const { kind, width, points } of roads) {
     stampRoad(map, kind, width, points);
   }
